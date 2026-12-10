@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run -w @chore-legends/engine build
+      - name: Typecheck
+        run: |
+          npm run -w @chore-legends/engine typecheck
+          npm run -w functions typecheck
+          npm run -w app typecheck
+      - name: Unit tests
+        run: |
+          npm run -w @chore-legends/engine test
+          npm run -w functions test
+          npm run -w app test
+      - name: Firestore security rules tests (emulator)
+        run: npm run -w functions test:rules
