@@ -1,0 +1,198 @@
+// Typed wrappers for every callable Cloud Function in docs/CONTRACT.md ("Cloud Functions").
+// Inputs follow the contract exactly. The contract does not define outputs; the output types
+// below are what the app expects (see app/README.md "Callable outputs the app assumes").
+// The app treats Firestore snapshots as the source of truth and reads outputs defensively.
+
+import type {
+  AgeBand,
+  BattleAction,
+  BuyableGearTier,
+  Gender,
+  GearSlot,
+  HeroGear,
+  HeroSnapshot,
+  MonsterDef,
+  PlayableHeroClass,
+} from '@chore-legends/engine';
+import { httpsCallable } from '@react-native-firebase/functions';
+
+import { functionsInstance } from './firebase';
+
+// ---------- inputs / outputs ----------
+
+export interface RefreshHint {
+  /** When true, custom claims changed: force-refresh the ID token. */
+  readonly refreshToken?: boolean;
+}
+
+export interface CreateFamilyInput {
+  readonly familyName: string;
+  readonly parentNickname: string;
+  readonly pin: string;
+  readonly timeZone: string;
+}
+export interface CreateFamilyOutput extends RefreshHint {
+  readonly fid: string;
+  readonly mid?: string;
+}
+
+export interface AddKidInput {
+  readonly nickname: string;
+  readonly heroClass: PlayableHeroClass;
+  readonly gender: Gender;
+  readonly ageBand: AgeBand;
+}
+export interface AddKidOutput extends RefreshHint {
+  readonly mid: string;
+}
+
+export interface CreatePairingCodeOutput {
+  readonly code: string;
+  /** Epoch ms or ISO string. */
+  readonly expiresAt?: number | string;
+}
+
+export interface RedeemPairingCodeInput {
+  readonly code: string;
+}
+export interface RedeemPairingCodeOutput extends RefreshHint {
+  readonly fid: string;
+}
+
+export interface VerifyPinInput {
+  readonly pin: string;
+}
+export interface VerifyPinOutput {
+  readonly ok: boolean;
+}
+
+export type CompletionDecision = 'approve' | 'reject';
+export interface DecideCompletionsInput {
+  readonly ids: readonly string[];
+  readonly decision: CompletionDecision;
+  readonly pin?: string;
+}
+export interface DecideCompletionsOutput {
+  readonly decided?: readonly string[];
+}
+
+export interface StartBattleInput {
+  readonly memberId: string;
+  readonly monsterId: string;
+  readonly patrol?: boolean;
+}
+export interface StartBattleOutput {
+  readonly battleId: string;
+  readonly seed: number;
+  readonly monster: MonsterDef;
+  readonly hero: HeroSnapshot;
+}
+
+export interface FinishBattleInput {
+  readonly battleId: string;
+  readonly actions: readonly BattleAction[];
+}
+export interface FinishBattleOutput {
+  readonly won: boolean;
+  readonly rewards?: { readonly xp: number; readonly gold: number };
+}
+
+export interface BuyGearInput {
+  readonly memberId: string;
+  readonly slot: GearSlot;
+  readonly tier: BuyableGearTier;
+}
+export interface BuyGearOutput {
+  readonly gear?: HeroGear;
+  readonly gold?: number;
+}
+
+export interface RequestRewardInput {
+  readonly memberId: string;
+  readonly rewardId: string;
+}
+export interface RequestRewardOutput {
+  readonly redemptionId?: string;
+}
+
+/** The contract leaves the values open; redemption statuses are 'granted' | 'declined'. */
+export type RedemptionDecision = 'grant' | 'decline';
+export interface DecideRedemptionInput {
+  readonly id: string;
+  readonly decision: RedemptionDecision;
+  readonly pin?: string;
+}
+export interface OkOutput {
+  readonly ok?: boolean;
+}
+
+export interface SetPinInput {
+  readonly oldPin: string;
+  readonly newPin: string;
+}
+
+export interface ClaimLegacyOutput extends RefreshHint {
+  readonly restored?: number;
+}
+
+export interface DeleteFamilyInput {
+  /** Must equal the family name. */
+  readonly confirm: string;
+}
+
+// ---------- plumbing ----------
+
+type TokenRefresher = () => Promise<void>;
+let refreshTokenHandler: TokenRefresher | null = null;
+
+/** auth.ts registers this so responses with `refreshToken: true` apply new custom claims. */
+export function setTokenRefresher(fn: TokenRefresher): void {
+  refreshTokenHandler = fn;
+}
+
+function hasRefreshHint(data: unknown): boolean {
+  return typeof data === 'object' && data !== null && (data as { refreshToken?: unknown }).refreshToken === true;
+}
+
+function callable<I, O>(name: string): (input: I) => Promise<O> {
+  return async (input: I) => {
+    const fn = httpsCallable<I, O>(functionsInstance(), name);
+    const result = await fn(input);
+    if (hasRefreshHint(result.data) && refreshTokenHandler) {
+      await refreshTokenHandler();
+    }
+    return result.data;
+  };
+}
+
+// ---------- callables (names match the contract) ----------
+
+export const api = {
+  createFamily: callable<CreateFamilyInput, CreateFamilyOutput>('createFamily'),
+  addKid: callable<AddKidInput, AddKidOutput>('addKid'),
+  createPairingCode: callable<Record<string, never>, CreatePairingCodeOutput>('createPairingCode'),
+  redeemPairingCode: callable<RedeemPairingCodeInput, RedeemPairingCodeOutput>('redeemPairingCode'),
+  verifyPin: callable<VerifyPinInput, VerifyPinOutput>('verifyPin'),
+  decideCompletions: callable<DecideCompletionsInput, DecideCompletionsOutput>('decideCompletions'),
+  startBattle: callable<StartBattleInput, StartBattleOutput>('startBattle'),
+  finishBattle: callable<FinishBattleInput, FinishBattleOutput>('finishBattle'),
+  buyGear: callable<BuyGearInput, BuyGearOutput>('buyGear'),
+  requestReward: callable<RequestRewardInput, RequestRewardOutput>('requestReward'),
+  decideRedemption: callable<DecideRedemptionInput, OkOutput>('decideRedemption'),
+  setPin: callable<SetPinInput, OkOutput>('setPin'),
+  claimLegacy: callable<Record<string, never>, ClaimLegacyOutput>('claimLegacy'),
+  deleteFamily: callable<DeleteFamilyInput, OkOutput>('deleteFamily'),
+} as const;
+
+export type Api = typeof api;
+
+/** Normalizes createPairingCode's expiresAt (ms or ISO); defaults to 10 minutes from now. */
+export function pairingExpiry(out: CreatePairingCodeOutput, now: number): number {
+  const v = out.expiresAt;
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string') {
+    const ms = Date.parse(v);
+    if (Number.isFinite(ms)) return ms;
+  }
+  return now + 10 * 60 * 1000;
+}
