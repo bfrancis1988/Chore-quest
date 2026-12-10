@@ -7,7 +7,7 @@ import { randomInt } from 'node:crypto';
 import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseFinishBattle, parseStartBattle } from '../inputs';
-import { applyXpGold, heroSnapshot, settleBattle, startBattleFor, type BattleSettlement } from '../logic/economy';
+import { applyXpGold, heroSnapshot, settleBattle, startBattleFor, type BattleSettlement, grantLoot } from '../logic/economy';
 import { asData, parseBattle, premiumActive } from '../model';
 import {
   familyTimeZone,
@@ -80,7 +80,7 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
     if (!snap.exists) throw new HttpsError('not-found', 'battle not found', { reason: 'no-battle' });
     const b = parseBattle(asData(snap.data()));
     if (b.status !== 'open') {
-      return { won: b.status === 'won', status: b.status, rewards: b.rewards ?? { xp: 0, gold: 0 }, level: null, alreadyFinished: true };
+      return { won: b.status === 'won', status: b.status, rewards: b.rewards ?? { xp: 0, gold: 0, shards: 0 }, drop: b.drop, level: null, alreadyFinished: true };
     }
     const monster = getMonster(b.monsterId);
     if (!monster || !b.hero) throw new HttpsError('failed-precondition', 'battle data is damaged', { reason: 'bad-battle' });
@@ -92,16 +92,28 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
       throw err;
     }
     const heroRead = await readHeroTx(tx, caller.fid, b.memberId);
-    const hero = applyXpGold(heroRead.hero, settled.rewards.xp, settled.rewards.gold);
+    const hero = grantLoot(applyXpGold(heroRead.hero, settled.rewards.xp, settled.rewards.gold), settled.rewards.shards, settled.drop);
     writeHero(tx, caller.fid, b.memberId, heroRead, hero);
     writeLedger(
       tx,
       caller.fid,
       `battle_${input.battleId}`,
-      ledgerData(b.memberId, 'battle', { xp: settled.rewards.xp, gold: settled.rewards.gold, stars: 0, courage: 0 }, input.battleId, { won: settled.won, monsterId: b.monsterId }),
+      ledgerData(b.memberId, 'battle', { xp: settled.rewards.xp, gold: settled.rewards.gold, stars: 0, courage: 0 }, input.battleId, {
+        won: settled.won,
+        monsterId: b.monsterId,
+        shards: settled.rewards.shards,
+        drop: settled.drop ? { ...settled.drop } : null,
+      }),
     );
-    tx.update(ref, { status: settled.status, actions: [...input.actions], turns: settled.turns, rewards: { ...settled.rewards }, finishedAt: FieldValue.serverTimestamp() });
-    return { won: settled.won, status: settled.status, rewards: settled.rewards, level: hero.level, alreadyFinished: false };
+    tx.update(ref, {
+      status: settled.status,
+      actions: [...input.actions],
+      turns: settled.turns,
+      rewards: { ...settled.rewards },
+      drop: settled.drop ? { ...settled.drop } : null,
+      finishedAt: FieldValue.serverTimestamp(),
+    });
+    return { won: settled.won, status: settled.status, rewards: settled.rewards, drop: settled.drop, level: hero.level, alreadyFinished: false };
   });
   await touchFamily(caller.fid);
   return result;

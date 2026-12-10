@@ -136,3 +136,16 @@ describe('mastery', () => {
     expect(parseMastery({ mastered: true, weeks: { '2026-W01': { scheduled: 7, approved: 'x' } } })).toEqual({ mastered: true, weeks: { '2026-W01': { scheduled: 7, approved: 0 } } });
   });
 });
+
+describe('chore treasure chests', () => {
+  it('every 5th approved chore opens a chest: a Common item (auto-equipped into an empty slot) and shards', () => {
+    const fourth = applyChoreApproval(input({ hero: { ...starterHero(), lifetimeChores: 3 } }));
+    expect(fourth.chest).toBeNull();
+    const fifth = applyChoreApproval(input({ hero: { ...starterHero(), lifetimeChores: 4 } }));
+    expect(fifth.chest).not.toBeNull();
+    const slot = fifth.chest!.item.slot;
+    expect(fifth.chest!.item.tier).toBe(1);
+    expect(fifth.hero.shards).toBe(fifth.chest!.shards);
+    expect(fifth.hero.gear[slot]).toEqual({ tier: 1, level: 1 });
+  });
+});

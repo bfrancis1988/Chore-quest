@@ -1,18 +1,29 @@
 // Battles, gear, stars and ad rewards as pure functions over HeroDoc. Rules come from the engine.
 import {
   addCourage,
+  battleDrop,
   battleRewards,
+  buyCommonItem,
   checkBattleStart,
-  checkGearPurchase,
+  combineItems,
+  equipItem,
   levelForXp,
+  levelUpSlot,
+  receiveItem,
   replayBattle,
+  salvageItems,
   type BattleAction,
   type BattleStatus,
+  type GearFailure,
   type GearSlot,
+  type GearState,
   type HeroSnapshot,
+  type ItemDrop,
+  type ItemTier,
   type MonsterDef,
   type PlayableHeroClass,
 } from '@chore-legends/engine';
+import type { GearActionKind } from '../inputs';
 import type { HeroDoc } from '../model';
 import type { WalletDelta } from './approval';
 
@@ -45,18 +56,42 @@ export interface BattleSettlement {
   /** 'won' | 'lost'. A replay that ends still open counts as lost. */
   readonly status: Exclude<BattleStatus, 'open'>;
   readonly turns: number;
-  readonly rewards: { readonly xp: number; readonly gold: number };
+  readonly rewards: { readonly xp: number; readonly gold: number; readonly shards: number };
+  /** Item found on a win (bosses always, regular monsters sometimes), else null. */
+  readonly drop: ItemDrop | null;
 }
 
 /**
- * Re-run the battle with the stored snapshot and grade it. Shards are not used in 2.0.0 and are dropped.
+ * Re-run the battle with the stored snapshot and grade it, with the item drop from the battle seed.
  * Throws the engine's BattleError for an illegal action list (the handler maps it to invalid-argument).
  */
 export function settleBattle(seed: number, snapshot: HeroSnapshot, monster: MonsterDef, actions: readonly BattleAction[]): BattleSettlement {
   const replay = replayBattle(seed, snapshot, monster, actions);
   const won = replay.won;
   const r = battleRewards(monster, won);
-  return { won, status: won ? 'won' : 'lost', turns: replay.turns, rewards: { xp: r.xp, gold: r.gold } };
+  return {
+    won,
+    status: won ? 'won' : 'lost',
+    turns: replay.turns,
+    rewards: { xp: r.xp, gold: r.gold, shards: r.shards },
+    drop: battleDrop(seed, monster, won),
+  };
+}
+
+function gearState(hero: HeroDoc): GearState {
+  return { gear: hero.gear, bag: hero.bag, gold: hero.gold, shards: hero.shards };
+}
+
+function withGearState(hero: HeroDoc, s: GearState): HeroDoc {
+  return { ...hero, gear: s.gear, bag: s.bag, gold: s.gold, shards: s.shards };
+}
+
+/** Add shards and an item (auto-equipped when better) to a hero: battle wins and chore chests. */
+export function grantLoot(hero: HeroDoc, shards: number, item: ItemDrop | null): HeroDoc {
+  let s = gearState(hero);
+  s = { ...s, shards: s.shards + shards };
+  if (item) s = receiveItem(s, item);
+  return withGearState(hero, s);
 }
 
 export function applyXpGold(hero: HeroDoc, xp: number, gold: number): HeroDoc {
@@ -65,17 +100,29 @@ export function applyXpGold(hero: HeroDoc, xp: number, gold: number): HeroDoc {
 }
 
 export type GearOutcome =
-  | { readonly ok: true; readonly hero: HeroDoc; readonly price: number; readonly delta: WalletDelta }
-  | { readonly ok: false; readonly reason: 'invalid-slot' | 'invalid-tier' | 'already-owned' | 'tier-out-of-order' | 'not-enough-gold' };
+  | { readonly ok: true; readonly hero: HeroDoc; readonly delta: WalletDelta; readonly shardsDelta: number }
+  | { readonly ok: false; readonly reason: GearFailure | 'missing-tier' };
 
-export function buyGearFor(hero: HeroDoc, slot: GearSlot, tier: 1 | 2 | 3): GearOutcome {
-  const check = checkGearPurchase(hero.gear, slot, tier, hero.gold);
-  if (!check.ok) return { ok: false, reason: check.reason };
+/** One gear action (engine rules): buy a Common item, equip, combine 3 into 1, level up a slot, salvage. */
+export function gearActionFor(hero: HeroDoc, action: GearActionKind, slot: GearSlot, tier: ItemTier | null, count: number): GearOutcome {
+  const s = gearState(hero);
+  if ((action === 'equip' || action === 'combine' || action === 'salvage') && tier === null) return { ok: false, reason: 'missing-tier' };
+  const r =
+    action === 'buy'
+      ? buyCommonItem(s, slot)
+      : action === 'levelUp'
+        ? levelUpSlot(s, slot)
+        : action === 'equip'
+          ? equipItem(s, slot, tier as ItemTier)
+          : action === 'combine'
+            ? combineItems(s, slot, tier as ItemTier)
+            : salvageItems(s, slot, tier as ItemTier, count);
+  if (!r.ok) return { ok: false, reason: r.reason };
   return {
     ok: true,
-    price: check.price,
-    hero: { ...hero, gold: hero.gold - check.price, gear: { ...hero.gear, [slot]: tier } },
-    delta: { xp: 0, gold: -check.price, stars: 0, courage: 0 },
+    hero: withGearState(hero, r.state),
+    delta: { xp: 0, gold: r.state.gold - hero.gold, stars: 0, courage: 0 },
+    shardsDelta: r.state.shards - hero.shards,
   };
 }
 

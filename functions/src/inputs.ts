@@ -4,11 +4,13 @@ import {
   GEAR_SLOTS,
   MAX_BATTLE_ACTIONS,
   PLAYABLE_CLASSES,
+  isItemTier,
   isValidTimeZone,
   type AgeBand,
   type BattleAction,
   type Gender,
   type GearSlot,
+  type ItemTier,
   type PlayableHeroClass,
 } from '@chore-legends/engine';
 import {
@@ -176,19 +178,31 @@ export function parseFinishBattle(data: unknown): FinishBattleInput {
   };
 }
 
-export interface BuyGearInput {
+export const GEAR_ACTIONS = ['buy', 'equip', 'combine', 'levelUp', 'salvage'] as const;
+export type GearActionKind = (typeof GEAR_ACTIONS)[number];
+
+/** gearAction { memberId, action, slot, tier?, count? }. tier is required for equip, combine and salvage. */
+export interface GearActionInput {
   readonly memberId: string;
+  readonly action: GearActionKind;
   readonly slot: GearSlot;
-  readonly tier: 1 | 2 | 3;
+  readonly tier: ItemTier | null;
+  readonly count: number;
 }
 
-export function parseBuyGear(data: unknown): BuyGearInput {
+export function parseGearAction(data: unknown): GearActionInput {
   const o = asObject(data);
-  const tier = reqInt(o, 'tier', { min: 1, max: 3 });
+  const action = reqEnum(o, 'action', GEAR_ACTIONS);
+  const needsTier = action === 'equip' || action === 'combine' || action === 'salvage';
+  const tierRaw = needsTier ? reqInt(o, 'tier', { min: 1, max: 5 }) : null;
+  const tier: ItemTier | null = tierRaw === null ? null : isItemTier(tierRaw) ? tierRaw : null;
+  const count = action === 'salvage' ? reqInt(o, 'count', { min: 1, max: 99 }) : 1;
   return {
     memberId: reqString(o, 'memberId', ID_OPTS),
+    action,
     slot: reqEnum(o, 'slot', GEAR_SLOTS),
-    tier: tier === 1 ? 1 : tier === 2 ? 2 : 3,
+    tier,
+    count,
   };
 }
 

@@ -4,7 +4,6 @@ import {
   CHAPTERS,
   STARTER_GEAR,
   isDifficulty,
-  isGearTier,
   isPlayableClass,
   levelForXp,
   type AgeBand,
@@ -19,6 +18,15 @@ import {
   type Weekday,
   parseLiveEvent,
   type LiveEvent,
+  EMPTY_BAG,
+  bagFields,
+  gearFields,
+  parseGearBag,
+  parseHeroGear,
+  type GearBag,
+  isGearSlot,
+  isItemTier,
+  type ItemDrop,
 } from '@chore-legends/engine';
 
 export type Data = Readonly<Record<string, unknown>>;
@@ -172,6 +180,10 @@ export interface HeroDoc {
   readonly stars: number;
   readonly courage: number;
   readonly gear: HeroGear;
+  /** Spare items (3.0 gear). */
+  readonly bag: GearBag;
+  /** Monster Shards: pay for gear levels; come from battles, chests and salvage. */
+  readonly shards: number;
   readonly lifetimeChores: number;
   readonly petStage: PetStage;
   readonly titles: string[];
@@ -188,6 +200,8 @@ export function starterHero(): HeroDoc {
     stars: 0,
     courage: STARTER_COURAGE,
     gear: STARTER_GEAR,
+    bag: EMPTY_BAG,
+    shards: 0,
     lifetimeChores: 0,
     petStage: 0,
     titles: [],
@@ -200,11 +214,6 @@ function petStageOf(v: unknown): PetStage {
 }
 
 export function parseHero(data: Data): HeroDoc {
-  const gear = asData(data['gear']);
-  const tier = (k: string): HeroGear[keyof HeroGear] => {
-    const t = gear[k];
-    return isGearTier(t) ? t : 0;
-  };
   const xp = nat(data['xp']);
   return {
     level: levelForXp(xp).level,
@@ -212,7 +221,9 @@ export function parseHero(data: Data): HeroDoc {
     gold: nat(data['gold']),
     stars: nat(data['stars']),
     courage: nat(data['courage']),
-    gear: { weapon: tier('weapon'), armor: tier('armor'), helm: tier('helm'), charm: tier('charm') },
+    gear: parseHeroGear(data['gear']),
+    bag: parseGearBag(data['bag']),
+    shards: nat(data['shards']),
     lifetimeChores: nat(data['lifetimeChores']),
     petStage: petStageOf(data['petStage']),
     titles: strArray(data['titles']),
@@ -228,7 +239,9 @@ export function heroFields(h: HeroDoc): Record<string, unknown> {
     gold: h.gold,
     stars: h.stars,
     courage: h.courage,
-    gear: { weapon: h.gear.weapon, armor: h.gear.armor, helm: h.gear.helm, charm: h.gear.charm },
+    gear: gearFields(h.gear),
+    bag: bagFields(h.bag),
+    shards: h.shards,
     lifetimeChores: h.lifetimeChores,
     petStage: h.petStage,
     titles: [...h.titles],
@@ -377,7 +390,14 @@ export interface BattleDoc {
   readonly status: 'open' | 'won' | 'lost';
   /** HeroSnapshot saved by startBattle; finishBattle replays with this, never current stats. */
   readonly hero: HeroSnapshot | null;
-  readonly rewards: { readonly xp: number; readonly gold: number } | null;
+  readonly rewards: { readonly xp: number; readonly gold: number; readonly shards: number } | null;
+  /** Item found on a win (3.0), else null. */
+  readonly drop: ItemDrop | null;
+}
+
+function parseDrop(v: unknown): ItemDrop | null {
+  const d = asData(v);
+  return isGearSlot(d['slot']) && isItemTier(d['tier']) ? { slot: d['slot'], tier: d['tier'] } : null;
 }
 
 export function parseHeroSnapshot(v: unknown): HeroSnapshot | null {
@@ -385,15 +405,10 @@ export function parseHeroSnapshot(v: unknown): HeroSnapshot | null {
   const level = d['level'];
   const heroClass = d['heroClass'];
   if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || !isPlayableClass(heroClass)) return null;
-  const g = asData(d['gear']);
-  const tier = (k: string): HeroGear[keyof HeroGear] => {
-    const t = g[k];
-    return isGearTier(t) ? t : 0;
-  };
   return {
     level,
     heroClass,
-    gear: { weapon: tier('weapon'), armor: tier('armor'), helm: tier('helm'), charm: tier('charm') },
+    gear: parseHeroGear(d['gear']),
     petStage: petStageOf(d['petStage']),
   };
 }
@@ -408,6 +423,7 @@ export function parseBattle(data: Data): BattleDoc {
     seed: nat(data['seed']),
     status: s === 'won' || s === 'lost' ? s : 'open',
     hero: parseHeroSnapshot(data['hero']),
-    rewards: r === undefined || r === null ? null : { xp: nat(rd['xp']), gold: nat(rd['gold']) },
+    rewards: r === undefined || r === null ? null : { xp: nat(rd['xp']), gold: nat(rd['gold']), shards: nat(rd['shards']) },
+    drop: parseDrop(data['drop']),
   };
 }

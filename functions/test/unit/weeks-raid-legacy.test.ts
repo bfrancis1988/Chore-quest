@@ -87,7 +87,13 @@ describe('legacy import', () => {
 
 describe('document parsers', () => {
   it('hero level is always derived from xp', () => {
-    expect(parseHero({ xp: 200, level: 99, gear: { weapon: 2, armor: 9 } })).toMatchObject({ level: 2, gear: { weapon: 2, armor: 0, helm: 0, charm: 0 } });
+    const h = parseHero({ xp: 200, level: 99, gear: { weapon: 2, armor: 9 }, shards: -5 });
+    expect(h.level).toBe(2);
+    // Pre-3.0 gear: bare tiers, armor maps to chest; a bad tier becomes starter gear.
+    expect(h.gear.weapon).toEqual({ tier: 2, level: 1 });
+    expect(h.gear.chest).toEqual({ tier: 0, level: 1 });
+    expect(h.shards).toBe(0);
+    expect(h.bag.weapon).toEqual([0, 0, 0, 0, 0]);
   });
 
   it('members', () => {

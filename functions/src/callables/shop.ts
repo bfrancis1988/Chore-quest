@@ -1,39 +1,55 @@
-// buyGear, requestReward, decideRedemption.
+// gearAction, requestReward, decideRedemption.
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
 import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
-import { parseBuyGear, parseDecideRedemption, parseRequestReward } from '../inputs';
-import { buyGearFor, refundStars, spendStars } from '../logic/economy';
+import { bagFields, gearFields } from '@chore-legends/engine';
+import { parseDecideRedemption, parseGearAction, parseRequestReward } from '../inputs';
+import { gearActionFor, refundStars, spendStars } from '../logic/economy';
 import { asData, parseRedemption, parseReward } from '../model';
 import { requireParentOrPin } from '../pinStore';
 import { ledgerData, readHeroTx, readKidTx, subCol, subDoc, touchFamily, writeHero, writeLedger } from '../store';
 
 const GEAR_MESSAGES: Readonly<Record<string, string>> = {
-  'already-owned': 'already owned',
-  'tier-out-of-order': 'buy the tier before this one first',
+  'not-enough-items': 'not enough of that item',
+  'max-tier': 'Legendary is the highest tier',
   'not-enough-gold': 'not enough Gold',
-  'invalid-slot': 'unknown gear slot',
-  'invalid-tier': 'unknown gear tier',
+  'not-enough-shards': 'not enough Monster Shards',
+  'level-capped': 'a better item is needed to level this slot higher',
+  'max-level': 'this slot is at the top level',
+  'bad-count': 'bad item count',
+  'missing-tier': 'which tier?',
 };
 
-/** buyGear { memberId, slot, tier } -> { gear, gold } */
-export const buyGear = onCall({ region: REGION }, async (req) => {
+/**
+ * gearAction { memberId, action: 'buy'|'equip'|'combine'|'levelUp'|'salvage', slot, tier?, count? }
+ * -> { gear, bag, gold, shards }. One callable for every gear change (fewer cold starts).
+ */
+export const gearAction = onCall({ region: REGION }, async (req) => {
   const caller = requireFamily(req);
-  const input = parseBuyGear(req.data);
+  const input = parseGearAction(req.data);
   const result = await db().runTransaction(async (tx) => {
     await readKidTx(tx, caller.fid, input.memberId);
     const heroRead = await readHeroTx(tx, caller.fid, input.memberId);
-    const out = buyGearFor(heroRead.hero, input.slot, input.tier);
+    const out = gearActionFor(heroRead.hero, input.action, input.slot, input.tier, input.count);
     if (!out.ok) throw new HttpsError('failed-precondition', GEAR_MESSAGES[out.reason] ?? out.reason, { reason: out.reason });
     writeHero(tx, caller.fid, input.memberId, heroRead, out.hero);
-    writeLedger(
-      tx,
-      caller.fid,
-      `gear_${input.memberId}_${input.slot}_${input.tier}`,
-      ledgerData(input.memberId, 'gear', out.delta, `${input.slot}:${input.tier}`, { slot: input.slot, tier: input.tier, price: out.price }),
-    );
-    return { gear: { ...out.hero.gear }, gold: out.hero.gold };
+    // Only actions that move Gold or shards go in the ledger; equip and combine just rearrange items.
+    if (out.delta.gold !== 0 || out.shardsDelta !== 0) {
+      writeLedger(
+        tx,
+        caller.fid,
+        `gear_${subCol(caller.fid, 'ledger').doc().id}`,
+        ledgerData(input.memberId, 'gear', out.delta, `${input.action}:${input.slot}`, {
+          action: input.action,
+          slot: input.slot,
+          tier: input.tier,
+          count: input.count,
+          shards: out.shardsDelta,
+        }),
+      );
+    }
+    return { gear: gearFields(out.hero.gear), bag: bagFields(out.hero.bag), gold: out.hero.gold, shards: out.hero.shards };
   });
   await touchFamily(caller.fid);
   return result;

@@ -1,6 +1,6 @@
 import { BattleError, CHAPTERS, autoBattle, getMonster, type BattleAction } from '@chore-legends/engine';
 import { describe, expect, it } from 'vitest';
-import { applyXpGold, buyGearFor, grantCourage, heroSnapshot, refundStars, settleBattle, spendStars, startBattleFor } from '../../src/logic/economy';
+import { applyXpGold, gearActionFor, grantCourage, grantLoot, heroSnapshot, refundStars, settleBattle, spendStars, startBattleFor } from '../../src/logic/economy';
 import { starterHero } from '../../src/model';
 
 const monster = CHAPTERS[0]?.monsters[0];
@@ -26,13 +26,16 @@ describe('battles', () => {
     const s = settleBattle(42, snap, monster, actions);
     expect(s.won).toBe(true);
     expect(s.status).toBe('won');
-    expect(s.rewards).toEqual({ xp: 6, gold: 8 });
+    expect(s.rewards).toEqual({ xp: 6, gold: 8, shards: 1 });
+    // The drop comes from the battle seed, so the server and a replay always agree.
+    expect(s.drop).toEqual(settleBattle(42, snap, monster, actions).drop);
   });
 
   it('an unfinished replay counts as a loss with half gold', () => {
     const s = settleBattle(42, heroSnapshot(starterHero(), 'mage'), monster, ['strike']);
     expect(s.status).toBe('lost');
-    expect(s.rewards).toEqual({ xp: 1, gold: 4 });
+    expect(s.rewards).toEqual({ xp: 1, gold: 4, shards: 0 });
+    expect(s.drop).toBeNull();
   });
 
   it('illegal action lists throw BattleError', () => {
@@ -52,15 +55,44 @@ describe('battles', () => {
 });
 
 describe('gear and stars', () => {
-  it('buys tiers in order with gold', () => {
-    const rich = { ...starterHero(), gold: 600 };
-    const t1 = buyGearFor(rich, 'weapon', 1);
-    expect(t1.ok && t1.hero.gear.weapon).toBe(1);
-    expect(t1.ok && t1.hero.gold).toBe(450);
-    expect(buyGearFor(rich, 'weapon', 2)).toEqual({ ok: false, reason: 'tier-out-of-order' });
-    expect(buyGearFor({ ...starterHero(), gold: 10 }, 'helm', 1)).toEqual({ ok: false, reason: 'not-enough-gold' });
-    if (!t1.ok) throw new Error('should buy');
-    expect(buyGearFor(t1.hero, 'weapon', 1)).toEqual({ ok: false, reason: 'already-owned' });
+  it('gear actions: buy, combine, equip, level up, salvage', () => {
+    let hero = { ...starterHero(), gold: 1000, shards: 0 };
+    // Buy three Common boots: the first one equips itself, two stay spare.
+    for (let i = 0; i < 3; i++) {
+      const r = gearActionFor(hero, 'buy', 'boots', null, 1);
+      if (!r.ok) throw new Error(r.reason);
+      expect(r.delta.gold).toBe(-120);
+      hero = r.hero;
+    }
+    expect(hero.gold).toBe(1000 - 360);
+    expect(hero.gear.boots).toEqual({ tier: 1, level: 1 });
+    expect(hero.bag.boots[0]).toBe(2);
+    expect(gearActionFor(hero, 'combine', 'boots', 1, 1)).toEqual({ ok: false, reason: 'not-enough-items' });
+    hero = { ...hero, bag: { ...hero.bag, boots: [3, 0, 0, 0, 0] } };
+    const c = gearActionFor(hero, 'combine', 'boots', 1, 1);
+    if (!c.ok) throw new Error(c.reason);
+    expect(c.hero.bag.boots).toEqual([0, 1, 0, 0, 0]);
+    const e = gearActionFor(c.hero, 'equip', 'boots', 2, 1);
+    if (!e.ok) throw new Error(e.reason);
+    expect(e.hero.gear.boots.tier).toBe(2);
+    expect(e.hero.bag.boots).toEqual([1, 0, 0, 0, 0]);
+    expect(gearActionFor(e.hero, 'levelUp', 'boots', null, 1)).toEqual({ ok: false, reason: 'not-enough-shards' });
+    const sv = gearActionFor(e.hero, 'salvage', 'boots', 1, 1);
+    if (!sv.ok) throw new Error(sv.reason);
+    expect(sv.shardsDelta).toBe(2);
+    const lv = gearActionFor({ ...sv.hero, shards: 10 }, 'levelUp', 'boots', null, 1);
+    if (!lv.ok) throw new Error(lv.reason);
+    expect(lv.hero.gear.boots.level).toBe(2);
+    expect(lv.delta.gold).toBe(-40);
+    expect(lv.shardsDelta).toBe(-4);
+    expect(gearActionFor(hero, 'equip', 'boots', null, 1)).toEqual({ ok: false, reason: 'missing-tier' });
+  });
+
+  it('loot adds shards and auto-equips better items', () => {
+    const h = grantLoot(starterHero(), 3, { slot: 'shield', tier: 2 });
+    expect(h.shards).toBe(3);
+    expect(h.gear.shield.tier).toBe(2);
+    expect(grantLoot(h, 0, { slot: 'shield', tier: 1 }).bag.shield[0]).toBe(1);
   });
 
   it('spends and refunds stars', () => {

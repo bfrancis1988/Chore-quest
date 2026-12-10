@@ -117,9 +117,16 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
           raidWeekId: weekId,
           raidDamage,
           ...(out.titleAdded ? { title: out.titleAdded } : {}),
+          ...(out.chest ? { chest: { slot: out.chest.item.slot, tier: out.chest.item.tier, shards: out.chest.shards } } : {}),
         }),
       );
-      tx.update(cRef, { status: 'approved', ...decided, reward: { ...out.delta }, raidDamage });
+      tx.update(cRef, {
+        status: 'approved',
+        ...decided,
+        reward: { ...out.delta },
+        raidDamage,
+        chest: out.chest ? { slot: out.chest.item.slot, tier: out.chest.item.tier, shards: out.chest.shards } : null,
+      });
       return {
         id,
         outcome: 'approved',

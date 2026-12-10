@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   confirmMatches,
   parseAddKid,
-  parseBuyGear,
+  parseGearAction,
   parseCreateFamily,
   parseDecideCompletions,
   parseDecideRedemption,
@@ -116,11 +116,15 @@ describe('battle and shop inputs', () => {
     invalidArg(() => parseFinishBattle({ battleId: 'b1', actions: ['strike', 'flee'] }));
   });
 
-  it('buyGear', () => {
-    expect(parseBuyGear({ memberId: 'k1', slot: 'helm', tier: 2 })).toEqual({ memberId: 'k1', slot: 'helm', tier: 2 });
-    invalidArg(() => parseBuyGear({ memberId: 'k1', slot: 'boots', tier: 1 }));
-    invalidArg(() => parseBuyGear({ memberId: 'k1', slot: 'helm', tier: 0 }));
-    invalidArg(() => parseBuyGear({ memberId: 'k1', slot: 'helm', tier: 1.5 }));
+  it('gearAction', () => {
+    expect(parseGearAction({ memberId: 'k1', action: 'buy', slot: 'boots' })).toEqual({ memberId: 'k1', action: 'buy', slot: 'boots', tier: null, count: 1 });
+    expect(parseGearAction({ memberId: 'k1', action: 'combine', slot: 'helmet', tier: 4 })).toMatchObject({ tier: 4 });
+    expect(parseGearAction({ memberId: 'k1', action: 'salvage', slot: 'charm', tier: 1, count: 5 })).toMatchObject({ count: 5 });
+    invalidArg(() => parseGearAction({ memberId: 'k1', action: 'buy', slot: 'helm' }));
+    invalidArg(() => parseGearAction({ memberId: 'k1', action: 'steal', slot: 'boots' }));
+    invalidArg(() => parseGearAction({ memberId: 'k1', action: 'equip', slot: 'boots' }));
+    invalidArg(() => parseGearAction({ memberId: 'k1', action: 'equip', slot: 'boots', tier: 6 }));
+    invalidArg(() => parseGearAction({ memberId: 'k1', action: 'salvage', slot: 'boots', tier: 1, count: 0 }));
   });
 });
 

@@ -18,7 +18,10 @@ import {
   type PetStage,
   type RaidDamageResult,
   type RaidState,
+  choreChest,
+  type ChoreChest,
 } from '@chore-legends/engine';
+import { grantLoot } from './economy';
 import { asData, bool, nat, type ChoreDoc, type Data, type HeroDoc } from '../model';
 import { weekIdForPeriod, weekIdsBetween } from './weeks';
 
@@ -121,6 +124,8 @@ export interface ApprovalOutcome {
   readonly titleAdded: string | null;
   readonly leveledUp: boolean;
   readonly petStageUp: boolean;
+  /** Treasure chest earned by this chore (every 5th approved chore), else null. */
+  readonly chest: ChoreChest | null;
 }
 
 export function applyChoreApproval(input: ApprovalInput): ApprovalOutcome {
@@ -149,7 +154,8 @@ export function applyChoreApproval(input: ApprovalInput): ApprovalOutcome {
   const gold = reward.gold + courage.overflowGold;
   const xp = hero.xp + reward.xp;
   const level = levelForXp(xp).level;
-  const next: HeroDoc = {
+  const chest = choreChest(input.memberId, lifetimeChores);
+  const base: HeroDoc = {
     ...hero,
     xp,
     level,
@@ -160,6 +166,7 @@ export function applyChoreApproval(input: ApprovalInput): ApprovalOutcome {
     petStage: newStage,
     titles: titleAdded ? [...hero.titles, titleAdded] : hero.titles,
   };
+  const next = chest ? grantLoot(base, chest.shards, chest.item) : base;
 
   return {
     hero: next,
@@ -172,5 +179,6 @@ export function applyChoreApproval(input: ApprovalInput): ApprovalOutcome {
     titleAdded,
     leveledUp: level > hero.level,
     petStageUp: newStage > hero.petStage,
+    chest,
   };
 }
