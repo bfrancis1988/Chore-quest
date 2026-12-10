@@ -113,6 +113,7 @@ export function validatePack(pack: ContentPack): string[] {
   }
 
   for (const [slot, items] of Object.entries(pack.gear)) {
+    if (items.length !== 6) errors.push(`gear ${slot}: needs 6 entries (starter + 5 tiers)`);
     items.forEach((g, i) => {
       if (g.tier !== i) errors.push(`gear ${slot}: tiers must run 0, 1, 2... in order`);
       text(`gear ${slot} tier ${g.tier} name`, g.name, 24);

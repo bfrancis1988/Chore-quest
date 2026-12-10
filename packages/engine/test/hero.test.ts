@@ -1,17 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FULL_GEAR_SET_COST,
-  GEAR_PRICES,
-  GEAR_SLOTS,
   STARTER_GEAR,
-  canBuyGear,
-  checkGearPurchase,
   companionDamage,
-  hasFullGear,
   heroStats,
   petStage,
+  type GearPiece,
   type HeroGear,
 } from '../src';
+
+const all = (piece: GearPiece): HeroGear => ({ helmet: piece, weapon: piece, shield: piece, chest: piece, boots: piece, charm: piece });
 
 describe('heroStats', () => {
   it('base stats with starter gear (no class bonus)', () => {
@@ -23,8 +20,8 @@ describe('heroStats', () => {
     expect(heroStats(10, 'knight', STARTER_GEAR)).toEqual({ maxHp: 216, attack: 36, defense: 14, skill: 65, critChance: 0.1, skillHeal: 0 });
   });
 
-  it('mage: +25% skill damage', () => {
-    // skill = round(36 x 1.8 x 1.25) = 81
+  it('mage: +15% skill damage', () => {
+    // skill = round(36 x 1.8 x 1.15) = 75
     expect(heroStats(10, 'mage', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 36, defense: 12, skill: 75, critChance: 0.1, skillHeal: 0 });
   });
 
@@ -33,60 +30,35 @@ describe('heroStats', () => {
     expect(heroStats(10, 'ranger', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 40, defense: 12, skill: 72, critChance: 0.15, skillHeal: 0 });
   });
 
-  it('gear tiers add weapon/armor/helm/charm bonuses', () => {
-    const t1: HeroGear = { weapon: 1, armor: 1, helm: 1, charm: 1 };
-    const t2: HeroGear = { weapon: 2, armor: 2, helm: 2, charm: 2 };
-    const t3: HeroGear = { weapon: 3, armor: 3, helm: 3, charm: 3 };
-    // level 10 base: hp 180, atk 36, def 12
-    expect(heroStats(10, 'rogue', t1)).toMatchObject({ maxHp: 190, attack: 39, defense: 14, skill: Math.round(39 * 1.8 * 1.05) });
-    expect(heroStats(10, 'rogue', t2)).toMatchObject({ maxHp: 205, attack: 43, defense: 17, skill: Math.round(43 * 1.8 * 1.1) });
-    expect(heroStats(10, 'rogue', t3)).toMatchObject({ maxHp: 225, attack: 48, defense: 21, skill: Math.round(48 * 1.8 * 1.15) });
+  it('gear: weapon attack, shield defense, chest and helmet health, boots crit, charm skill', () => {
+    // level 10 base: hp 180, atk 36, def 12. Common level 1: chest 12, helmet 6, weapon 3, shield 2, boots +1%, charm +3%.
+    expect(heroStats(10, 'rogue', all({ tier: 1, level: 1 }))).toEqual({
+      maxHp: 198,
+      attack: 39,
+      defense: 14,
+      skill: Math.round(39 * 1.8 * 1.03),
+      critChance: 0.26,
+      skillHeal: 0,
+    });
+    // Rare level 6 (cap 6) = base x 1.5: chest 66, helmet 33, weapon 15, shield 10.5 -> 11, boots 4.5%, charm 12%.
+    expect(heroStats(10, 'rogue', all({ tier: 3, level: 6 }))).toEqual({
+      maxHp: 279,
+      attack: 51,
+      defense: 23,
+      skill: Math.round(51 * 1.8 * 1.12),
+      critChance: 0.295,
+      skillHeal: 0,
+    });
+    // Levels above the tier's cap don't count: Common caps at level 2.
+    expect(heroStats(10, 'rogue', all({ tier: 1, level: 9 }))).toEqual(heroStats(10, 'rogue', all({ tier: 1, level: 2 })));
     // class bonuses apply on top of gear
-    expect(heroStats(10, 'knight', t3)).toMatchObject({ maxHp: 270, defense: 23 });
-    expect(heroStats(10, 'mage', t3).skill).toBe(Math.round(48 * 1.8 * 1.3));
+    expect(heroStats(10, 'knight', all({ tier: 3, level: 6 }))).toMatchObject({ maxHp: Math.round(279 * 1.2), defense: 25 });
   });
 
   it('rejects bad level or gear', () => {
     expect(() => heroStats(0, 'knight', STARTER_GEAR)).toThrow(RangeError);
-    expect(() => heroStats(1, 'knight', { ...STARTER_GEAR, weapon: 4 as 3 })).toThrow(RangeError);
-  });
-});
-
-describe('gear shop', () => {
-  it('prices: 150 / 400 / 900 per slot, full set 5,800', () => {
-    expect(GEAR_PRICES).toEqual({ 1: 150, 2: 400, 3: 900 });
-    expect(FULL_GEAR_SET_COST).toBe(5800);
-    let total = 0;
-    for (const _slot of GEAR_SLOTS) for (const t of [1, 2, 3] as const) total += GEAR_PRICES[t];
-    expect(total).toBe(5800);
-  });
-
-  it('tiers must be bought in order', () => {
-    expect(canBuyGear(STARTER_GEAR, 'weapon', 1, 150)).toBe(true);
-    expect(canBuyGear(STARTER_GEAR, 'weapon', 2, 10_000)).toBe(false);
-    expect(canBuyGear(STARTER_GEAR, 'weapon', 3, 10_000)).toBe(false);
-    const g: HeroGear = { ...STARTER_GEAR, weapon: 1 };
-    expect(canBuyGear(g, 'weapon', 2, 400)).toBe(true);
-    expect(canBuyGear(g, 'weapon', 1, 10_000)).toBe(false);
-    expect(checkGearPurchase(g, 'weapon', 1, 10_000)).toEqual({ ok: false, reason: 'already-owned', price: 150 });
-    expect(checkGearPurchase(STARTER_GEAR, 'helm', 3, 10_000)).toEqual({ ok: false, reason: 'tier-out-of-order', price: 900 });
-  });
-
-  it('needs enough gold', () => {
-    expect(canBuyGear(STARTER_GEAR, 'charm', 1, 149)).toBe(false);
-    expect(checkGearPurchase(STARTER_GEAR, 'charm', 1, 149)).toEqual({ ok: false, reason: 'not-enough-gold', price: 150 });
-    expect(checkGearPurchase(STARTER_GEAR, 'charm', 1, 150)).toEqual({ ok: true, price: 150 });
-  });
-
-  it('rejects invalid tiers and slots', () => {
-    expect(checkGearPurchase(STARTER_GEAR, 'armor', 0, 10_000)).toMatchObject({ ok: false, reason: 'invalid-tier' });
-    expect(checkGearPurchase(STARTER_GEAR, 'armor', 4, 10_000)).toMatchObject({ ok: false, reason: 'invalid-tier' });
-    expect(checkGearPurchase(STARTER_GEAR, 'boots' as 'armor', 1, 10_000)).toMatchObject({ ok: false, reason: 'invalid-slot' });
-  });
-
-  it('hasFullGear', () => {
-    expect(hasFullGear(STARTER_GEAR)).toBe(false);
-    expect(hasFullGear({ weapon: 3, armor: 3, helm: 3, charm: 3 })).toBe(true);
+    expect(() => heroStats(1, 'knight', { ...STARTER_GEAR, weapon: { tier: 6 as 5, level: 1 } })).toThrow(RangeError);
+    expect(() => heroStats(1, 'knight', { ...STARTER_GEAR, weapon: { tier: 1, level: 11 } })).toThrow(RangeError);
   });
 });
 

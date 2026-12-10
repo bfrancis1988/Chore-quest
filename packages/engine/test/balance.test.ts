@@ -4,9 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHAPTERS,
-  EXPECTED_GEAR_TIER,
   HERO_CLASSES,
   autoBattle,
+  expectedGearPiece,
   simulate,
   smartAction,
   type BattleAction,
@@ -17,9 +17,11 @@ import {
 const SEEDS = 20;
 const strikeOnly = (): BattleAction => 'strike';
 
+/** The gear monsters in a chapter are built for, at the chapter's recommended level, in every slot. */
 function gearFor(chapter: number): HeroGear {
-  const t = EXPECTED_GEAR_TIER[chapter as MonsterTier];
-  return { weapon: t, armor: t, helm: t, charm: t };
+  const c = CHAPTERS.find((x) => x.id === chapter)!;
+  const p = expectedGearPiece(c.recommendedLevel, chapter as MonsterTier);
+  return { helmet: p, weapon: p, shield: p, chest: p, boots: p, charm: p };
 }
 
 describe('every realm is winnable by every class', () => {
@@ -71,45 +73,67 @@ describe('fights are not trivial', () => {
   });
 });
 
-describe('pacing by chores per day (difficulty 2, 2 battles a day)', () => {
-  // [chores per day, level-10 day range, full-gear day range]. Measured: 59/112, 36/75, 26/57, 20/46.
-  const bands: readonly [number, readonly [number, number], readonly [number, number]][] = [
-    [1, [50, 70], [95, 130]],
-    [2, [30, 42], [64, 86]],
-    [3, [22, 30], [48, 66]],
-    [4, [17, 24], [40, 55]],
+describe('pacing by chores per day (difficulty 2, 2 battles a day, a keen kid)', () => {
+  // [chores per day, level-10 day range, Rare-set day range, Legendary-set day range].
+  // Measured Dec 10, 2026 (gear 3.0): 59/70/263, 36/52/220, 26/43/189, 20/33/163.
+  const bands: readonly [number, readonly [number, number], readonly [number, number], readonly [number, number]][] = [
+    [1, [50, 70], [60, 85], [230, 300]],
+    [2, [30, 42], [44, 62], [190, 250]],
+    [3, [22, 30], [36, 52], [160, 215]],
+    [4, [17, 24], [27, 40], [140, 190]],
   ];
 
-  for (const [choresPerDay, [l10Min, l10Max], [gearMin, gearMax]] of bands) {
+  for (const [choresPerDay, [l10Min, l10Max], [rareMin, rareMax], [legMin, legMax]] of bands) {
     it(`${choresPerDay} chore(s) a day`, () => {
       for (const heroClass of HERO_CLASSES) {
-        const r = simulate({ days: 200, choresPerDay, avgDifficulty: 2, battlesPerDay: 2, heroClass });
+        const r = simulate({ days: 320, choresPerDay, avgDifficulty: 2, battlesPerDay: 2, heroClass });
         const l10 = r.levelReachedDay[10];
         expect(l10, `${heroClass} level 10`).toBeGreaterThanOrEqual(l10Min);
         expect(l10, `${heroClass} level 10`).toBeLessThanOrEqual(l10Max);
-        expect(r.fullGearDay, `${heroClass} full gear`).not.toBeNull();
-        expect(r.fullGearDay!, `${heroClass} full gear`).toBeGreaterThanOrEqual(gearMin);
-        expect(r.fullGearDay!, `${heroClass} full gear`).toBeLessThanOrEqual(gearMax);
+        expect(r.gearSetDay[3], `${heroClass} Rare set`).not.toBeNull();
+        expect(r.gearSetDay[3]!, `${heroClass} Rare set`).toBeGreaterThanOrEqual(rareMin);
+        expect(r.gearSetDay[3]!, `${heroClass} Rare set`).toBeLessThanOrEqual(rareMax);
+        expect(r.gearSetDay[5], `${heroClass} Legendary set`).not.toBeNull();
+        expect(r.gearSetDay[5]!, `${heroClass} Legendary set`).toBeGreaterThanOrEqual(legMin);
+        expect(r.gearSetDay[5]!, `${heroClass} Legendary set`).toBeLessThanOrEqual(legMax);
         const last = r.days.at(-1)!;
-        expect(last.battlesLost / Math.max(1, last.battlesWon + last.battlesLost), `${heroClass} loss rate`).toBeLessThan(0.05);
+        expect(last.battlesLost / Math.max(1, last.battlesWon + last.battlesLost), `${heroClass} loss rate`).toBeLessThan(0.02);
       }
     });
   }
 
   it('more chores always means faster progress', () => {
-    let prev = { l10: Infinity, gear: Infinity };
+    let prev = { l10: Infinity, rare: Infinity };
     for (const choresPerDay of [1, 2, 3, 4, 5, 6]) {
-      const r = simulate({ days: 200, choresPerDay, avgDifficulty: 2, battlesPerDay: 2 });
-      const now = { l10: r.levelReachedDay[10]!, gear: r.fullGearDay! };
+      const r = simulate({ days: 120, choresPerDay, avgDifficulty: 2, battlesPerDay: 2 });
+      const now = { l10: r.levelReachedDay[10]!, rare: r.gearSetDay[3]! };
       expect(now.l10).toBeLessThanOrEqual(prev.l10);
-      expect(now.gear).toBeLessThanOrEqual(prev.gear);
+      expect(now.rare).toBeLessThanOrEqual(prev.rare);
       prev = now;
     }
   });
 
-  it('even a very busy kid (8 chores a day at difficulty 3) needs over two weeks for full gear', () => {
-    // Measured: day 19. Guards against content that makes gear pour in.
-    const r = simulate({ days: 120, choresPerDay: 8, avgDifficulty: 3, battlesPerDay: 3 });
-    expect(r.fullGearDay!).toBeGreaterThanOrEqual(15);
+  it('even a very busy kid (8 chores a day at difficulty 3) needs over two months for Legendary', () => {
+    // Measured: Rare day 16, Legendary day 79. Guards against content that makes gear pour in.
+    const r = simulate({ days: 200, choresPerDay: 8, avgDifficulty: 3, battlesPerDay: 3 });
+    expect(r.gearSetDay[3]!).toBeGreaterThanOrEqual(12);
+    expect(r.gearSetDay[5]!).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe('kids who never open the gear page', () => {
+  it('barely lose early, and lose at most 1 fight in 4 later (new items still auto-equip)', () => {
+    // Measured worst case (6 chores a day, strike only): 6% in days 1-60, 17.5% over 400 days.
+    for (const choresPerDay of [1, 2, 4, 6]) {
+      for (const policy of ['smart', 'strike'] as const) {
+        const r = simulate({ days: 400, choresPerDay, avgDifficulty: 2, battlesPerDay: 2, policy, manageGear: false });
+        const d60 = r.days[59]!;
+        const early = d60.battlesLost / Math.max(1, d60.battlesWon + d60.battlesLost);
+        const last = r.days.at(-1)!;
+        const year = last.battlesLost / Math.max(1, last.battlesWon + last.battlesLost);
+        expect(early, `${choresPerDay}/${policy} days 1-60`).toBeLessThanOrEqual(0.08);
+        expect(year, `${choresPerDay}/${policy} 400 days`).toBeLessThanOrEqual(0.25);
+      }
+    }
   });
 });

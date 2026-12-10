@@ -11,16 +11,26 @@ export type Gender = 'boy' | 'girl';
 
 export type AgeBand = '5-6' | '7-9' | '10-12';
 
-export type GearSlot = 'weapon' | 'armor' | 'helm' | 'charm';
+export type GearSlot = 'helmet' | 'weapon' | 'shield' | 'chest' | 'boots' | 'charm';
 
-/** 0 = starter gear (free), 1-3 = bought upgrades. */
-export type GearTier = 0 | 1 | 2 | 3;
+/** Item tiers: 1 Common, 2 Uncommon, 3 Rare, 4 Epic, 5 Legendary. */
+export type ItemTier = 1 | 2 | 3 | 4 | 5;
 
-/** Purchasable gear tier. */
-export type BuyableGearTier = 1 | 2 | 3;
+/** Tier of what is equipped in a slot: 0 = starter gear (nothing found yet), 1-5 = an item. */
+export type GearTier = 0 | ItemTier;
 
-/** Current tier per slot. */
-export type HeroGear = Readonly<Record<GearSlot, GearTier>>;
+/** What is equipped in one slot. `level` belongs to the slot and stays when a better item is equipped. */
+export interface GearPiece {
+  readonly tier: GearTier;
+  /** 1-10. Only levels up to levelCap(tier) count (see gear.ts). */
+  readonly level: number;
+}
+
+/** Equipped gear, one piece per slot. */
+export type HeroGear = Readonly<Record<GearSlot, GearPiece>>;
+
+/** Spare (unequipped) items: per slot, counts for tiers 1-5 (index 0 = tier 1). */
+export type GearBag = Readonly<Record<GearSlot, readonly [number, number, number, number, number]>>;
 
 /** Pet stage: 0 egg, 1 hatchling, 2 companion, 3 guardian. */
 export type PetStage = 0 | 1 | 2 | 3;

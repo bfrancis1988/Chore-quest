@@ -105,15 +105,14 @@ describe('economy simulation', () => {
     expect(day!).toBeLessThanOrEqual(26);
   });
 
-  it('typical kid can afford the full gear set between day 35 and 55', () => {
+  it('typical kid has a full Common set within 10 days and a full Rare set between day 25 and 45', () => {
     const r = simulate(typical);
-    expect(r.fullGearDay).not.toBeNull();
-    expect(r.fullGearDay!).toBeGreaterThanOrEqual(35);
-    expect(r.fullGearDay!).toBeLessThanOrEqual(55);
-    // the same day by cumulative gold earned, without buying along the way
-    const noShop = simulate({ ...typical, buyGear: false });
-    expect(noShop.fullGearDay!).toBeGreaterThanOrEqual(35);
-    expect(noShop.fullGearDay!).toBeLessThanOrEqual(55);
+    expect(r.gearSetDay[1]!).toBeLessThanOrEqual(10);
+    expect(r.gearSetDay[3]!).toBeGreaterThanOrEqual(25);
+    expect(r.gearSetDay[3]!).toBeLessThanOrEqual(45);
+    // A kid who never combines or levels (items still auto-equip) is slower.
+    const lazy = simulate({ ...typical, manageGear: false });
+    expect(lazy.gearSetDay[3] ?? Infinity).toBeGreaterThan(r.gearSetDay[3]!);
   });
 
   it('targets hold for every class, both play styles and 1-5 battles a day', () => {
@@ -124,8 +123,8 @@ describe('economy simulation', () => {
           const lvl10 = r.levelReachedDay[10]!;
           expect(lvl10, `${heroClass}/${policy}/${battlesPerDay} level 10`).toBeGreaterThanOrEqual(17);
           expect(lvl10, `${heroClass}/${policy}/${battlesPerDay} level 10`).toBeLessThanOrEqual(26);
-          expect(r.fullGearDay!, `${heroClass}/${policy}/${battlesPerDay} gear`).toBeGreaterThanOrEqual(35);
-          expect(r.fullGearDay!, `${heroClass}/${policy}/${battlesPerDay} gear`).toBeLessThanOrEqual(55);
+          expect(r.gearSetDay[3]!, `${heroClass}/${policy}/${battlesPerDay} rare set`).toBeGreaterThanOrEqual(20);
+          expect(r.gearSetDay[3]!, `${heroClass}/${policy}/${battlesPerDay} rare set`).toBeLessThanOrEqual(50);
         }
       }
     }
@@ -137,7 +136,7 @@ describe('economy simulation', () => {
     expect(a).toEqual(b);
     expect(a.days).toHaveLength(90);
     for (const d of a.days) {
-      for (const v of [d.xp, d.gold, d.stars, d.courage]) {
+      for (const v of [d.xp, d.gold, d.stars, d.courage, d.shards]) {
         expect(Number.isInteger(v)).toBe(true);
         expect(v).toBeGreaterThanOrEqual(0);
       }
@@ -146,7 +145,8 @@ describe('economy simulation', () => {
     }
     const last = a.days[a.days.length - 1]!;
     expect(last.petStage).toBe(3); // 360 chores
-    expect(last.goldSpent).toBe(5800);
+    expect(last.goldSpent).toBeGreaterThan(0);
+    expect(last.itemsFound).toBeGreaterThanOrEqual(72); // at least the 72 chests from 360 chores
   });
 
   it('supports fractional rates', () => {

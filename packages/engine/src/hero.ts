@@ -1,5 +1,6 @@
 import { CORE_PACK } from './content/pack.generated';
-import type { BuyableGearTier, GearSlot, GearTier, HeroClass, HeroGear, PetStage, PlayableHeroClass } from './types';
+import { STARTER_GEAR, assertGear, gearBonus } from './gear';
+import type { GearSlot, GearTier, HeroClass, HeroGear, PetStage, PlayableHeroClass } from './types';
 
 export const HERO_CLASSES: readonly HeroClass[] = ['knight', 'mage', 'ranger', 'rogue', 'healer'];
 /** Classes a kid can pick: all five since 2.0. */
@@ -7,65 +8,6 @@ export const PLAYABLE_CLASSES: readonly PlayableHeroClass[] = HERO_CLASSES;
 
 export function isPlayableClass(value: unknown): value is PlayableHeroClass {
   return typeof value === 'string' && (HERO_CLASSES as readonly string[]).includes(value);
-}
-
-// ---------------------------------------------------------------------------
-// Gear
-// ---------------------------------------------------------------------------
-
-export const GEAR_SLOTS: readonly GearSlot[] = ['weapon', 'armor', 'helm', 'charm'];
-export const STARTER_GEAR: HeroGear = { weapon: 0, armor: 0, helm: 0, charm: 0 };
-
-/** Gold per slot per tier. */
-export const GEAR_PRICES: Readonly<Record<BuyableGearTier, number>> = { 1: 150, 2: 400, 3: 900 };
-
-/** 4 slots x (150 + 400 + 900) = 5,800 Gold. */
-export const FULL_GEAR_SET_COST: number = GEAR_SLOTS.length * (GEAR_PRICES[1] + GEAR_PRICES[2] + GEAR_PRICES[3]);
-
-/** Bonus by tier (index 0 = starter). */
-export const GEAR_BONUSES = {
-  /** + attack */
-  weapon: [0, 3, 7, 12],
-  /** + defense */
-  armor: [0, 2, 5, 9],
-  /** + max hp */
-  helm: [0, 10, 25, 45],
-  /** + skill damage, as a fraction (0.05 = +5%) */
-  charm: [0, 0.05, 0.1, 0.15],
-} as const satisfies Record<GearSlot, readonly [number, number, number, number]>;
-
-export function isGearTier(value: unknown): value is GearTier {
-  return value === 0 || value === 1 || value === 2 || value === 3;
-}
-
-export function isGearSlot(value: unknown): value is GearSlot {
-  return value === 'weapon' || value === 'armor' || value === 'helm' || value === 'charm';
-}
-
-export type GearPurchaseCheck =
-  | { readonly ok: true; readonly price: number }
-  | { readonly ok: false; readonly reason: 'invalid-slot' | 'invalid-tier' | 'already-owned' | 'tier-out-of-order' | 'not-enough-gold'; readonly price: number | null };
-
-/** Detailed purchase check. Tiers must be bought in order (current + 1), one at a time. */
-export function checkGearPurchase(heroGear: HeroGear, slot: GearSlot, tier: number, gold: number): GearPurchaseCheck {
-  if (!isGearSlot(slot)) return { ok: false, reason: 'invalid-slot', price: null };
-  if (tier !== 1 && tier !== 2 && tier !== 3) return { ok: false, reason: 'invalid-tier', price: null };
-  const price = GEAR_PRICES[tier];
-  const current = heroGear[slot];
-  if (current >= tier) return { ok: false, reason: 'already-owned', price };
-  if (tier !== current + 1) return { ok: false, reason: 'tier-out-of-order', price };
-  if (!Number.isFinite(gold) || gold < price) return { ok: false, reason: 'not-enough-gold', price };
-  return { ok: true, price };
-}
-
-/** True when `tier` is the next tier for `slot` and the hero has enough gold. */
-export function canBuyGear(heroGear: HeroGear, slot: GearSlot, tier: number, gold: number): boolean {
-  return checkGearPurchase(heroGear, slot, tier, gold).ok;
-}
-
-/** True when every slot is tier 3. */
-export function hasFullGear(gear: HeroGear): boolean {
-  return GEAR_SLOTS.every((s) => gear[s] === 3);
 }
 
 // ---------------------------------------------------------------------------
@@ -95,21 +37,20 @@ export const SKILL_ATTACK_MULTIPLIER = 1.8;
 /**
  * Hero stats for a level, class and gear.
  * - base: maxHp 60 + 12L, attack 6 + 3L, defense 2 + L
- * - gear is added to base, then class bonuses apply:
- *   knight +20% maxHp and +2 defense; ranger +10% attack and 15% crit; mage +15% skill damage;
- *   rogue 25% crit; healer +10% maxHp and the skill heals 20% of maxHp
+ * - gear (gear.ts): weapon +attack, shield +defense, chest and helmet +maxHp, boots +crit, charm +skill
+ * - then class bonuses: knight +20% maxHp and +2 defense; ranger +10% attack and 15% crit;
+ *   mage +15% skill damage; rogue 25% crit; healer +10% maxHp and the skill heals 20% of maxHp
  * - skill = round(attack x 1.8 x (1 + mage 0.15 + charm bonus))
  */
 export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = STARTER_GEAR): HeroStats {
   if (!Number.isInteger(level) || level < 1) throw new RangeError(`level must be an integer >= 1, got ${String(level)}`);
-  for (const s of GEAR_SLOTS) {
-    if (!isGearTier(gear[s])) throw new RangeError(`gear.${s} must be 0-3, got ${String(gear[s])}`);
-  }
-  let maxHp = 60 + 12 * level + GEAR_BONUSES.helm[gear.helm];
-  let attack = 6 + 3 * level + GEAR_BONUSES.weapon[gear.weapon];
-  let defense = 2 + level + GEAR_BONUSES.armor[gear.armor];
-  let skillBonus = GEAR_BONUSES.charm[gear.charm];
+  assertGear(gear);
+  let maxHp = 60 + 12 * level + gearBonus('chest', gear.chest) + gearBonus('helmet', gear.helmet);
+  let attack = 6 + 3 * level + gearBonus('weapon', gear.weapon);
+  let defense = 2 + level + gearBonus('shield', gear.shield);
+  let skillBonus = gearBonus('charm', gear.charm);
   let critChance = BASE_CRIT_CHANCE;
+  const bootsCrit = gearBonus('boots', gear.boots);
 
   switch (heroClass) {
     case 'knight':
@@ -131,6 +72,7 @@ export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = 
       break;
   }
 
+  critChance = Math.round((critChance + bootsCrit) * 1000) / 1000;
   const skill = Math.round(attack * SKILL_ATTACK_MULTIPLIER * (1 + skillBonus));
   const skillHeal = heroClass === 'healer' ? Math.round(maxHp * HEALER_SKILL_HEAL) : 0;
   return { maxHp, attack, defense, skill, critChance, skillHeal };

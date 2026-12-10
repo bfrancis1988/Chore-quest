@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BattleError,
   CHAPTERS,
-  EXPECTED_GEAR_TIER,
+  expectedGearPiece,
   MAX_BATTLE_ACTIONS,
   STARTER_GEAR,
   applyAction,
@@ -279,13 +279,13 @@ describe('balance (scaleMonster)', () => {
 
   for (const chapter of CHAPTERS) {
     const tier = chapter.id as 1 | 2 | 3 | 4 | 5;
-    const g = EXPECTED_GEAR_TIER[tier];
-    const gear = { weapon: g, armor: g, helm: g, charm: g };
+    const g = expectedGearPiece(chapter.recommendedLevel, tier);
+    const gear = { helmet: g, weapon: g, shield: g, chest: g, boots: g, charm: g };
     const regulars = chapter.monsters.filter((m) => !m.boss);
     const bosses = chapter.monsters.filter((m) => m.boss);
 
     for (const level of [chapter.recommendedLevel, chapter.recommendedLevel + 4]) {
-      it(`chapter ${chapter.id}, level ${level}, gear tier ${g}: regulars in ~3-6 actions, bosses in ~6-10`, () => {
+      it(`chapter ${chapter.id}, level ${level}, gear tier ${g.tier}: regulars in ~3-6 actions, bosses in ~6-10`, () => {
         for (const heroClass of CLASSES) {
           const hero: HeroSnapshot = { level, heroClass, gear, petStage: 1 };
           const regStrike = run(regulars, hero, strikeOnly);

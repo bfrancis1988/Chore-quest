@@ -4,6 +4,7 @@
 export * from './types';
 export * from './rewards';
 export * from './hero';
+export * from './gear';
 export * from './random';
 export * from './monsters';
 export * from './battle';

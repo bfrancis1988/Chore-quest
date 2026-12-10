@@ -447,54 +447,10 @@ export const CORE_PACK: ContentPack = {
     }
   ],
   "gear": {
-    "weapon": [
+    "helmet": [
       {
         "tier": 0,
-        "name": "Stick",
-        "icon": "🪵"
-      },
-      {
-        "tier": 1,
-        "name": "Bronze Sword",
-        "icon": "🗡️"
-      },
-      {
-        "tier": 2,
-        "name": "Twin Blades",
-        "icon": "⚔️"
-      },
-      {
-        "tier": 3,
-        "name": "Storm Trident",
-        "icon": "🔱"
-      }
-    ],
-    "armor": [
-      {
-        "tier": 0,
-        "name": "Tunic",
-        "icon": "👕"
-      },
-      {
-        "tier": 1,
-        "name": "Padded Vest",
-        "icon": "🦺"
-      },
-      {
-        "tier": 2,
-        "name": "Knight Shield",
-        "icon": "🛡️"
-      },
-      {
-        "tier": 3,
-        "name": "Castle Plate",
-        "icon": "🏰"
-      }
-    ],
-    "helm": [
-      {
-        "tier": 0,
-        "name": "Cap",
+        "name": "Cloth Cap",
         "icon": "🧢"
       },
       {
@@ -509,8 +465,146 @@ export const CORE_PACK: ContentPack = {
       },
       {
         "tier": 3,
-        "name": "Royal Crown",
+        "name": "Silver Crest Helm",
+        "icon": "🪖"
+      },
+      {
+        "tier": 4,
+        "name": "Dragon Helm",
+        "icon": "🐲"
+      },
+      {
+        "tier": 5,
+        "name": "Crown of Legends",
         "icon": "👑"
+      }
+    ],
+    "weapon": [
+      {
+        "tier": 0,
+        "name": "Stick",
+        "icon": "🪵"
+      },
+      {
+        "tier": 1,
+        "name": "Bronze Sword",
+        "icon": "🗡️"
+      },
+      {
+        "tier": 2,
+        "name": "Steel Sword",
+        "icon": "⚔️"
+      },
+      {
+        "tier": 3,
+        "name": "Storm Blade",
+        "icon": "⚡"
+      },
+      {
+        "tier": 4,
+        "name": "Dragon Fang",
+        "icon": "🐉"
+      },
+      {
+        "tier": 5,
+        "name": "Legend Blade",
+        "icon": "🌟"
+      }
+    ],
+    "shield": [
+      {
+        "tier": 0,
+        "name": "Pot Lid",
+        "icon": "🍳"
+      },
+      {
+        "tier": 1,
+        "name": "Wooden Shield",
+        "icon": "🪵"
+      },
+      {
+        "tier": 2,
+        "name": "Iron Shield",
+        "icon": "🛡️"
+      },
+      {
+        "tier": 3,
+        "name": "Lion Shield",
+        "icon": "🦁"
+      },
+      {
+        "tier": 4,
+        "name": "Dragon Shield",
+        "icon": "🐲"
+      },
+      {
+        "tier": 5,
+        "name": "Sun Shield",
+        "icon": "☀️"
+      }
+    ],
+    "chest": [
+      {
+        "tier": 0,
+        "name": "Tunic",
+        "icon": "👕"
+      },
+      {
+        "tier": 1,
+        "name": "Padded Vest",
+        "icon": "🦺"
+      },
+      {
+        "tier": 2,
+        "name": "Chainmail",
+        "icon": "⛓️"
+      },
+      {
+        "tier": 3,
+        "name": "Knight Plate",
+        "icon": "🏰"
+      },
+      {
+        "tier": 4,
+        "name": "Dragon Scale Armor",
+        "icon": "🐉"
+      },
+      {
+        "tier": 5,
+        "name": "Legend Armor",
+        "icon": "✨"
+      }
+    ],
+    "boots": [
+      {
+        "tier": 0,
+        "name": "Socks",
+        "icon": "🧦"
+      },
+      {
+        "tier": 1,
+        "name": "Leather Boots",
+        "icon": "👢"
+      },
+      {
+        "tier": 2,
+        "name": "Swift Boots",
+        "icon": "👟"
+      },
+      {
+        "tier": 3,
+        "name": "Wind Boots",
+        "icon": "🌬️"
+      },
+      {
+        "tier": 4,
+        "name": "Cloud Walkers",
+        "icon": "☁️"
+      },
+      {
+        "tier": 5,
+        "name": "Lightning Boots",
+        "icon": "⚡"
       }
     ],
     "charm": [
@@ -533,6 +627,16 @@ export const CORE_PACK: ContentPack = {
         "tier": 3,
         "name": "Crystal Orb",
         "icon": "🔮"
+      },
+      {
+        "tier": 4,
+        "name": "Star Amulet",
+        "icon": "⭐"
+      },
+      {
+        "tier": 5,
+        "name": "Heart of Legends",
+        "icon": "💖"
       }
     ]
   },

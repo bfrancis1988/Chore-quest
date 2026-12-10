@@ -1,9 +1,25 @@
 import { autoBattle, smartAction, type BattleAction, type BattleState } from './battle';
 import { chapterForLevel } from './content/chapters';
-import { FULL_GEAR_SET_COST, GEAR_PRICES, GEAR_SLOTS, STARTER_GEAR, hasFullGear, petStage } from './hero';
+import {
+  EMPTY_BAG,
+  GEAR_SLOTS,
+  ITEM_TIERS,
+  SHOP_PRICE,
+  STARTER_GEAR,
+  bagCount,
+  battleDrop,
+  buyCommonItem,
+  choreChest,
+  combineItems,
+  equipItem,
+  levelUpSlot,
+  receiveItem,
+  type GearState,
+} from './gear';
+import { petStage } from './hero';
 import { battleRewards } from './monsters';
 import { addCourage, choreReward, levelForXp } from './rewards';
-import type { Difficulty, GearSlot, GearTier, HeroClass, HeroGear, PetStage } from './types';
+import type { Difficulty, HeroClass, HeroGear, ItemTier, PetStage } from './types';
 
 export interface SimulateOptions {
   readonly days: number;
@@ -17,8 +33,8 @@ export interface SimulateOptions {
   readonly seed?: number;
   /** 'smart' = skill when ready, companion once, else strike. 'strike' = strike only. */
   readonly policy?: 'smart' | 'strike';
-  /** Buy the cheapest next gear upgrade whenever affordable (default true). */
-  readonly buyGear?: boolean;
+  /** Combine, equip, level up and shop each day like a keen kid (default true). Off = hoard everything. */
+  readonly manageGear?: boolean;
   /** Gold multiplier on chores (0.5 = every chore mastered). Default 1. */
   readonly masteryMultiplier?: number;
   /** Starting courage (addKid starter wallet = 3). */
@@ -34,23 +50,25 @@ export interface SimDay {
   readonly stars: number;
   readonly courage: number;
   readonly gear: HeroGear;
+  readonly shards: number;
   readonly petStage: PetStage;
   readonly lifetimeChores: number;
   /** Cumulative gold earned from all sources (chores, courage overflow, battles). */
   readonly goldEarned: number;
-  /** Cumulative gold spent on gear. */
+  /** Cumulative gold spent on gear (shop and level-ups). */
   readonly goldSpent: number;
+  /** Items found so far (chests + drops; not shop). */
+  readonly itemsFound: number;
   readonly battlesWon: number;
   readonly battlesLost: number;
-  readonly fullGear: boolean;
 }
 
 export interface SimulateResult {
   readonly days: readonly SimDay[];
   /** level -> first day (end of day) the hero was at that level or higher. */
   readonly levelReachedDay: Readonly<Record<number, number>>;
-  /** First day the hero owns the full tier-3 set (when buyGear), or has earned 5,800 Gold total (buyGear false). */
-  readonly fullGearDay: number | null;
+  /** First day every slot has an item of at least that tier equipped (null = not within `days`). */
+  readonly gearSetDay: Readonly<Record<ItemTier, number | null>>;
 }
 
 /** Deterministic spread of a fractional rate: the count for step i so the running average equals `rate`. */
@@ -67,21 +85,60 @@ function strikeOnly(_state: BattleState): BattleAction {
   return 'strike';
 }
 
-/** Cheapest next upgrade (lowest next tier first, slot order weapon, armor, helm, charm). */
-function nextUpgrade(gear: HeroGear): { slot: GearSlot; tier: 1 | 2 | 3; price: number } | null {
-  let best: { slot: GearSlot; tier: 1 | 2 | 3; price: number } | null = null;
-  for (const slot of GEAR_SLOTS) {
-    const cur = gear[slot];
-    if (cur >= 3) continue;
-    const tier = (cur + 1) as 1 | 2 | 3;
-    const price = GEAR_PRICES[tier];
-    if (!best || price < best.price) best = { slot, tier, price };
+/** A keen kid's daily gear routine: combine everything, equip the best, level up, then shop. */
+function manageGear(start: GearState): { state: GearState; spent: number } {
+  let state = start;
+  let spent = 0;
+  for (let guard = 0; guard < 500; guard += 1) {
+    let changed = false;
+    for (const slot of GEAR_SLOTS) {
+      for (const tier of ITEM_TIERS) {
+        const r = combineItems(state, slot, tier);
+        if (r.ok) {
+          state = r.state;
+          changed = true;
+        }
+      }
+      for (const tier of [...ITEM_TIERS].reverse()) {
+        if (tier > state.gear[slot].tier && bagCount(state.bag, slot, tier) > 0) {
+          const r = equipItem(state, slot, tier);
+          if (r.ok) {
+            state = r.state;
+            changed = true;
+          }
+          break;
+        }
+      }
+    }
+    // Level the lowest slot first.
+    const bySlotLevel = [...GEAR_SLOTS].sort((x, y) => state.gear[x].level - state.gear[y].level);
+    for (const slot of bySlotLevel) {
+      const r = levelUpSlot(state, slot);
+      if (r.ok) {
+        spent += state.gold - r.state.gold;
+        state = r.state;
+        changed = true;
+        break;
+      }
+    }
+    if (!changed && state.gold >= SHOP_PRICE) {
+      // Buy for the slot with the lowest tier (then the fewest spares).
+      const slot = [...GEAR_SLOTS].sort((x, y) => state.gear[x].tier - state.gear[y].tier || bagCount(state.bag, x, 1) - bagCount(state.bag, y, 1))[0];
+      const r = slot ? buyCommonItem(state, slot) : null;
+      if (r?.ok) {
+        spent += SHOP_PRICE;
+        state = r.state;
+        changed = true;
+      }
+    }
+    if (!changed) break;
   }
-  return best;
+  return { state, spent };
 }
 
 /**
- * Economy simulation: one kid doing chores and battles every day, buying gear greedily.
+ * Economy simulation: one kid doing chores and battles every day, collecting chest and battle items,
+ * and (when manageGear) combining, equipping, levelling and shopping like a keen kid.
  * Battles are real engine battles (createBattle/applyAction) against the chapter matching the hero's level,
  * cycling through that chapter's 10 monsters.
  */
@@ -94,14 +151,16 @@ export function simulate(opts: SimulateOptions): SimulateResult {
   const heroClass = opts.heroClass ?? 'knight';
   const seed = (opts.seed ?? 1) >>> 0;
   const policy = opts.policy === 'strike' ? strikeOnly : smartAction;
-  const buyGear = opts.buyGear ?? true;
+  const keen = opts.manageGear ?? true;
+  const memberId = `sim-${seed}`;
   const mult = opts.masteryMultiplier ?? 1;
 
   let xp = 0;
   let gold = 0;
   let stars = 0;
   let courage = opts.startingCourage ?? 3;
-  let gear: Record<GearSlot, GearTier> = { ...STARTER_GEAR };
+  let gearState: GearState = { gear: STARTER_GEAR, bag: EMPTY_BAG, gold: 0, shards: 0 };
+  let itemsFound = 0;
   let lifetimeChores = 0;
   let goldEarned = 0;
   let goldSpent = 0;
@@ -112,7 +171,7 @@ export function simulate(opts: SimulateOptions): SimulateResult {
 
   const out: SimDay[] = [];
   const levelReachedDay: Record<number, number> = { 1: 0 };
-  let fullGearDay: number | null = null;
+  const gearSetDay: Record<ItemTier, number | null> = { 1: null, 2: null, 3: null, 4: null, 5: null };
 
   for (let day = 1; day <= days; day += 1) {
     // Chores
@@ -128,6 +187,11 @@ export function simulate(opts: SimulateOptions): SimulateResult {
       gold += r.gold + c.overflowGold;
       goldEarned += r.gold + c.overflowGold;
       lifetimeChores += 1;
+      const chest = choreChest(memberId, lifetimeChores);
+      if (chest) {
+        gearState = { ...receiveItem(gearState, chest.item), shards: gearState.shards + chest.shards };
+        itemsFound += 1;
+      }
     }
 
     // Battles
@@ -144,30 +208,36 @@ export function simulate(opts: SimulateOptions): SimulateResult {
       const battleSeed = (Math.imul(seed ^ 0x9e3779b9, 2654435761) + Math.imul(battleIndex + 1, 40503)) >>> 0;
       battleIndex += 1;
       const result = autoBattle(
-        { seed: battleSeed, hero: { level, heroClass, gear, petStage: petStage(lifetimeChores) }, monster },
+        { seed: battleSeed, hero: { level, heroClass, gear: gearState.gear, petStage: petStage(lifetimeChores) }, monster },
         policy,
       );
       const reward = battleRewards(monster, result.won);
       xp += reward.xp;
       gold += reward.gold;
       goldEarned += reward.gold;
+      gearState = { ...gearState, shards: gearState.shards + reward.shards };
+      const drop = battleDrop(battleSeed, monster, result.won);
+      if (drop) {
+        gearState = receiveItem(gearState, drop);
+        itemsFound += 1;
+      }
       if (result.won) battlesWon += 1;
       else battlesLost += 1;
     }
 
-    // Shop
-    if (buyGear) {
-      for (let up = nextUpgrade(gear); up && gold >= up.price; up = nextUpgrade(gear)) {
-        gold -= up.price;
-        goldSpent += up.price;
-        gear = { ...gear, [up.slot]: up.tier };
-      }
+    // Gear
+    if (keen) {
+      const m = manageGear({ ...gearState, gold });
+      gearState = m.state;
+      gold = m.state.gold;
+      goldSpent += m.spent;
     }
 
     const level = levelForXp(xp).level;
     for (let l = 2; l <= level; l += 1) if (levelReachedDay[l] === undefined) levelReachedDay[l] = day;
-    const full = buyGear ? hasFullGear(gear) : goldEarned >= FULL_GEAR_SET_COST;
-    if (full && fullGearDay === null) fullGearDay = day;
+    for (const t of ITEM_TIERS) {
+      if (gearSetDay[t] === null && GEAR_SLOTS.every((sl) => gearState.gear[sl].tier >= t)) gearSetDay[t] = day;
+    }
 
     out.push({
       day,
@@ -176,16 +246,17 @@ export function simulate(opts: SimulateOptions): SimulateResult {
       gold,
       stars,
       courage,
-      gear: { ...gear },
+      gear: gearState.gear,
+      shards: gearState.shards,
       petStage: petStage(lifetimeChores),
       lifetimeChores,
       goldEarned,
       goldSpent,
       battlesWon,
       battlesLost,
-      fullGear: full,
+      itemsFound,
     });
   }
 
-  return { days: out, levelReachedDay, fullGearDay };
+  return { days: out, levelReachedDay, gearSetDay };
 }
