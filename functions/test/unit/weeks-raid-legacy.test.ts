@@ -76,6 +76,7 @@ describe('legacy import', () => {
   });
 
   it('restores level as total XP, gold, and the Founder\'s Crest', () => {
+    expect(parseLegacyKids([{ heroClass: 'Warrior' }, { heroClass: 'cleric' }, { heroClass: 'rogue' }]).map((k) => k.heroClass)).toEqual(['knight', 'healer', 'rogue']);
     const h = legacyHero({ nickname: 'Sam', heroClass: 'ranger', gender: 'boy', level: 7, gold: 50 });
     expect(h).toMatchObject({ level: 7, xp: totalXpForLevel(7), gold: 50, courage: 3, titles: [FOUNDERS_CREST] });
   });
@@ -88,7 +89,8 @@ describe('document parsers', () => {
 
   it('members', () => {
     expect(parseMember({ role: 'parent', nickname: 'Dad' })).toEqual({ role: 'parent', nickname: 'Dad' });
-    expect(parseMember({ role: 'kid', nickname: 'A', heroClass: 'rogue', restDays: [0, 9, 'x'] })).toMatchObject({ heroClass: 'knight', restDays: [0] });
+    expect(parseMember({ role: 'kid', nickname: 'A', heroClass: 'rogue', restDays: [0, 9, 'x'] })).toMatchObject({ heroClass: 'rogue', restDays: [0] });
+    expect(parseMember({ role: 'kid', nickname: 'A', heroClass: 'paladin' })).toMatchObject({ heroClass: 'knight' });
   });
 
   it('premium and config', () => {

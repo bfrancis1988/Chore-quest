@@ -15,22 +15,22 @@ import {
 
 describe('heroStats', () => {
   it('base stats with starter gear (no class bonus)', () => {
-    expect(heroStats(1, 'rogue', STARTER_GEAR)).toEqual({ maxHp: 72, attack: 9, defense: 3, skill: 16, critChance: 0.1 });
-    expect(heroStats(10, 'healer', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 36, defense: 12, skill: 65, critChance: 0.1 });
+    expect(heroStats(1, 'rogue', STARTER_GEAR)).toEqual({ maxHp: 72, attack: 9, defense: 3, skill: 16, critChance: 0.25, skillHeal: 0 });
+    expect(heroStats(10, 'healer', STARTER_GEAR)).toEqual({ maxHp: 198, attack: 36, defense: 12, skill: 65, critChance: 0.1, skillHeal: 40 });
   });
 
   it('knight: +20% hp, +2 def', () => {
-    expect(heroStats(10, 'knight', STARTER_GEAR)).toEqual({ maxHp: 216, attack: 36, defense: 14, skill: 65, critChance: 0.1 });
+    expect(heroStats(10, 'knight', STARTER_GEAR)).toEqual({ maxHp: 216, attack: 36, defense: 14, skill: 65, critChance: 0.1, skillHeal: 0 });
   });
 
   it('mage: +25% skill damage', () => {
     // skill = round(36 x 1.8 x 1.25) = 81
-    expect(heroStats(10, 'mage', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 36, defense: 12, skill: 81, critChance: 0.1 });
+    expect(heroStats(10, 'mage', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 36, defense: 12, skill: 81, critChance: 0.1, skillHeal: 0 });
   });
 
   it('ranger: +10% attack and 15% crit', () => {
     // attack = round(36 x 1.1) = 40, skill = round(40 x 1.8) = 72
-    expect(heroStats(10, 'ranger', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 40, defense: 12, skill: 72, critChance: 0.15 });
+    expect(heroStats(10, 'ranger', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 40, defense: 12, skill: 72, critChance: 0.15, skillHeal: 0 });
   });
 
   it('gear tiers add weapon/armor/helm/charm bonuses', () => {
@@ -104,5 +104,15 @@ describe('pet', () => {
 
   it('companion damage = 4 + 3 x stage', () => {
     expect([0, 1, 2, 3].map((s) => companionDamage(s as 0 | 1 | 2 | 3))).toEqual([4, 7, 10, 13]);
+  });
+});
+
+describe('all five classes are playable', () => {
+  it('PLAYABLE_CLASSES lists all five and isPlayableClass accepts them', async () => {
+    const { PLAYABLE_CLASSES, isPlayableClass } = await import('../src/hero');
+    expect(PLAYABLE_CLASSES).toEqual(['knight', 'mage', 'ranger', 'rogue', 'healer']);
+    for (const c of PLAYABLE_CLASSES) expect(isPlayableClass(c)).toBe(true);
+    expect(isPlayableClass('paladin')).toBe(false);
+    expect(isPlayableClass(3)).toBe(false);
   });
 });

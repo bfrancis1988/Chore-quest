@@ -27,7 +27,9 @@ export function parseLegacyKids(v: unknown): LegacyKid[] {
   return v.slice(0, MAX_LEGACY_KIDS).map((raw, i) => {
     const d = asData(raw);
     const name = typeof d['nickname'] === 'string' ? d['nickname'].replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 20) : '';
-    const cls = typeof d['heroClass'] === 'string' ? d['heroClass'].toLowerCase() : '';
+    const raw1x = typeof d['heroClass'] === 'string' ? d['heroClass'].toLowerCase() : '';
+    // 1.x named two classes differently: warrior is now knight, cleric is now healer.
+    const cls = raw1x === 'warrior' ? 'knight' : raw1x === 'cleric' ? 'healer' : raw1x;
     return {
       nickname: name.length > 0 ? name : `Hero ${i + 1}`,
       heroClass: isPlayableClass(cls) ? cls : 'knight',

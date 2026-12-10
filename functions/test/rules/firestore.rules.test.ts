@@ -154,7 +154,8 @@ describe('members', () => {
 
   it('rejects bad profiles, role changes and device writes', async () => {
     await assertFails(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { role: 'parent' }));
-    await assertFails(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { heroClass: 'rogue' }));
+    await assertSucceeds(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { heroClass: 'rogue' }));
+    await assertFails(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { heroClass: 'paladin' }));
     await assertFails(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { restDays: [7] }));
     await assertFails(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { nickname: 'x'.repeat(21) }));
     await assertFails(updateDoc(doc(parent(), `families/${FID}/members/kid1`), { email: 'kid@example.com' }));

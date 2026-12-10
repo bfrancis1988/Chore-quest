@@ -311,3 +311,52 @@ describe('balance (scaleMonster)', () => {
     }
   }
 });
+
+describe('rogue and healer (playable from 2.0)', () => {
+  const monster = getChapter(1).monsters[0]!;
+
+  it('healer skill heals 20% of max HP, never past max', () => {
+    const hero = { level: 5, heroClass: 'healer' as const, gear: STARTER_GEAR, petStage: 0 as const };
+    let s: BattleState = createBattle({ seed: 7, hero, monster });
+    expect(s.heroStats.skillHeal).toBe(Math.round(s.heroStats.maxHp * 0.2));
+    // First move at full HP: skill heals 0, so no heal field.
+    s = applyAction(s, 'skill');
+    const first = s.log.find((e) => e.actor === 'hero');
+    expect(first?.heal).toBeUndefined();
+    // Strike until hurt and the skill is ready, then the skill heals.
+    while (s.status === 'open' && (s.skillCooldown > 0 || s.heroHp === s.heroStats.maxHp)) s = applyAction(s, 'strike');
+    if (s.status === 'open') {
+      const before = s.heroHp;
+      s = applyAction(s, 'skill');
+      const entry = s.log.filter((e) => e.actor === 'hero').at(-1)!;
+      expect(entry.heal).toBe(Math.min(s.heroStats.skillHeal, s.heroStats.maxHp - before));
+      expect(entry.heroHp).toBe(before + entry.heal!);
+    }
+  });
+
+  it('other classes never heal', () => {
+    for (const heroClass of ['knight', 'mage', 'ranger', 'rogue'] as const) {
+      const r = autoBattle({ seed: 3, hero: { level: 5, heroClass, gear: STARTER_GEAR, petStage: 0 }, monster });
+      expect(r.log.some((e) => e.heal !== undefined)).toBe(false);
+    }
+  });
+
+  it('rogue crits more often than a knight over many battles', () => {
+    let rogueCrits = 0;
+    let knightCrits = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const r = autoBattle({ seed, hero: { level: 5, heroClass: 'rogue', gear: STARTER_GEAR, petStage: 0 }, monster });
+      const k = autoBattle({ seed, hero: { level: 5, heroClass: 'knight', gear: STARTER_GEAR, petStage: 0 }, monster });
+      rogueCrits += r.log.filter((e) => e.actor === 'hero' && e.crit).length;
+      knightCrits += k.log.filter((e) => e.actor === 'hero' && e.crit).length;
+    }
+    expect(rogueCrits).toBeGreaterThan(knightCrits * 1.5);
+  });
+
+  it('replay with a healer matches the live battle', () => {
+    const hero = { level: 8, heroClass: 'healer' as const, gear: STARTER_GEAR, petStage: 1 as const };
+    const live = autoBattle({ seed: 11, hero, monster });
+    const actions = live.log.filter((e) => e.actor === 'hero').map((e) => e.move as BattleAction);
+    expect(replayBattle(11, hero, monster, actions)).toEqual(live);
+  });
+});

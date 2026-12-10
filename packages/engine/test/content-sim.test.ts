@@ -117,7 +117,7 @@ describe('economy simulation', () => {
   });
 
   it('targets hold for every class, both play styles and 1-5 battles a day', () => {
-    for (const heroClass of ['knight', 'mage', 'ranger'] as HeroClass[]) {
+    for (const heroClass of ['knight', 'mage', 'ranger', 'rogue', 'healer'] as HeroClass[]) {
       for (const policy of ['smart', 'strike'] as const) {
         for (const battlesPerDay of [1, 2, 3, 4, 5]) {
           const r = simulate({ ...typical, battlesPerDay, heroClass, policy });

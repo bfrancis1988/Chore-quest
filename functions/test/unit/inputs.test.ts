@@ -51,9 +51,12 @@ describe('createFamily input', () => {
 });
 
 describe('kid inputs', () => {
-  it('addKid accepts playable classes only', () => {
+  it('addKid accepts all five classes and nothing else', () => {
     expect(parseAddKid({ nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '7-9' })).toEqual({ nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '7-9' });
-    invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'rogue', gender: 'girl', ageBand: '7-9' }));
+    for (const heroClass of ['knight', 'mage', 'ranger', 'rogue', 'healer']) {
+      expect(parseAddKid({ nickname: 'Mia', heroClass, gender: 'girl', ageBand: '7-9' }).heroClass).toBe(heroClass);
+    }
+    invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'paladin', gender: 'girl', ageBand: '7-9' }));
     invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'mage', gender: 'other', ageBand: '7-9' }));
     invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '13-15' }));
   });

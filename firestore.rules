@@ -48,7 +48,7 @@ service cloud.firestore {
     }
     function validProfile(d) {
       return (!('nickname' in d) || isText(d.nickname, 1, 20))
-        && (!('heroClass' in d) || d.heroClass in ['knight', 'mage', 'ranger'])
+        && (!('heroClass' in d) || d.heroClass in ['knight', 'mage', 'ranger', 'rogue', 'healer'])
         && (!('gender' in d) || d.gender in ['boy', 'girl'])
         && (!('ageBand' in d) || d.ageBand in ['5-6', '7-9', '10-12'])
         && optText(d, 'avatar', 40)

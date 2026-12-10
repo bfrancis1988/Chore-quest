@@ -84,7 +84,8 @@ export function AddKidForm({ onAdded }: { onAdded?: (mid: string) => void }) {
 
 const styles = StyleSheet.create({
   label: { fontSize: font.body, fontWeight: '700', color: colors.ink },
-  heroes: { flexDirection: 'row', justifyContent: 'space-around' },
+  // Five classes: wrap onto two rows on narrow phones.
+  heroes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   hero: {
     alignItems: 'center',
     padding: space.sm,

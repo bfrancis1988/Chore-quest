@@ -1,11 +1,11 @@
 /** Chore difficulty, 1 (tiny) to 5 (big job). */
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
-/** Hero classes. 'rogue' and 'healer' are reserved for later chapters: typed, but locked. */
+/** Hero classes. All five are playable from 2.0. */
 export type HeroClass = 'knight' | 'mage' | 'ranger' | 'rogue' | 'healer';
 
-/** Classes a kid can pick today. */
-export type PlayableHeroClass = 'knight' | 'mage' | 'ranger';
+/** Classes a kid can pick. Kept as its own name for callers; equals HeroClass since 2.0. */
+export type PlayableHeroClass = HeroClass;
 
 export type Gender = 'boy' | 'girl';
 

@@ -31,6 +31,8 @@ export interface BattleLogEntry {
   readonly move: BattleAction | 'attack';
   readonly damage: number;
   readonly crit: boolean;
+  /** HP the hero got back from this move (healer skill). Absent when 0. */
+  readonly heal?: number;
   readonly heroHp: number;
   readonly monsterHp: number;
 }
@@ -147,7 +149,11 @@ export function applyAction(state: BattleState, action: BattleAction): BattleSta
     if (crit) damage *= 2;
   }
   monsterHp = Math.max(0, monsterHp - damage);
-  log.push({ turn, actor: 'hero', move: action, damage, crit, heroHp, monsterHp });
+  // Healer: the skill also restores HP (capped at max). Older snapshots have no skillHeal.
+  const healPower = action === 'skill' ? (state.heroStats.skillHeal ?? 0) : 0;
+  const heal = Math.min(healPower, state.heroStats.maxHp - heroHp);
+  if (heal > 0) heroHp += heal;
+  log.push(heal > 0 ? { turn, actor: 'hero', move: action, damage, crit, heal, heroHp, monsterHp } : { turn, actor: 'hero', move: action, damage, crit, heroHp, monsterHp });
 
   const skillCooldown = action === 'skill' ? SKILL_COOLDOWN : Math.max(0, state.skillCooldown - 1);
   const companionUsed = state.companionUsed || action === 'companion';

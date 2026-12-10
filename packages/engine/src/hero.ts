@@ -1,11 +1,11 @@
 import type { BuyableGearTier, GearSlot, GearTier, HeroClass, HeroGear, PetStage, PlayableHeroClass } from './types';
 
 export const HERO_CLASSES: readonly HeroClass[] = ['knight', 'mage', 'ranger', 'rogue', 'healer'];
-/** Classes a kid can pick now. 'rogue' and 'healer' are locked until later chapters. */
-export const PLAYABLE_CLASSES: readonly PlayableHeroClass[] = ['knight', 'mage', 'ranger'];
+/** Classes a kid can pick: all five since 2.0. */
+export const PLAYABLE_CLASSES: readonly PlayableHeroClass[] = HERO_CLASSES;
 
 export function isPlayableClass(value: unknown): value is PlayableHeroClass {
-  return value === 'knight' || value === 'mage' || value === 'ranger';
+  return typeof value === 'string' && (HERO_CLASSES as readonly string[]).includes(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -79,10 +79,15 @@ export interface HeroStats {
   readonly skill: number;
   /** Chance a strike or skill is a critical hit (double damage). */
   readonly critChance: number;
+  /** HP the hero gets back each time they use their skill (healer only; 0 for others). */
+  readonly skillHeal: number;
 }
 
 export const BASE_CRIT_CHANCE = 0.1;
 export const RANGER_CRIT_CHANCE = 0.15;
+export const ROGUE_CRIT_CHANCE = 0.25;
+/** Healer skill heals this share of max HP. */
+export const HEALER_SKILL_HEAL = 0.2;
 /** Skill hits for 1.8x attack before class/charm bonuses. */
 export const SKILL_ATTACK_MULTIPLIER = 1.8;
 
@@ -90,9 +95,9 @@ export const SKILL_ATTACK_MULTIPLIER = 1.8;
  * Hero stats for a level, class and gear.
  * - base: maxHp 60 + 12L, attack 6 + 3L, defense 2 + L
  * - gear is added to base, then class bonuses apply:
- *   knight +20% maxHp and +2 defense; ranger +10% attack and 15% crit; mage +25% skill damage
+ *   knight +20% maxHp and +2 defense; ranger +10% attack and 15% crit; mage +25% skill damage;
+ *   rogue 25% crit; healer +10% maxHp and the skill heals 20% of maxHp
  * - skill = round(attack x 1.8 x (1 + mage 0.25 + charm bonus))
- * Locked classes (rogue, healer) get base stats with no class bonus.
  */
 export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = STARTER_GEAR): HeroStats {
   if (!Number.isInteger(level) || level < 1) throw new RangeError(`level must be an integer >= 1, got ${String(level)}`);
@@ -118,12 +123,16 @@ export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = 
       critChance = RANGER_CRIT_CHANCE;
       break;
     case 'rogue':
+      critChance = ROGUE_CRIT_CHANCE;
+      break;
     case 'healer':
+      maxHp = Math.round(maxHp * 1.1);
       break;
   }
 
   const skill = Math.round(attack * SKILL_ATTACK_MULTIPLIER * (1 + skillBonus));
-  return { maxHp, attack, defense, skill, critChance };
+  const skillHeal = heroClass === 'healer' ? Math.round(maxHp * HEALER_SKILL_HEAL) : 0;
+  return { maxHp, attack, defense, skill, critChance, skillHeal };
 }
 
 // ---------------------------------------------------------------------------
