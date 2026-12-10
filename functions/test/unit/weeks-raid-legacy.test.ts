@@ -40,10 +40,13 @@ describe('raid planning', () => {
   });
 
   it('rotates bosses through released chapters', () => {
-    expect(raidBossFor('2026-W01', 1)).toBe(CHAPTERS[0]?.raidBossId);
-    expect(raidBossFor('2026-W02', 1)).toBe(CHAPTERS[0]?.raidBossId);
-    expect(raidBossFor('2026-W02', 5)).toBe(CHAPTERS[1]?.raidBossId);
-    expect(raidBossFor('2026-W06', 5)).toBe(CHAPTERS[0]?.raidBossId);
+    const plan = (maxChapter: number) => ({ maxChapter, eventBossId: null });
+    expect(raidBossFor('2026-W01', plan(1))).toBe(CHAPTERS[0]?.raidBossId);
+    expect(raidBossFor('2026-W02', plan(1))).toBe(CHAPTERS[0]?.raidBossId);
+    expect(raidBossFor('2026-W02', plan(5))).toBe(CHAPTERS[1]?.raidBossId);
+    expect(raidBossFor('2026-W06', plan(5))).toBe(CHAPTERS[0]?.raidBossId);
+    // An active event's boss wins over the rotation.
+    expect(raidBossFor('2026-W02', { maxChapter: 5, eventBossId: CHAPTERS[3]!.raidBossId })).toBe(CHAPTERS[3]?.raidBossId);
   });
 
   it('builds a raid from kids and adds a kid who joins mid-week', () => {
@@ -51,7 +54,7 @@ describe('raid planning', () => {
       { memberId: 'a', member: kid({ ageBand: '5-6' }) },
       { memberId: 'b', member: kid({ ageBand: '10-12' }) },
     ];
-    const raid = newRaid('2026-W50', kids, 5);
+    const raid = newRaid('2026-W50', kids, { maxChapter: 5, eventBossId: null });
     expect(raid.maxHp).toBe((10 + 20) * 20);
     expect(raid.caps).toEqual({ a: raidDamageCap(10), b: raidDamageCap(20) });
     expect(syncRaidCaps(raid, kids)).toBeNull();
@@ -97,7 +100,22 @@ describe('document parsers', () => {
     expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 5)).toBe(true);
     expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 11)).toBe(false);
     expect(premiumActive({ active: true, plan: 'lifetime', expiresAtMs: null, lastEventId: null, lastEventAtMs: null }, 11)).toBe(true);
-    expect(parseAppConfig({})).toEqual({ adsEnabled: false, minVersion: null, currentChapter: CHAPTERS.length });
+    expect(parseAppConfig({})).toEqual({ adsEnabled: false, minVersion: null, currentChapter: CHAPTERS.length, event: null });
     expect(parseAppConfig({ adsEnabled: 'true', currentChapter: 9 })).toMatchObject({ adsEnabled: false, currentChapter: CHAPTERS.length });
+  });
+});
+
+describe('raid plan from config/app', () => {
+  it('uses the event boss only while the event is running', async () => {
+    const { raidPlan } = await import('../../src/logic/raid.js');
+    const { parseAppConfig } = await import('../../src/model.js');
+    const config = parseAppConfig({
+      currentChapter: 3,
+      event: { id: 'frost-fest', name: 'Frost Fest', startsAt: '2026-12-20T00:00:00Z', endsAt: '2027-01-03T00:00:00Z', raidBossId: CHAPTERS[4]!.raidBossId },
+    });
+    expect(config.event?.id).toBe('frost-fest');
+    expect(raidPlan(config, Date.parse('2026-12-25T00:00:00Z'))).toEqual({ maxChapter: 3, eventBossId: CHAPTERS[4]!.raidBossId });
+    expect(raidPlan(config, Date.parse('2027-01-05T00:00:00Z'))).toEqual({ maxChapter: 3, eventBossId: null });
+    expect(parseAppConfig({ event: { id: 'oops' } }).event).toBeNull();
   });
 });

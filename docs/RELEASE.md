@@ -67,3 +67,19 @@ Standing rule: run `git branch --show-current` before every EAS build.
 
 - Android: `eas submit -p android --latest` (or upload the AAB in Play Console) to the closed track first, then production.
 - iOS: `eas submit -p ios --latest` with an App Store Connect API key; AppUploader is the fallback.
+
+
+## Running the game after launch
+
+**Ship a JS-only fix without store review.** After the first EAS build, from the `app` folder:
+`eas update --channel production --message "what changed"`. It reaches installed copies of the same
+app version on their next launch. Anything that changes native code (new libraries, permissions,
+app.config plugins) still needs a store build.
+
+**Change game content.** Edit the JSON in `content/packs/core/`, run `npm run content:build`, then
+`npm test`. The balance guard fails if the change makes a realm unwinnable or gear too fast.
+
+**Turn on a seasonal event.** In the Firebase console, Firestore, document `config/app`, add a map field
+`event`: `id` (lowercase-with-dashes), `name`, `startsAt` and `endsAt` (timestamps, at most 62 days apart),
+optional `message` (one line for kids) and optional `raidBossId` (a boss id from monsters.json). Kids see
+the banner within a minute. Delete the field to end it early.

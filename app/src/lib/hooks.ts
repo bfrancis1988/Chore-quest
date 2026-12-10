@@ -1,6 +1,6 @@
 // React hooks over Firestore snapshot listeners, scoped to the signed-in family.
 
-import { isoWeekId, localDayId } from '@chore-legends/engine';
+import { isEventActive, isoWeekId, localDayId, type LiveEvent } from '@chore-legends/engine';
 import {
   onSnapshot,
   query,
@@ -162,9 +162,20 @@ export function useRewards(): Live<Reward[]> {
   return useQuerySnapshot(fid ? () => rewardsCol(fid) : null, `rewards:${fid ?? ''}`);
 }
 
+/** Open reward requests only. History is never loaded, so reads don't grow with the family's age. */
 export function useRedemptions(): Live<Redemption[]> {
   const fid = useFid();
-  return useQuerySnapshot(fid ? () => redemptionsCol(fid) : null, `redemptions:${fid ?? ''}`);
+  return useQuerySnapshot(
+    fid ? () => query(redemptionsCol(fid), where('status', '==', 'requested')) : null,
+    `redemptions:${fid ?? ''}`,
+  );
+}
+
+/** The live event from config/app while it is running, else null. Re-checked every minute. */
+export function useActiveEvent(): LiveEvent | null {
+  const config = useAppConfig();
+  const { now } = useToday();
+  return isEventActive(config.event, now) ? config.event : null;
 }
 
 export function useCurrentRaid(): Live<Raid | null> {

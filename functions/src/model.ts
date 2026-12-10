@@ -17,6 +17,8 @@ import {
   type PlayableHeroClass,
   type RaidState,
   type Weekday,
+  parseLiveEvent,
+  type LiveEvent,
 } from '@chore-legends/engine';
 
 export type Data = Readonly<Record<string, unknown>>;
@@ -349,6 +351,8 @@ export interface AppConfig {
   readonly minVersion: string | null;
   /** Latest released chapter (1-5). Missing = all chapters. */
   readonly currentChapter: number;
+  /** Seasonal event switched on from the console (null = none or malformed). */
+  readonly event: LiveEvent | null;
 }
 
 export function parseAppConfig(data: Data): AppConfig {
@@ -358,6 +362,7 @@ export function parseAppConfig(data: Data): AppConfig {
     adsEnabled: data['adsEnabled'] === true,
     minVersion: strOrNull(data['minVersion']),
     currentChapter: typeof c === 'number' && Number.isInteger(c) ? Math.min(max, Math.max(1, c)) : max,
+    event: parseLiveEvent(data['event']),
   };
 }
 

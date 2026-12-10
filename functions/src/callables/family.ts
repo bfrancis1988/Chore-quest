@@ -20,6 +20,7 @@ import {
   parseVerifyPin,
 } from '../inputs';
 import { legacyHero, parseLegacyKids } from '../logic/legacy';
+import { raidPlan } from '../logic/raid';
 import { asData, avatarFor, heroFields, millis, parseFamily, parseMember, starterHero, str } from '../model';
 import { checkFamilyPin, lockedError, pinDocFields, requirePin } from '../pinStore';
 import {
@@ -41,7 +42,7 @@ export const PAIRING_TTL_MS = 10 * 60 * 1000;
 
 async function syncRaidNow(fid: string): Promise<void> {
   const [family, config] = await Promise.all([loadFamily(fid), loadAppConfig()]);
-  await syncCurrentRaid(fid, isoWeekId(Date.now(), familyTimeZone(family)), config.currentChapter);
+  await syncCurrentRaid(fid, isoWeekId(Date.now(), familyTimeZone(family)), raidPlan(config, Date.now()));
 }
 
 /** createFamily { familyName, parentNickname, pin, timeZone } -> { fid, memberId, refreshToken: true } */

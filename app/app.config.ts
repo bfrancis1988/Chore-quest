@@ -25,6 +25,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   runtimeVersion: { policy: 'appVersion' },
+  // Over-the-air updates (expo-updates): JS-only fixes ship with `eas update --channel production`
+  // without store review. Builds only accept updates made for the same app version (runtimeVersion).
+  // Needs EAS_PROJECT_ID (set by `eas init`); without it updates stay off.
+  updates: process.env.EAS_PROJECT_ID
+    ? { url: `https://u.expo.dev/${process.env.EAS_PROJECT_ID}`, checkAutomatically: 'ON_LOAD', fallbackToCacheTimeout: 0 }
+    : { enabled: false },
   ios: {
     bundleIdentifier: APP_ID,
     supportsTablet: true,

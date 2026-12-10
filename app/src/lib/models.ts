@@ -14,8 +14,7 @@ import {
   type HeroClass,
   type HeroGear,
   type PetStage,
-  type Weekday,
-} from '@chore-legends/engine';
+  type Weekday, parseLiveEvent, type LiveEvent } from '@chore-legends/engine';
 
 export type Role = 'parent' | 'device';
 export type MemberRole = 'parent' | 'kid';
@@ -140,6 +139,8 @@ export interface AppConfig {
   readonly adsEnabled: boolean;
   readonly minVersion: string | null;
   readonly currentChapter: number;
+  /** Seasonal event switched on from the console (null = none or malformed). */
+  readonly event: LiveEvent | null;
 }
 
 export type DocData = Readonly<Record<string, unknown>>;
@@ -360,6 +361,7 @@ export function parseAppConfig(d: DocData | undefined): AppConfig {
     adsEnabled: o.adsEnabled === true,
     minVersion: typeof o.minVersion === 'string' ? o.minVersion : null,
     currentChapter: num(o.currentChapter, 1),
+    event: parseLiveEvent(o.event),
   };
 }
 

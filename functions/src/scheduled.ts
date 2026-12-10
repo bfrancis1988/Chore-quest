@@ -5,6 +5,7 @@ import * as logger from 'firebase-functions/logger';
 import { onSchedule } from 'firebase-functions/scheduler';
 import { REGION, db } from './admin';
 import { deleteFamilyData } from './familyData';
+import { raidPlan, type RaidPlan } from './logic/raid';
 import { asData, parseFamily } from './model';
 import { familyRef, familyTimeZone, loadAppConfig, readRaidTx, writeRaid } from './store';
 
@@ -34,12 +35,12 @@ export const cleanupInactiveFamilies = onSchedule({ schedule: '17 3 * * *', time
   logger.info('cleanupInactiveFamilies', { deleted, expiredCodes: codes.size });
 });
 
-async function rollFamily(fid: string, weekId: string, maxChapter: number): Promise<boolean> {
+async function rollFamily(fid: string, weekId: string, plan: RaidPlan): Promise<boolean> {
   return db().runTransaction(async (tx) => {
     const ref = familyRef(fid);
     const snap = await tx.get(ref);
     if (!snap.exists || parseFamily(asData(snap.data())).raidWeekId === weekId) return false;
-    const raidRead = await readRaidTx(tx, fid, weekId, maxChapter);
+    const raidRead = await readRaidTx(tx, fid, weekId, plan);
     if (raidRead.raid && raidRead.dirty) writeRaid(tx, raidRead, raidRead.raid, false);
     tx.update(ref, { raidWeekId: weekId });
     return raidRead.created;
@@ -54,6 +55,7 @@ async function inBatches<T>(items: readonly T[], size: number, fn: (item: T) => 
 export const rollWeek = onSchedule({ schedule: '5 * * * *', timeZone: 'Etc/UTC', region: REGION, timeoutSeconds: 540 }, async () => {
   const now = Date.now();
   const config = await loadAppConfig();
+  const plan = raidPlan(config, now);
   let last: QueryDocumentSnapshot | null = null;
   let created = 0;
   let checked = 0;
@@ -69,7 +71,7 @@ export const rollWeek = onSchedule({ schedule: '5 * * * *', timeZone: 'Etc/UTC',
     }
     await inBatches(due, 10, async ({ fid, weekId }) => {
       try {
-        if (await rollFamily(fid, weekId, config.currentChapter)) created += 1;
+        if (await rollFamily(fid, weekId, plan)) created += 1;
       } catch (err) {
         logger.error('rollWeek failed for family', { fid, err: String(err) });
       }

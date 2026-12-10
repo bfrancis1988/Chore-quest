@@ -1,6 +1,6 @@
 // Family Raid bookkeeping on top of the engine's createRaid / raidDamageCap. Pure.
-import { CHAPTERS, createRaid, raidDamageCap, raidTarget, type RaidState } from '@chore-legends/engine';
-import type { KidMember } from '../model';
+import { CHAPTERS, createRaid, isEventActive, raidDamageCap, raidTarget, type RaidState } from '@chore-legends/engine';
+import type { AppConfig, KidMember } from '../model';
 import { weekNumber } from './weeks';
 
 export interface RaidKid {
@@ -13,21 +13,35 @@ export function kidTarget(member: Pick<KidMember, 'weeklyTarget' | 'ageBand'>): 
   return member.weeklyTarget ?? raidTarget(member.ageBand);
 }
 
+/** What decides a new raid's boss: the released chapters, and a live event's boss if one is running. */
+export interface RaidPlan {
+  /** config/app.currentChapter */
+  readonly maxChapter: number;
+  /** Boss from an active event in config/app, else null. */
+  readonly eventBossId: string | null;
+}
+
+export function raidPlan(config: Pick<AppConfig, 'currentChapter' | 'event'>, now: number): RaidPlan {
+  const event = config.event;
+  return { maxChapter: config.currentChapter, eventBossId: isEventActive(event, now) ? event.raidBossId : null };
+}
+
 /**
- * Raid boss for a week: rotates through the released chapters' raid bosses by ISO week number,
- * so families meet a different boss each week. `maxChapter` = config/app.currentChapter.
+ * Raid boss for a week: an active event's boss if it names one, otherwise a rotation through the
+ * released chapters' raid bosses by ISO week number, so families meet a different boss each week.
  */
-export function raidBossFor(weekId: string, maxChapter: number): string {
-  const count = Math.max(1, Math.min(CHAPTERS.length, maxChapter));
+export function raidBossFor(weekId: string, plan: RaidPlan): string {
+  if (plan.eventBossId) return plan.eventBossId;
+  const count = Math.max(1, Math.min(CHAPTERS.length, plan.maxChapter));
   const chapter = CHAPTERS[(weekNumber(weekId) - 1) % count] ?? CHAPTERS[0];
   if (!chapter) throw new Error('no chapters');
   return chapter.raidBossId;
 }
 
-export function newRaid(weekId: string, kids: readonly RaidKid[], maxChapter: number): RaidState {
+export function newRaid(weekId: string, kids: readonly RaidKid[], plan: RaidPlan): RaidState {
   const targets: Record<string, number> = {};
   for (const k of kids) targets[k.memberId] = kidTarget(k.member);
-  return createRaid({ weekId, bossId: raidBossFor(weekId, maxChapter), targets });
+  return createRaid({ weekId, bossId: raidBossFor(weekId, plan), targets });
 }
 
 /**

@@ -9,6 +9,7 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseDecideCompletions, type CompletionDecision } from '../inputs';
 import { applyChoreApproval, masteryId, parseMastery, type WalletDelta } from '../logic/approval';
+import { raidPlan, type RaidPlan } from '../logic/raid';
 import { asData, parseChore, parseCompletion, type CompletionStatus } from '../model';
 import { requireParentOrPin } from '../pinStore';
 import {
@@ -29,7 +30,7 @@ import {
 export interface DecideContext {
   readonly fid: string;
   readonly timeZone: string;
-  readonly maxChapter: number;
+  readonly raidPlan: RaidPlan;
   /** uid of the deciding parent/device, or 'auto' for auto-approve. */
   readonly decidedBy: string;
 }
@@ -86,7 +87,7 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       await readKidTx(tx, fid, c.memberId);
       const heroRead = await readHeroTx(tx, fid, c.memberId);
       const weekId = isoWeekId(Date.now(), ctx.timeZone);
-      const raidRead = await readRaidTx(tx, fid, weekId, ctx.maxChapter, c.memberId);
+      const raidRead = await readRaidTx(tx, fid, weekId, ctx.raidPlan, c.memberId);
       const mRef = subDoc(fid, 'mastery', masteryId(c.choreId, c.memberId));
       const mSnap = await tx.get(mRef);
 
@@ -141,7 +142,7 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
 
 async function contextFor(fid: string, decidedBy: string): Promise<DecideContext> {
   const [family, config] = await Promise.all([loadFamily(fid), loadAppConfig()]);
-  return { fid, timeZone: familyTimeZone(family), maxChapter: config.currentChapter, decidedBy };
+  return { fid, timeZone: familyTimeZone(family), raidPlan: raidPlan(config, Date.now()), decidedBy };
 }
 
 /** decideCompletions { ids[], decision: 'approve' | 'reject', pin? } -> { results: DecideResult[] } */

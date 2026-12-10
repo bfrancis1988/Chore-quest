@@ -5,7 +5,7 @@ import { HttpsError } from 'firebase-functions/https';
 import * as logger from 'firebase-functions/logger';
 import { db } from './admin';
 import type { WalletDelta } from './logic/approval';
-import { newRaid, syncRaidCaps, type RaidKid } from './logic/raid';
+import { newRaid, syncRaidCaps, type RaidKid, type RaidPlan } from './logic/raid';
 import {
   STARTER_COURAGE,
   asData,
@@ -182,13 +182,13 @@ export interface RaidRead {
  * Read this week's raid inside a transaction, creating it from the family's kids if missing, and syncing caps
  * when `ensureKid` has none (a kid who joined mid-week). Returns raid null when the family has no kids.
  */
-export async function readRaidTx(tx: Transaction, fid: string, weekId: string, maxChapter: number, ensureKid?: string): Promise<RaidRead> {
+export async function readRaidTx(tx: Transaction, fid: string, weekId: string, plan: RaidPlan, ensureKid?: string): Promise<RaidRead> {
   const ref = subDoc(fid, 'raids', weekId);
   const snap = await tx.get(ref);
   if (!snap.exists) {
     const kids = await readKidsTx(tx, fid);
     if (kids.length === 0) return { ref, raid: null, created: false, dirty: false };
-    return { ref, raid: newRaid(weekId, kids, maxChapter), created: true, dirty: true };
+    return { ref, raid: newRaid(weekId, kids, plan), created: true, dirty: true };
   }
   const raid = parseRaid(weekId, asData(snap.data()));
   if (ensureKid !== undefined && raid.caps[ensureKid] === undefined) {
@@ -216,14 +216,14 @@ export function writeRaid(tx: Transaction, read: RaidRead, raid: RaidState, defe
 }
 
 /** Create or re-sync this week's raid for every kid (after addKid / updateKid / claimLegacy). */
-export async function syncCurrentRaid(fid: string, weekId: string, maxChapter: number): Promise<void> {
+export async function syncCurrentRaid(fid: string, weekId: string, plan: RaidPlan): Promise<void> {
   await db().runTransaction(async (tx) => {
     const ref = subDoc(fid, 'raids', weekId);
     const snap = await tx.get(ref);
     const kids = await readKidsTx(tx, fid);
     if (kids.length === 0) return;
     if (!snap.exists) {
-      writeRaid(tx, { ref, raid: null, created: true, dirty: true }, newRaid(weekId, kids, maxChapter), false);
+      writeRaid(tx, { ref, raid: null, created: true, dirty: true }, newRaid(weekId, kids, plan), false);
       return;
     }
     const synced = syncRaidCaps(parseRaid(weekId, asData(snap.data())), kids);

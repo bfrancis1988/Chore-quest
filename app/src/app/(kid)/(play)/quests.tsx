@@ -12,7 +12,7 @@ import { chorePeriod, completionId, isChoreDueToday } from '@/lib/completion';
 import { recordError } from '@/lib/crash';
 import { submitCompletion } from '@/lib/data';
 import { kidFriendlyError } from '@/lib/errors';
-import { useChores, useCompletionsForPeriods, useFid, useRedemptions, useRewards, useTimeZone, useToday } from '@/lib/hooks';
+import { useActiveEvent, useChores, useCompletionsForPeriods, useFid, useRedemptions, useRewards, useTimeZone, useToday } from '@/lib/hooks';
 import type { Chore, Completion, Hero, Member } from '@/lib/models';
 import { readAloud } from '@/lib/speech';
 import { colors, font, space } from '@/theme/theme';
@@ -199,6 +199,8 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
     }
   };
 
+  const event = useActiveEvent();
+
   return (
     <>
       <View style={styles.titleRow}>
@@ -206,6 +208,11 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
         <ReadAloudButton text={intro} accessibilityLabel="Read today's quests out loud" />
       </View>
       <Text style={styles.intro}>{intro}</Text>
+      {event ? (
+        <Notice tone="ok">
+          {`🎉 ${event.name}${event.message ? `: ${event.message}` : ''}`}
+        </Notice>
+      ) : null}
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {visible.map((c) => (
         <QuestCard key={c.id} chore={c} state={stateOf(c)} onDone={() => done(c)} />
