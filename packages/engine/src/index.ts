@@ -1,0 +1,16 @@
+// @chore-legends/engine: pure game rules shared by the app and Cloud Functions.
+// No React, no Firebase, no runtime dependencies. See README.md and docs/CONTRACT.md "Engine API".
+
+export * from './types';
+export * from './rewards';
+export * from './hero';
+export * from './random';
+export * from './monsters';
+export * from './battle';
+export * from './raid';
+export * from './time';
+export * from './goals';
+export * from './simulate';
+export * from './content/chapters';
+export * from './content/starterChores';
+export { LEGACY_MONSTERS, LEGACY_REALM_NAMES, type LegacyMonster } from './content/legacyMonsters';

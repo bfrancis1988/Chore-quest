@@ -1,0 +1,117 @@
+import { GEAR_BONUSES } from './hero';
+import type { GearTier, MonsterTier } from './types';
+
+/** A 2.0 monster. Raw 1.x stats are not used; battle stats come from scaleMonster(). */
+export interface MonsterDef {
+  /** Stable slug, e.g. 'dust-bunny'. Store this in battles/raids. */
+  readonly id: string;
+  readonly name: string;
+  readonly emoji: string;
+  /** 1-10 */
+  readonly realm: number;
+  /** 1-5 (realms 1-2 = chapter 1, ...) */
+  readonly chapter: number;
+  /** Difficulty tier 1-5, equal to the chapter number. */
+  readonly tier: MonsterTier;
+  readonly boss: boolean;
+}
+
+/** Monster battle stats for a specific hero level. */
+export interface ScaledMonster {
+  readonly id: string;
+  readonly name: string;
+  readonly emoji: string;
+  readonly boss: boolean;
+  readonly tier: MonsterTier;
+  readonly level: number;
+  readonly maxHp: number;
+  readonly attack: number;
+  readonly defense: number;
+}
+
+// ---------------------------------------------------------------------------
+// Balance knobs (see README "Balance notes")
+// ---------------------------------------------------------------------------
+
+/** Gear tier the scaling assumes a hero has in each chapter ("tier-matched gear"). */
+export const EXPECTED_GEAR_TIER: Readonly<Record<MonsterTier, GearTier>> = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 3 };
+
+/** Hero level each chapter is designed for (used by the app map and by simulate()). */
+export const CHAPTER_RECOMMENDED_LEVEL: Readonly<Record<MonsterTier, number>> = { 1: 1, 2: 6, 3: 11, 4: 16, 5: 21 };
+
+export const MONSTER_SCALING = {
+  /** Monster defense as a fraction of the reference hero's attack: base + perTier x (tier - 1). */
+  defenseFraction: { base: 0.15, perTier: 0.01 },
+  /** Reference-hero strikes (no crits) needed to defeat the monster. */
+  hitsToDefeat: { regular: { base: 5, perTier: 0.1 }, boss: { base: 9.3, perTier: 0.1 } },
+  /** Damage per monster hit as a fraction of the reference hero's max HP. */
+  hitFraction: { regular: { base: 0.07, perTier: 0.0075 }, boss: { base: 0.075, perTier: 0.0075 } },
+} as const;
+
+/**
+ * Scale a monster to the hero's level.
+ *
+ * Stats are built against a "reference hero" of the same level with no class bonus and the gear tier
+ * expected for the monster's chapter (EXPECTED_GEAR_TIER). For that hero, a regular monster takes about
+ * 4-5 strikes (fewer with crits/skill) and a boss about 8 strikes (6-8 with skill). Each monster hit takes
+ * roughly 8-12% of the reference hero's HP. Higher tiers raise defense, HP and hit size a little, so later
+ * chapters feel harder; a hero with better gear than expected wins faster.
+ */
+export function scaleMonster(monster: MonsterDef, heroLevel: number): ScaledMonster {
+  if (!Number.isInteger(heroLevel) || heroLevel < 1) throw new RangeError(`heroLevel must be an integer >= 1, got ${String(heroLevel)}`);
+  const t = monster.tier;
+  const g = EXPECTED_GEAR_TIER[t];
+  const L = heroLevel;
+  const refAttack = 6 + 3 * L + GEAR_BONUSES.weapon[g];
+  const refDefense = 2 + L + GEAR_BONUSES.armor[g];
+  const refHp = 60 + 12 * L + GEAR_BONUSES.helm[g];
+  const kind = monster.boss ? 'boss' : 'regular';
+  const s = MONSTER_SCALING;
+
+  const defenseExact = refAttack * (s.defenseFraction.base + s.defenseFraction.perTier * (t - 1));
+  const defense = Math.round(defenseExact);
+  // HP uses the unrounded reference damage so HP never dips between tiers because of rounding.
+  const refDamage = Math.max(1, refAttack - defenseExact);
+  const hits = s.hitsToDefeat[kind].base + s.hitsToDefeat[kind].perTier * (t - 1);
+  const maxHp = Math.max(1, Math.round(refDamage * hits));
+  const hitFraction = s.hitFraction[kind].base + s.hitFraction[kind].perTier * (t - 1);
+  const attack = refDefense + Math.max(1, Math.round(refHp * hitFraction));
+
+  return { id: monster.id, name: monster.name, emoji: monster.emoji, boss: monster.boss, tier: t, level: L, maxHp, attack, defense };
+}
+
+// ---------------------------------------------------------------------------
+// Battle rewards
+// ---------------------------------------------------------------------------
+
+export interface BattleReward {
+  readonly xp: number;
+  readonly gold: number;
+  readonly shards: number;
+}
+
+export const BATTLE_REWARDS = {
+  /** Win reward for a regular monster: base + perTier x (tier - 1). */
+  regular: { xp: { base: 6, perTier: 3 }, gold: { base: 8, perTier: 3 }, shards: 1 },
+  /** Bosses pay this multiple of a regular monster's xp and gold. */
+  bossMultiplier: 3,
+  bossShards: 3,
+  /** Share paid on a loss (no shards). */
+  lossGoldShare: 0.5,
+  lossXpShare: 0.25,
+} as const;
+
+/**
+ * Battle reward. A win pays full xp/gold/shards. A loss pays 50% gold, 25% xp and no shards
+ * (rounded down). Depends only on the monster (its tier and boss flag), not on hero level.
+ */
+export function battleRewards(monster: Pick<MonsterDef, 'tier' | 'boss'>, won: boolean): BattleReward {
+  const r = BATTLE_REWARDS;
+  const t = monster.tier;
+  const mult = monster.boss ? r.bossMultiplier : 1;
+  const xp = (r.regular.xp.base + r.regular.xp.perTier * (t - 1)) * mult;
+  const gold = (r.regular.gold.base + r.regular.gold.perTier * (t - 1)) * mult;
+  const shards = monster.boss ? r.bossShards : r.regular.shards;
+  if (won) return { xp, gold, shards };
+  return { xp: Math.floor(xp * r.lossXpShare), gold: Math.floor(gold * r.lossGoldShare), shards: 0 };
+}
