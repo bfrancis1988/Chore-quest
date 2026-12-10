@@ -2,7 +2,7 @@
 // 1.x art by tools/art/build_hero_art.py (768 px, WebP). Stage 0 = base look, 1 = armored,
 // 2 = fully equipped. Metro needs static require() calls, so every file is listed here.
 
-import type { Gender, GearSlot, GearTier, HeroClass, PetStage } from '@chore-legends/engine';
+import type { Gender, GearSlot, HeroClass } from '@chore-legends/engine';
 import type { ImageSourcePropType } from 'react-native';
 
 export type HeroArtKey = `${HeroClass}_${Gender}_${number}`;
@@ -71,21 +71,6 @@ export const CLASS_LABEL: Record<HeroClass, string> = {
   healer: 'Healer',
 };
 
-/** Placeholder gear icons by slot and tier (index 0 = starter). */
-export const GEAR_ICONS: Record<GearSlot, readonly [string, string, string, string]> = {
-  weapon: ['🪵', '🗡️', '⚔️', '🔱'],
-  armor: ['👕', '🦺', '🛡️', '🏰'],
-  helm: ['🧢', '⛑️', '🪖', '👑'],
-  charm: ['🍀', '📿', '💎', '🔮'],
-};
-
-export const GEAR_NAMES: Record<GearSlot, readonly [string, string, string, string]> = {
-  weapon: ['Stick', 'Bronze Sword', 'Twin Blades', 'Storm Trident'],
-  armor: ['Tunic', 'Padded Vest', 'Knight Shield', 'Castle Plate'],
-  helm: ['Cap', 'Iron Helm', 'Guard Helm', 'Royal Crown'],
-  charm: ['Lucky Clover', 'Bead Charm', 'Gem Charm', 'Crystal Orb'],
-};
-
 export const SLOT_LABEL: Record<GearSlot, string> = {
   weapon: 'Weapon',
   armor: 'Armor',
@@ -93,8 +78,5 @@ export const SLOT_LABEL: Record<GearSlot, string> = {
   charm: 'Charm',
 };
 
-export function gearIcon(slot: GearSlot, tier: GearTier): string {
-  return GEAR_ICONS[slot][tier];
-}
-
-export const PET_EMOJI: Record<PetStage, string> = { 0: '🥚', 1: '🐣', 2: '🐲', 3: '🐉' };
+// Gear names and icons, and pet names and emoji, come from the content pack: use gearName,
+// gearIcon, PET_STAGE_NAMES and petEmoji from '@chore-legends/engine'.

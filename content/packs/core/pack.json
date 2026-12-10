@@ -1,0 +1,6 @@
+{
+  "id": "core",
+  "version": 1,
+  "title": "Chore Legends core content",
+  "notes": "Edit these JSON files, then run: node tools/content/build-pack.mjs"
+}

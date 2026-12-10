@@ -1,63 +1,33 @@
 import { CHAPTER_RECOMMENDED_LEVEL, type MonsterDef } from '../monsters';
 import type { MonsterTier } from '../types';
-import { LEGACY_MONSTERS, LEGACY_REALM_NAMES } from './legacyMonsters';
+import { validatePack } from './pack';
+import { CORE_PACK } from './pack.generated';
 
 export interface Realm {
-  /** 1-10 */
   readonly id: number;
   readonly name: string;
 }
 
 export interface Chapter {
-  /** 1-5 */
+  /** 1, 2, 3... */
   readonly id: number;
   readonly name: string;
   /** One kid-friendly sentence for the chapter map. */
   readonly blurb: string;
-  /** The chapter's two realms, in order. */
-  readonly realms: readonly [Realm, Realm];
+  /** The chapter's realms, in play order. */
+  readonly realms: readonly Realm[];
   /** Hero level the chapter is designed for. */
   readonly recommendedLevel: number;
-  /** 10 monsters in 1.x order: realm A's 4 regulars + boss, then realm B's 4 regulars + boss. */
+  /** The chapter's monsters in content-pack order (each realm's regulars, then its boss). */
   readonly monsters: readonly MonsterDef[];
-  /** Family Raid boss = the chapter's second boss. */
+  /** Family Raid boss = the chapter's last boss. */
   readonly raidBossId: string;
 }
 
-/** Realm names: 1-5 from 1.x, 6-10 new for 2.0. */
-export const REALM_NAMES: Readonly<Record<number, string>> = {
-  ...LEGACY_REALM_NAMES,
-  6: 'Bubble Bath Bay',
-  7: 'Burnt Toast Volcano',
-  8: 'Clothesline Cloud Kingdom',
-  9: 'Toy Hoard Mountain',
-  10: 'The Lost Sock Void',
-};
+/** Realm names by id, from the content pack. */
+export const REALM_NAMES: Readonly<Record<number, string>> = Object.fromEntries(CORE_PACK.realms.map((r) => [r.id, r.name]));
 
-const CHAPTER_TEXT: Readonly<Record<MonsterTier, { readonly name: string; readonly blurb: string }>> = {
-  1: {
-    name: 'The Dust Bunny Uprising',
-    blurb: 'Dust Bunnies and sneaky Sock Thieves have stormed the Forest of Chores, so grab your broom and chase them all the way to the Scorpion King\'s caverns!',
-  },
-  2: {
-    name: 'The Big Chill Cleanup',
-    blurb: 'The Frost Giant froze every dirty dish solid and the Night Stalker hid the laundry in the dark, so warm up your courage and bring back the light!',
-  },
-  3: {
-    name: 'The Soggy Spell',
-    blurb: 'The Swamp Hag turned the Homework Citadel into a muddy mess, and the Kraken Lord is hogging every bubble in Bubble Bath Bay!',
-  },
-  4: {
-    name: 'The Sky-High Scramble',
-    blurb: 'Cool down the Magma Overlord\'s burnt-toast volcano, then ride the wind to the clouds where the High Aeromancer blows the clean laundry everywhere!',
-  },
-  5: {
-    name: 'Legends of the Lost Socks',
-    blurb: 'Dragons are hoarding every lost toy, and past their mountain the Void Monarch has swallowed every missing sock in the world, so this is the final quest for true Legends!',
-  },
-};
-
-/** URL-safe stable id from a monster name, e.g. "The Frost Giant" -> "the-frost-giant". */
+/** URL-safe stable id from a monster name, e.g. "The Frost Giant" -> "the-frost-giant". New pack ids should follow this. */
 export function monsterIdFromName(name: string): string {
   return name
     .toLowerCase()
@@ -68,34 +38,32 @@ export function monsterIdFromName(name: string): string {
 
 function toTier(n: number): MonsterTier {
   if (n === 1 || n === 2 || n === 3 || n === 4 || n === 5) return n;
-  throw new RangeError(`chapter ${n} out of range`);
+  throw new RangeError(`chapter ${n} has no difficulty tier (tiers run 1-5)`);
 }
 
-/** All 50 monsters as 2.0 MonsterDefs (1.x order). tier = chapter = ceil(realm / 2). */
-export const MONSTERS: readonly MonsterDef[] = LEGACY_MONSTERS.map((m) => {
-  const chapter = Math.ceil(m.realm / 2);
-  return { id: monsterIdFromName(m.name), name: m.name, emoji: m.emoji, realm: m.realm, chapter, tier: toTier(chapter), boss: m.boss };
+const PACK_ERRORS = validatePack(CORE_PACK);
+if (PACK_ERRORS.length > 0) throw new Error(`content pack "${CORE_PACK.id}" is invalid:\n${PACK_ERRORS.join('\n')}`);
+
+const CHAPTER_OF_REALM: ReadonlyMap<number, number> = new Map(CORE_PACK.chapters.flatMap((c) => c.realms.map((r) => [r, c.id] as const)));
+
+/** Every monster in the content pack. tier = its chapter. */
+export const MONSTERS: readonly MonsterDef[] = CORE_PACK.monsters.map((m) => {
+  const chapter = CHAPTER_OF_REALM.get(m.realm);
+  if (chapter === undefined) throw new Error(`monster ${m.id}: realm ${m.realm} is in no chapter`);
+  return { id: m.id, name: m.name, emoji: m.emoji, realm: m.realm, chapter, tier: toTier(chapter), boss: m.boss };
 });
 
-function realm(id: number): Realm {
-  const name = REALM_NAMES[id];
-  if (!name) throw new Error(`missing realm name ${id}`);
-  return { id, name };
-}
-
-export const CHAPTERS: readonly Chapter[] = ([1, 2, 3, 4, 5] as const).map((id) => {
-  const realmA = id * 2 - 1;
-  const realmB = id * 2;
-  const monsters = MONSTERS.filter((m) => m.realm === realmA || m.realm === realmB);
-  const bosses = monsters.filter((m) => m.boss);
-  const raidBoss = bosses[1];
-  if (!raidBoss) throw new Error(`chapter ${id} needs two bosses`);
+export const CHAPTERS: readonly Chapter[] = CORE_PACK.chapters.map((c) => {
+  const tier = toTier(c.id);
+  const monsters = MONSTERS.filter((m) => m.chapter === c.id);
+  const raidBoss = monsters.filter((m) => m.boss).at(-1);
+  if (!raidBoss) throw new Error(`chapter ${c.id} needs a boss`);
   return {
-    id,
-    name: CHAPTER_TEXT[id].name,
-    blurb: CHAPTER_TEXT[id].blurb,
-    realms: [realm(realmA), realm(realmB)],
-    recommendedLevel: CHAPTER_RECOMMENDED_LEVEL[id],
+    id: c.id,
+    name: c.name,
+    blurb: c.blurb,
+    realms: c.realms.map((id) => ({ id, name: REALM_NAMES[id] ?? `Realm ${id}` })),
+    recommendedLevel: CHAPTER_RECOMMENDED_LEVEL[tier],
     monsters,
     raidBossId: raidBoss.id,
   };

@@ -1,0 +1,352 @@
+[
+  {
+    "id": "dust-bunny",
+    "name": "Dust Bunny",
+    "emoji": "🐰",
+    "realm": 1,
+    "boss": false
+  },
+  {
+    "id": "laundry-lint",
+    "name": "Laundry Lint",
+    "emoji": "🌀",
+    "realm": 1,
+    "boss": false
+  },
+  {
+    "id": "dish-ghost",
+    "name": "Dish Ghost",
+    "emoji": "👻",
+    "realm": 1,
+    "boss": false
+  },
+  {
+    "id": "sock-thief",
+    "name": "Sock Thief",
+    "emoji": "🧦",
+    "realm": 1,
+    "boss": false
+  },
+  {
+    "id": "laundry-monster",
+    "name": "Laundry Monster",
+    "emoji": "🧺",
+    "realm": 1,
+    "boss": true
+  },
+  {
+    "id": "sand-skitter",
+    "name": "Sand Skitter",
+    "emoji": "🦗",
+    "realm": 2,
+    "boss": false
+  },
+  {
+    "id": "canteen-mimic",
+    "name": "Canteen Mimic",
+    "emoji": "🫙",
+    "realm": 2,
+    "boss": false
+  },
+  {
+    "id": "dust-devil",
+    "name": "Dust Devil",
+    "emoji": "🌪️",
+    "realm": 2,
+    "boss": false
+  },
+  {
+    "id": "heat-wraith",
+    "name": "Heat Wraith",
+    "emoji": "🔥",
+    "realm": 2,
+    "boss": false
+  },
+  {
+    "id": "scorpion-king",
+    "name": "Scorpion King",
+    "emoji": "🦂",
+    "realm": 2,
+    "boss": true
+  },
+  {
+    "id": "ice-imp",
+    "name": "Ice Imp",
+    "emoji": "🧊",
+    "realm": 3,
+    "boss": false
+  },
+  {
+    "id": "frost-biter",
+    "name": "Frost Biter",
+    "emoji": "❄️",
+    "realm": 3,
+    "boss": false
+  },
+  {
+    "id": "snow-golem",
+    "name": "Snow Golem",
+    "emoji": "⛄",
+    "realm": 3,
+    "boss": false
+  },
+  {
+    "id": "hail-stone",
+    "name": "Hail Stone",
+    "emoji": "🌨️",
+    "realm": 3,
+    "boss": false
+  },
+  {
+    "id": "the-frost-giant",
+    "name": "The Frost Giant",
+    "emoji": "🏔️",
+    "realm": 3,
+    "boss": true
+  },
+  {
+    "id": "spore-bat",
+    "name": "Spore Bat",
+    "emoji": "🦇",
+    "realm": 4,
+    "boss": false
+  },
+  {
+    "id": "shadow-crow",
+    "name": "Shadow Crow",
+    "emoji": "🐦‍⬛",
+    "realm": 4,
+    "boss": false
+  },
+  {
+    "id": "briar-wolf",
+    "name": "Briar Wolf",
+    "emoji": "🐺",
+    "realm": 4,
+    "boss": false
+  },
+  {
+    "id": "gnarled-treant",
+    "name": "Gnarled Treant",
+    "emoji": "🌳",
+    "realm": 4,
+    "boss": false
+  },
+  {
+    "id": "night-stalker",
+    "name": "Night Stalker",
+    "emoji": "🌑",
+    "realm": 4,
+    "boss": true
+  },
+  {
+    "id": "mire-leech",
+    "name": "Mire Leech",
+    "emoji": "🪱",
+    "realm": 5,
+    "boss": false
+  },
+  {
+    "id": "mud-lurker",
+    "name": "Mud Lurker",
+    "emoji": "🟤",
+    "realm": 5,
+    "boss": false
+  },
+  {
+    "id": "bog-creeper",
+    "name": "Bog Creeper",
+    "emoji": "🦎",
+    "realm": 5,
+    "boss": false
+  },
+  {
+    "id": "toad-king",
+    "name": "Toad King",
+    "emoji": "🐸",
+    "realm": 5,
+    "boss": false
+  },
+  {
+    "id": "swamp-hag",
+    "name": "Swamp Hag",
+    "emoji": "🧙",
+    "realm": 5,
+    "boss": true
+  },
+  {
+    "id": "drowned-guard",
+    "name": "Drowned Guard",
+    "emoji": "💀",
+    "realm": 6,
+    "boss": false
+  },
+  {
+    "id": "abyssal-eel",
+    "name": "Abyssal Eel",
+    "emoji": "🐍",
+    "realm": 6,
+    "boss": false
+  },
+  {
+    "id": "kelp-horror",
+    "name": "Kelp Horror",
+    "emoji": "🌿",
+    "realm": 6,
+    "boss": false
+  },
+  {
+    "id": "coral-golem",
+    "name": "Coral Golem",
+    "emoji": "🪸",
+    "realm": 6,
+    "boss": false
+  },
+  {
+    "id": "kraken-lord",
+    "name": "Kraken Lord",
+    "emoji": "🦑",
+    "realm": 6,
+    "boss": true
+  },
+  {
+    "id": "fire-bat",
+    "name": "Fire Bat",
+    "emoji": "🦇",
+    "realm": 7,
+    "boss": false
+  },
+  {
+    "id": "magma-crab",
+    "name": "Magma Crab",
+    "emoji": "🦀",
+    "realm": 7,
+    "boss": false
+  },
+  {
+    "id": "ash-elemental",
+    "name": "Ash Elemental",
+    "emoji": "🌋",
+    "realm": 7,
+    "boss": false
+  },
+  {
+    "id": "cinder-worm",
+    "name": "Cinder Worm",
+    "emoji": "🐛",
+    "realm": 7,
+    "boss": false
+  },
+  {
+    "id": "magma-overlord",
+    "name": "Magma Overlord",
+    "emoji": "😈",
+    "realm": 7,
+    "boss": true
+  },
+  {
+    "id": "storm-griffin",
+    "name": "Storm Griffin",
+    "emoji": "🦅",
+    "realm": 8,
+    "boss": false
+  },
+  {
+    "id": "cloud-wraith",
+    "name": "Cloud Wraith",
+    "emoji": "☁️",
+    "realm": 8,
+    "boss": false
+  },
+  {
+    "id": "gale-hawk",
+    "name": "Gale Hawk",
+    "emoji": "🌬️",
+    "realm": 8,
+    "boss": false
+  },
+  {
+    "id": "sky-sentry",
+    "name": "Sky Sentry",
+    "emoji": "🗡️",
+    "realm": 8,
+    "boss": false
+  },
+  {
+    "id": "high-aeromancer",
+    "name": "High Aeromancer",
+    "emoji": "⚡",
+    "realm": 8,
+    "boss": true
+  },
+  {
+    "id": "frost-drake",
+    "name": "Frost Drake",
+    "emoji": "🐉",
+    "realm": 9,
+    "boss": false
+  },
+  {
+    "id": "scale-guard",
+    "name": "Scale Guard",
+    "emoji": "🛡️",
+    "realm": 9,
+    "boss": false
+  },
+  {
+    "id": "flame-talon",
+    "name": "Flame Talon",
+    "emoji": "🔥",
+    "realm": 9,
+    "boss": false
+  },
+  {
+    "id": "spire-wyvern",
+    "name": "Spire Wyvern",
+    "emoji": "🐲",
+    "realm": 9,
+    "boss": false
+  },
+  {
+    "id": "the-great-crimson",
+    "name": "The Great Crimson",
+    "emoji": "🔴",
+    "realm": 9,
+    "boss": true
+  },
+  {
+    "id": "void-walker",
+    "name": "Void Walker",
+    "emoji": "👁️",
+    "realm": 10,
+    "boss": false
+  },
+  {
+    "id": "shadow-soul",
+    "name": "Shadow Soul",
+    "emoji": "🌑",
+    "realm": 10,
+    "boss": false
+  },
+  {
+    "id": "rift-horror",
+    "name": "Rift Horror",
+    "emoji": "🕳️",
+    "realm": 10,
+    "boss": false
+  },
+  {
+    "id": "null-knight",
+    "name": "Null Knight",
+    "emoji": "⚫",
+    "realm": 10,
+    "boss": false
+  },
+  {
+    "id": "void-monarch",
+    "name": "Void Monarch",
+    "emoji": "💀",
+    "realm": 10,
+    "boss": true
+  }
+]

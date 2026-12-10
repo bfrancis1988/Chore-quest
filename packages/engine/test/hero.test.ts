@@ -109,7 +109,7 @@ describe('pet', () => {
 
 describe('all five classes are playable', () => {
   it('PLAYABLE_CLASSES lists all five and isPlayableClass accepts them', async () => {
-    const { PLAYABLE_CLASSES, isPlayableClass } = await import('../src/hero');
+    const { PLAYABLE_CLASSES, isPlayableClass } = await import('../src/hero.js');
     expect(PLAYABLE_CLASSES).toEqual(['knight', 'mage', 'ranger', 'rogue', 'healer']);
     for (const c of PLAYABLE_CLASSES) expect(isPlayableClass(c)).toBe(true);
     expect(isPlayableClass('paladin')).toBe(false);

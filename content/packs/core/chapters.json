@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "The Dust Bunny Uprising",
+    "blurb": "Dust Bunnies and sneaky Sock Thieves have stormed the Forest of Chores, so grab your broom and chase them all the way to the Scorpion King's caverns!",
+    "realms": [
+      1,
+      2
+    ]
+  },
+  {
+    "id": 2,
+    "name": "The Big Chill Cleanup",
+    "blurb": "The Frost Giant froze every dirty dish solid and the Night Stalker hid the laundry in the dark, so warm up your courage and bring back the light!",
+    "realms": [
+      3,
+      4
+    ]
+  },
+  {
+    "id": 3,
+    "name": "The Soggy Spell",
+    "blurb": "The Swamp Hag turned the Homework Citadel into a muddy mess, and the Kraken Lord is hogging every bubble in Bubble Bath Bay!",
+    "realms": [
+      5,
+      6
+    ]
+  },
+  {
+    "id": 4,
+    "name": "The Sky-High Scramble",
+    "blurb": "Cool down the Magma Overlord's burnt-toast volcano, then ride the wind to the clouds where the High Aeromancer blows the clean laundry everywhere!",
+    "realms": [
+      7,
+      8
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Legends of the Lost Socks",
+    "blurb": "Dragons are hoarding every lost toy, and past their mountain the Void Monarch has swallowed every missing sock in the world, so this is the final quest for true Legends!",
+    "realms": [
+      9,
+      10
+    ]
+  }
+]

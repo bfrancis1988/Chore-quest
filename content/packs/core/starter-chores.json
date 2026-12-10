@@ -1,0 +1,313 @@
+[
+  {
+    "ageBand": "5-6",
+    "title": "Make my bed",
+    "icon": "🛏️",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Put toys away",
+    "icon": "🧸",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Feed the pet",
+    "icon": "🐶",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Brush my teeth",
+    "icon": "🪥",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Dirty clothes in the hamper",
+    "icon": "🧺",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Help set the table",
+    "icon": "🍽️",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Water the plants",
+    "icon": "🪴",
+    "difficulty": 1,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        3
+      ]
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Match the socks",
+    "icon": "🧦",
+    "difficulty": 2,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        6
+      ]
+    }
+  },
+  {
+    "ageBand": "5-6",
+    "title": "Tidy my room",
+    "icon": "🧹",
+    "difficulty": 2,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        0
+      ]
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Make my bed",
+    "icon": "🛏️",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Feed the pet",
+    "icon": "🐶",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Tidy my room",
+    "icon": "🧹",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Set and clear the table",
+    "icon": "🍽️",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Homework and reading",
+    "icon": "📚",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Unload the dishwasher",
+    "icon": "🍴",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Take out the trash",
+    "icon": "🗑️",
+    "difficulty": 2,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        2
+      ]
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Fold my laundry",
+    "icon": "👕",
+    "difficulty": 3,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        6
+      ]
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Water the plants",
+    "icon": "🪴",
+    "difficulty": 1,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        3
+      ]
+    }
+  },
+  {
+    "ageBand": "7-9",
+    "title": "Vacuum my room",
+    "icon": "🧽",
+    "difficulty": 3,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        0
+      ]
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Make my bed",
+    "icon": "🛏️",
+    "difficulty": 1,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Clean my room",
+    "icon": "🧹",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Homework",
+    "icon": "📚",
+    "difficulty": 3,
+    "schedule": {
+      "type": "daily",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Do the dishes",
+    "icon": "🍽️",
+    "difficulty": 3,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Walk and feed the pet",
+    "icon": "🐕",
+    "difficulty": 2,
+    "schedule": {
+      "type": "daily"
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Trash and recycling",
+    "icon": "🗑️",
+    "difficulty": 2,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        2
+      ]
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Do my laundry",
+    "icon": "👕",
+    "difficulty": 4,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        6
+      ]
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Vacuum the living room",
+    "icon": "🧽",
+    "difficulty": 3,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        0
+      ]
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Clean the bathroom sink",
+    "icon": "🚿",
+    "difficulty": 4,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        4
+      ]
+    }
+  },
+  {
+    "ageBand": "10-12",
+    "title": "Help cook dinner",
+    "icon": "🍳",
+    "difficulty": 3,
+    "schedule": {
+      "type": "weekly",
+      "days": [
+        5
+      ]
+    }
+  }
+]

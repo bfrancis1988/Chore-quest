@@ -1,0 +1,26 @@
+{
+  "weapon": [
+    { "tier": 0, "name": "Stick", "icon": "🪵" },
+    { "tier": 1, "name": "Bronze Sword", "icon": "🗡️" },
+    { "tier": 2, "name": "Twin Blades", "icon": "⚔️" },
+    { "tier": 3, "name": "Storm Trident", "icon": "🔱" }
+  ],
+  "armor": [
+    { "tier": 0, "name": "Tunic", "icon": "👕" },
+    { "tier": 1, "name": "Padded Vest", "icon": "🦺" },
+    { "tier": 2, "name": "Knight Shield", "icon": "🛡️" },
+    { "tier": 3, "name": "Castle Plate", "icon": "🏰" }
+  ],
+  "helm": [
+    { "tier": 0, "name": "Cap", "icon": "🧢" },
+    { "tier": 1, "name": "Iron Helm", "icon": "⛑️" },
+    { "tier": 2, "name": "Guard Helm", "icon": "🪖" },
+    { "tier": 3, "name": "Royal Crown", "icon": "👑" }
+  ],
+  "charm": [
+    { "tier": 0, "name": "Lucky Clover", "icon": "🍀" },
+    { "tier": 1, "name": "Bead Charm", "icon": "📿" },
+    { "tier": 2, "name": "Gem Charm", "icon": "💎" },
+    { "tier": 3, "name": "Crystal Orb", "icon": "🔮" }
+  ]
+}

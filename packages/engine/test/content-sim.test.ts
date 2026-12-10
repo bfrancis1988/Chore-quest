@@ -35,7 +35,7 @@ describe('chapters', () => {
     for (const c of CHAPTERS) {
       const bosses = c.monsters.filter((m) => m.boss);
       expect(c.raidBossId).toBe(bosses[1]!.id);
-      expect(getMonster(c.raidBossId)?.realm).toBe(c.realms[1].id);
+      expect(getMonster(c.raidBossId)?.realm).toBe(c.realms[1]!.id);
     }
     expect(CHAPTERS[0]!.raidBossId).toBe('scorpion-king');
     expect(CHAPTERS[4]!.raidBossId).toBe('void-monarch');

@@ -2,9 +2,15 @@
   "name": "chore-legends",
   "private": true,
   "version": "2.0.0",
-  "workspaces": ["packages/engine", "functions", "app"],
+  "workspaces": [
+    "packages/engine",
+    "functions",
+    "app"
+  ],
   "scripts": {
     "test": "npm run -w @chore-legends/engine test && npm run -w functions test",
-    "typecheck": "npm run -w @chore-legends/engine typecheck && npm run -w functions typecheck && npm run -w app typecheck"
+    "typecheck": "npm run -w @chore-legends/engine typecheck && npm run -w functions typecheck && npm run -w app typecheck",
+    "content:build": "node tools/content/build-pack.mjs",
+    "content:check": "node tools/content/build-pack.mjs --check"
   }
 }

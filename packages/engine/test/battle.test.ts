@@ -313,7 +313,7 @@ describe('balance (scaleMonster)', () => {
 });
 
 describe('rogue and healer (playable from 2.0)', () => {
-  const monster = getChapter(1).monsters[0]!;
+  const monster = getChapter(1)!.monsters[0]!;
 
   it('healer skill heals 20% of max HP, never past max', () => {
     const hero = { level: 5, heroClass: 'healer' as const, gear: STARTER_GEAR, petStage: 0 as const };

@@ -2,6 +2,8 @@ import {
   GEAR_PRICES,
   GEAR_SLOTS,
   checkGearPurchase,
+  gearIcon,
+  gearName,
   heroStats,
   levelForXp,
   type BuyableGearTier,
@@ -20,7 +22,7 @@ import { Card, Notice, Title } from '@/components/ui';
 import { api } from '@/lib/api';
 import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
-import { CLASS_LABEL, GEAR_NAMES, SLOT_LABEL, gearIcon } from '@/lib/heroArt';
+import { CLASS_LABEL, SLOT_LABEL } from '@/lib/heroArt';
 import type { Hero, Member } from '@/lib/models';
 import { readAloud } from '@/lib/speech';
 import { colors, font, space } from '@/theme/theme';
@@ -42,7 +44,7 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
     setError(null);
     try {
       await api.buyGear({ memberId: kid.id, slot, tier });
-      readAloud(`You got the ${GEAR_NAMES[slot][tier]}!`);
+      readAloud(`You got the ${gearName(slot, tier)}!`);
     } catch (e: unknown) {
       recordError(e, 'kid.buyGear');
       setError(kidFriendlyError(e));
@@ -96,15 +98,15 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
           <IconCard
             key={slot}
             icon={gearIcon(slot, tier)}
-            title={`${SLOT_LABEL[slot]}: ${GEAR_NAMES[slot][tier]}`}
-            subtitle={next ? `Next: ${gearIcon(slot, next)} ${GEAR_NAMES[slot][next]}` : 'Best gear! 🏆'}
-            accessibilityLabel={`${SLOT_LABEL[slot]}: ${GEAR_NAMES[slot][tier]}`}
+            title={`${SLOT_LABEL[slot]}: ${gearName(slot, tier)}`}
+            subtitle={next ? `Next: ${gearIcon(slot, next)} ${gearName(slot, next)}` : 'Best gear! 🏆'}
+            accessibilityLabel={`${SLOT_LABEL[slot]}: ${gearName(slot, tier)}`}
           >
             {next ? (
               check?.ok ? (
                 <BigButton
                   label={`Get it: ${GEAR_PRICES[next]} 🪙`}
-                  accessibilityLabel={`Get ${GEAR_NAMES[slot][next]} for ${GEAR_PRICES[next]} gold`}
+                  accessibilityLabel={`Get ${gearName(slot, next)} for ${GEAR_PRICES[next]} gold`}
                   tone="gold"
                   size="kid"
                   busy={busy === slot}

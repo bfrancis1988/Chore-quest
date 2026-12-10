@@ -1,3 +1,4 @@
+import { CORE_PACK } from './content/pack.generated';
 import type { BuyableGearTier, GearSlot, GearTier, HeroClass, HeroGear, PetStage, PlayableHeroClass } from './types';
 
 export const HERO_CLASSES: readonly HeroClass[] = ['knight', 'mage', 'ranger', 'rogue', 'healer'];
@@ -141,7 +142,28 @@ export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = 
 
 /** Lifetime approved chores needed for each pet stage. */
 export const PET_STAGE_THRESHOLDS: Readonly<Record<PetStage, number>> = { 0: 0, 1: 25, 2: 75, 3: 150 };
-export const PET_STAGE_NAMES: Readonly<Record<PetStage, string>> = { 0: 'Egg', 1: 'Hatchling', 2: 'Companion', 3: 'Guardian' };
+/** Pet stage names, from the content pack. */
+export const PET_STAGE_NAMES: Readonly<Record<PetStage, string>> = {
+  0: CORE_PACK.pets[0]?.name ?? 'Egg',
+  1: CORE_PACK.pets[1]?.name ?? 'Hatchling',
+  2: CORE_PACK.pets[2]?.name ?? 'Companion',
+  3: CORE_PACK.pets[3]?.name ?? 'Guardian',
+};
+
+/** Pet stage emoji (placeholder art), from the content pack. */
+export function petEmoji(stage: PetStage): string {
+  return CORE_PACK.pets[stage]?.emoji ?? '🥚';
+}
+
+/** Gear display name by slot and tier (0 = starter), from the content pack. */
+export function gearName(slot: GearSlot, tier: GearTier): string {
+  return CORE_PACK.gear[slot][tier]?.name ?? `${slot} ${tier}`;
+}
+
+/** Gear icon (placeholder art) by slot and tier, from the content pack. */
+export function gearIcon(slot: GearSlot, tier: GearTier): string {
+  return CORE_PACK.gear[slot][tier]?.icon ?? '❔';
+}
 
 /** 0 egg, 1 hatchling (>= 25), 2 companion (>= 75), 3 guardian (>= 150). Never goes down. */
 export function petStage(lifetimeApprovedChores: number): PetStage {

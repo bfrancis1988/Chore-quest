@@ -1,7 +1,7 @@
-import { GEAR_SLOTS, STARTER_GEAR, type Gender, type HeroClass, type HeroGear } from '@chore-legends/engine';
+import { GEAR_SLOTS, STARTER_GEAR, gearIcon, type Gender, type HeroClass, type HeroGear } from '@chore-legends/engine';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { gearIcon, heroFace, heroImage } from '@/lib/heroArt';
+import { heroFace, heroImage } from '@/lib/heroArt';
 import { colors } from '@/theme/theme';
 
 export interface HeroAvatarProps {

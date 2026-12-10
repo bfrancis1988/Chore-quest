@@ -1,4 +1,4 @@
-import { PET_STAGE_NAMES, PET_STAGE_THRESHOLDS, companionDamage, petStage, type PetStage } from '@chore-legends/engine';
+import { PET_STAGE_NAMES, PET_STAGE_THRESHOLDS, companionDamage, petEmoji, petStage, type PetStage } from '@chore-legends/engine';
 import { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
@@ -7,7 +7,6 @@ import { KidScreen } from '@/components/KidScreen';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Card, Title } from '@/components/ui';
-import { PET_EMOJI } from '@/lib/heroArt';
 import type { Hero } from '@/lib/models';
 import { colors, font, space } from '@/theme/theme';
 
@@ -35,7 +34,7 @@ function PetPage({ hero }: { hero: Hero | null }) {
     <Card style={styles.center}>
       <Title kid>My Pet</Title>
       <Animated.Text style={[styles.pet, bobStyle]} accessibilityLabel={name}>
-        {PET_EMOJI[stage]}
+        {petEmoji(stage)}
       </Animated.Text>
       <Text style={styles.name}>{name}</Text>
       <ReadAloudButton text={say} accessibilityLabel="Read about my pet out loud" />

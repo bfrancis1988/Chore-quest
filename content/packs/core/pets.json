@@ -1,0 +1,6 @@
+[
+  { "stage": 0, "name": "Egg", "emoji": "🥚" },
+  { "stage": 1, "name": "Hatchling", "emoji": "🐣" },
+  { "stage": 2, "name": "Companion", "emoji": "🐲" },
+  { "stage": 3, "name": "Guardian", "emoji": "🐉" }
+]
