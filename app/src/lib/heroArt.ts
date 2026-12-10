@@ -1,14 +1,44 @@
-// Hero art slots. Final art goes in app/assets/heroes/{class}_{gender}_{stage}.png (CONTRACT "Art").
-// Until it exists we use emoji placeholders. To wire a file in, add an entry to HERO_IMAGES:
-//   'knight_boy_0': require('../../assets/heroes/knight_boy_0.png'),
-// (Metro needs static require() calls, so files cannot be looked up by name at runtime.)
+// Hero portraits: app/assets/heroes/{class}_{gender}_{stage}.webp, built from Brad's original
+// 1.x art by tools/art/build_hero_art.py (768 px, WebP). Stage 0 = base look, 1 = armored,
+// 2 = fully equipped. Metro needs static require() calls, so every file is listed here.
 
 import type { Gender, GearSlot, GearTier, HeroClass, PetStage } from '@chore-legends/engine';
 import type { ImageSourcePropType } from 'react-native';
 
 export type HeroArtKey = `${HeroClass}_${Gender}_${number}`;
 
-export const HERO_IMAGES: Partial<Record<HeroArtKey, ImageSourcePropType>> = {};
+export const HERO_IMAGES: Partial<Record<HeroArtKey, ImageSourcePropType>> = {
+  knight_boy_0: require('../../assets/heroes/knight_boy_0.webp'),
+  knight_boy_1: require('../../assets/heroes/knight_boy_1.webp'),
+  knight_boy_2: require('../../assets/heroes/knight_boy_2.webp'),
+  knight_girl_0: require('../../assets/heroes/knight_girl_0.webp'),
+  knight_girl_1: require('../../assets/heroes/knight_girl_1.webp'),
+  knight_girl_2: require('../../assets/heroes/knight_girl_2.webp'),
+  mage_boy_0: require('../../assets/heroes/mage_boy_0.webp'),
+  mage_boy_1: require('../../assets/heroes/mage_boy_1.webp'),
+  mage_boy_2: require('../../assets/heroes/mage_boy_2.webp'),
+  mage_girl_0: require('../../assets/heroes/mage_girl_0.webp'),
+  mage_girl_1: require('../../assets/heroes/mage_girl_1.webp'),
+  mage_girl_2: require('../../assets/heroes/mage_girl_2.webp'),
+  ranger_boy_0: require('../../assets/heroes/ranger_boy_0.webp'),
+  ranger_boy_1: require('../../assets/heroes/ranger_boy_1.webp'),
+  ranger_boy_2: require('../../assets/heroes/ranger_boy_2.webp'),
+  ranger_girl_0: require('../../assets/heroes/ranger_girl_0.webp'),
+  ranger_girl_1: require('../../assets/heroes/ranger_girl_1.webp'),
+  ranger_girl_2: require('../../assets/heroes/ranger_girl_2.webp'),
+  rogue_boy_0: require('../../assets/heroes/rogue_boy_0.webp'),
+  rogue_boy_1: require('../../assets/heroes/rogue_boy_1.webp'),
+  rogue_boy_2: require('../../assets/heroes/rogue_boy_2.webp'),
+  rogue_girl_0: require('../../assets/heroes/rogue_girl_0.webp'),
+  rogue_girl_1: require('../../assets/heroes/rogue_girl_1.webp'),
+  rogue_girl_2: require('../../assets/heroes/rogue_girl_2.webp'),
+  healer_boy_0: require('../../assets/heroes/healer_boy_0.webp'),
+  healer_boy_1: require('../../assets/heroes/healer_boy_1.webp'),
+  healer_boy_2: require('../../assets/heroes/healer_boy_2.webp'),
+  healer_girl_0: require('../../assets/heroes/healer_girl_0.webp'),
+  healer_girl_1: require('../../assets/heroes/healer_girl_1.webp'),
+  healer_girl_2: require('../../assets/heroes/healer_girl_2.webp'),
+};
 
 /** Art stage from hero level: 0 (1-9), 1 (10-19), 2 (20+). */
 export function heroArtStage(level: number): number {

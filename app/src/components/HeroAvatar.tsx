@@ -14,8 +14,8 @@ export interface HeroAvatarProps {
 }
 
 /**
- * Hero picture: a base image slot (final art from assets/heroes when wired in heroArt.ts,
- * emoji face until then) with gear layered on top. Starter gear (tier 0) is not drawn.
+ * Hero picture: the class portrait for the hero's level stage (assets/heroes, wired in heroArt.ts;
+ * emoji face if a portrait is missing) with gear badges on top. Starter gear (tier 0) is not drawn.
  */
 export function HeroAvatar({
   heroClass,
@@ -40,9 +40,15 @@ export function HeroAvatar({
       accessibilityLabel={accessibilityLabel ?? `${heroClass} hero`}
       style={{ width: size, height: size }}
     >
-      <View style={[styles.base, { width: size, height: size, borderRadius: size / 2 }]}>
+      <View
+        style={[
+          styles.base,
+          // Portraits are full-bleed square paintings, so they sit in a rounded square, not a circle.
+          { width: size, height: size, borderRadius: image ? size * 0.22 : size / 2 },
+        ]}
+      >
         {image ? (
-          <Image source={image} style={{ width: size * 0.9, height: size * 0.9 }} resizeMode="contain" />
+          <Image source={image} style={{ width: size, height: size }} resizeMode="cover" />
         ) : (
           <Text style={{ fontSize: size * 0.55 }}>{heroFace(heroClass, gender)}</Text>
         )}

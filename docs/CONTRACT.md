@@ -132,7 +132,7 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
   - `(kid)`: Pick your hero (tap face) → Quest board (today's chores as big icon cards, read-aloud button, "I did it!") → Hero (level, gear, shop) → Adventure (chapter map, monsters, battle) → Family Raid (boss hp, each kid's contribution, no rankings) → Pet. A lock icon opens parent PIN entry.
 - Paywall (parent mode only, behind PIN on shared devices): Family Pass $4.99/mo, $29.99/yr (14-day trial, default), $49.99 lifetime. RevenueCat app_user_id = fid. Entitlement `family_pass`. Free tier: Chapter 1, up to 5 rewards, unlimited kids. Pass: Chapter 2+, Family Raid, unlimited rewards, screen-time/allowance tracking, co-parents.
 - Kid UI: large touch targets, icons + read-aloud for pre-readers, bright cartoon style matching 1.x art (castle, green hills, gold shield). Never show prices or ads.
-- Art: placeholder emoji/vector until final art; hero art in `app/assets/heroes/{class}_{gender}_{stage}.png` slots.
+- Art: hero portraits are Brad's 1.x art (5 classes × 2 genders × 3 looks) in `app/assets/heroes/{class}_{gender}_{stage}.webp`, built by `tools/art/build_hero_art.py`. Stage 0 base, 1 armored, 2 fully equipped. Gear, pets and monsters are still placeholders.
 
 ## Engine notes for builders (from the engine build, commit bb1ca90)
 
