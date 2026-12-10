@@ -1,0 +1,135 @@
+# Chore Legends 2.0 — build contract
+
+This file is the single source of truth that the engine, Cloud Functions and app are built against. If code and this file disagree, fix one of them in the same change.
+
+Product plan: "Chore Legends 2.0 master plan" (Claude Doc). Owner: Brad Francis. Solo dev; Claude writes the code, Brad runs builds and store uploads.
+
+## Ground rules (from the council)
+
+- One app, two modes: **parent mode** (signed-in parent, or PIN on a shared kid device) and **kid mode**.
+- Child-directed (COPPA). Kids give no email, photos, free text or precise birthdate. Kid profile = nickname + preset avatar (class + gender) + age band (`5-6`, `7-9`, `10-12`).
+- No ads, prices, purchase buttons or strangers in kid mode. Ever.
+- No punishment: nothing decays, no HP loss outside a battle, a lost battle still pays 50% Gold.
+- **Only the server changes currency.** Clients never write gold, xp, stars, courage, gear, pet or raid fields. Every change is an append-only ledger entry written by a Cloud Function.
+- TypeScript strict everywhere, no `any`. Server timestamps (`FieldValue.serverTimestamp()`), never client clocks, for anything that matters.
+- No Firebase Analytics, no tracking SDKs, no ATT prompt. Crashlytics only.
+- Ads: built in, OFF by default via remote setting `config/app.adsEnabled` (default false). Android only, parent-started rewarded video behind the PIN, max 1/day per family, CHILD age treatment + max rating G, AD_ID permission blocked. Never on iOS.
+
+## Repo layout
+
+```
+packages/engine/   pure TypeScript rules (no React, no Firebase). Used by app AND functions.
+functions/         Firebase Cloud Functions v2 (Node 22, TS), firestore.rules, rules tests.
+app/               Expo SDK 58 app (expo-router, TS strict).
+content/           Raw content data (1.x monsters).
+docs/              This contract, release guide.
+```
+npm workspaces at the root. Engine package name: `@chore-legends/engine`, built to `dist/` with `tsc`, consumed as a workspace dependency.
+
+## Engine API (`@chore-legends/engine`)
+
+Types
+- `Difficulty = 1|2|3|4|5`
+- `HeroClass = 'knight'|'mage'|'ranger'` (`'rogue'|'healer'` reserved for later chapters, typed but locked)
+- `Gender = 'boy'|'girl'`, `AgeBand = '5-6'|'7-9'|'10-12'`
+- `GearSlot = 'weapon'|'armor'|'helm'|'charm'`, `GearTier = 0|1|2|3` (0 = starter)
+- `Wallet = { xp, gold, stars, courage }` (integers, never negative)
+
+Rewards and progression
+- `choreReward(d, opts?: { masteryMultiplier?: number })` → `{ xp: 20d, gold: round(10d × mult), stars: d, courage: d>=4 ? 2 : 1, raidDamage: 10d }`
+- `COURAGE_CAP = 10`; `addCourage(current, amount)` → `{ courage, overflowGold }` (each courage over the cap converts to 5 Gold)
+- `xpToNext(level) = 150 + 50 × level`; `levelForXp(totalXp)` → `{ level, intoLevel, toNext }` (level starts at 1)
+- `heroStats(level, heroClass, gear)` → `{ maxHp, attack, defense, skill }`
+  - base: maxHp 60 + 12×level; attack 6 + 3×level; defense 2 + level
+  - class: knight +20% hp, +2 def; mage +25% skill dmg (skill = 1.8× attack); ranger +10% attack, 15% crit instead of 10%
+  - gear tier adds: weapon +3/+7/+12 attack, armor +2/+5/+9 defense, helm +10/+25/+45 hp, charm +5%/+10%/+15% skill
+- `GEAR_PRICES = { 1: 150, 2: 400, 3: 900 }` Gold per slot per tier (full set of 4 slots × 3 tiers = 5,800)
+- Pet: `petStage(lifetimeApprovedChores)` → 0 egg, 1 hatchling (≥25), 2 companion (≥75), 3 guardian (≥150). Pet never decays. Companion move damage = 4 + 3 × stage.
+
+Battles (deterministic)
+- `mulberry32(seed)` PRNG.
+- `createBattle({ seed, hero: HeroSnapshot, monster: MonsterDef })` → `BattleState`
+- `applyAction(state, action: 'strike'|'skill'|'companion')` → `BattleState` (hero acts, then monster acts if alive). Skill has a 2-turn cooldown. Companion usable once per battle if pet stage ≥ 1. Crit 10% (ranger 15%) doubles damage. Damage = max(1, atk − def). Monster stats come from `scaleMonster(monster, heroLevel)` so a battle is always winnable in ~3-6 actions.
+- `replayBattle(seed, hero, monster, actions[])` → `{ won, turns, log }`; server uses this to verify. Max 30 actions.
+- `battleRewards(monster, won)` → `{ xp, gold, shards }`; a loss pays 50% gold, no shards, xp 25%.
+- Battle costs 1 Courage. One free "Patrol" battle per kid per day (no Courage).
+
+Family Raid (weekly co-op boss)
+- `raidTarget(ageBand)` → weekly chore target 10 / 15 / 20 (parent can override).
+- `raidHp(targets[])` = Σ target × 20.
+- `raidDamageCap(target)` = round(target × 20 × 1.2) per kid per week.
+- `applyRaidDamage(raid, memberId, dmg)` respects each kid's cap; boss defeated when hp ≤ 0.
+- Week id: ISO week in the family's time zone, `YYYY-Www`.
+
+Weekly goal and mastery
+- `weeklyGoalMet(daysWithApprovedChore)` = days ≥ 5 of 7. Parent rest days count as met days.
+- Mastery: a chore assigned to a kid becomes **Mastered** after 4 consecutive weeks where every scheduled occurrence was approved. Mastered chores pay Gold × 0.5 (`masteryMultiplier`), still pay XP/Stars/Courage, and award a permanent title once.
+
+Content
+- `CHAPTERS: Chapter[]` built from `content/legacy-monsters-1x.json` (50 monsters, 10 realms). 5 chapters × 2 realms. Chapter 1 = realms 1-2, Chapter 2 = realms 3-4, etc. Each chapter: id, name, story blurb, monsters[] (8 regular + 2 bosses), raid boss = the chapter's second boss.
+- Monster stats in 1.x explode (Void Monarch 15,000 hp). 2.0 ignores raw 1.x stats and uses `scaleMonster` (difficulty tier 1-5 per realm order) so later chapters feel harder but stay winnable for the expected hero level.
+- `STARTER_CHORES: { ageBand, title, icon, difficulty, schedule }[]` — 8-10 per age band (make bed, feed pet, set table, laundry, homework, dishes, trash, tidy room, etc.).
+
+Economy simulation (tests)
+- `simulate({ days, choresPerDay, avgDifficulty, battlesPerDay })` → daily wallet/level/gear timeline. Tests must assert: a typical kid (4 chores/day, d=2) reaches level 10 between day 18 and 26 and can afford the full gear set between day 35 and 55.
+
+## Firestore data model
+
+All family data lives under `families/{fid}`.
+
+| Path | Fields | Who writes |
+| --- | --- | --- |
+| `families/{fid}` | name, parentUids[], premium {active, plan, expiresAt}, settings {timeZone, pinHash, pinSalt, autoApproveDefault}, createdAt | functions (create), parents (name/settings except pin) |
+| `families/{fid}/members/{mid}` | role 'parent'\|'kid', nickname, heroClass, gender, ageBand, avatar, weeklyTarget, restDays[], createdAt | parents (create/update kid profile fields); functions |
+| `families/{fid}/heroes/{mid}` | level, xp, gold, stars, courage, gear {weapon,armor,helm,charm: tier}, lifetimeChores, petStage, titles[], lastPatrolDay | functions only |
+| `families/{fid}/chores/{cid}` | title, icon, difficulty, assignees[mid], schedule {type:'daily'\|'weekly'\|'once', days?:number[]}, autoApprove, active, createdAt | parents |
+| `families/{fid}/completions/{choreId_memberId_period}` | choreId, memberId, period ('YYYY-MM-DD' or 'YYYY-Www'), status 'pending'\|'approved'\|'rejected', submittedAt, decidedAt, decidedBy | kids/devices create pending only; functions decide |
+| `families/{fid}/rewards/{rid}` | title, icon, starCost, kind 'treat'\|'screenTime'\|'allowance'\|'outing'\|'other', minutes?, cents?, active | parents |
+| `families/{fid}/redemptions/{id}` | rewardId, memberId, starCost, status 'requested'\|'granted'\|'declined', createdAt | functions |
+| `families/{fid}/battles/{bid}` | memberId, monsterId, seed, status 'open'\|'won'\|'lost', actions[], createdAt | functions |
+| `families/{fid}/raids/{weekId}` | bossId, hp, maxHp, damageBy {mid: n}, caps {mid: n}, defeatedAt | functions |
+| `families/{fid}/ledger/{entryId}` | memberId, reason ('chore'\|'battle'\|'gear'\|'redeem'\|'raid'\|'ad'\|'legacy'\|'adjust'), delta {xp,gold,stars,courage}, refId, at | functions only, never updated |
+| `pairingCodes/{code}` | fid, createdBy, expiresAt (10 min), usedBy | functions |
+| `legacyImports/{emailLower}` | kids: [{nickname, heroClass, gender, level, gold}], claimedAt | admin script, functions |
+| `config/app` | adsEnabled (false), minVersion, currentChapter | console only |
+
+Custom claims on Firebase Auth users (set by functions): `{ fid, role: 'parent'|'device', mid? }`. Parents have `role:'parent'` and `mid`. Paired kid devices are anonymous users with `role:'device'` (a shared device can act for any kid in its family; kid identity is chosen on device by tapping a hero).
+
+Security rules: deny by default; a user may read only their own family (`request.auth.token.fid == fid`); only parents write chores/rewards/member profile fields; devices may only **create** `completions` docs with status 'pending' whose id equals `${choreId}_${memberId}_${period}` for a kid in the family and an assigned chore; nobody writes heroes/ledger/raids/battles/redemptions/pairingCodes from the client.
+
+## Cloud Functions (callable, region us-central1, all check claims)
+
+| Name | Input | Does |
+| --- | --- | --- |
+| `createFamily` | familyName, parentNickname, pin (4 digits), timeZone | creates family + parent member, hashes PIN (scrypt + salt), sets claims |
+| `addKid` | nickname, heroClass, gender, ageBand | parent only; creates member + hero doc with starter wallet (courage 3) |
+| `createPairingCode` | — | parent only; 6-char code, 10-min expiry |
+| `redeemPairingCode` | code | anonymous user; sets claims {fid, role:'device'} |
+| `verifyPin` | pin | returns {ok}; 5 failures → 10-minute lockout per family |
+| `decideCompletions` | ids[], decision 'approve'\|'reject', pin? | parent, or device + correct PIN. Approve: transaction per completion → chore reward, courage overflow, raid damage, lifetimeChores/pet, mastery check, ledger entry with id `completion_{id}` (idempotent) |
+| `startBattle` | memberId, monsterId, patrol? | spends courage (or daily patrol), returns {battleId, seed, monster, hero snapshot} |
+| `finishBattle` | battleId, actions[] | replays with engine; grants rewards once |
+| `buyGear` | memberId, slot, tier | checks gold & tier order; ledger |
+| `requestReward` | memberId, rewardId | checks stars; creates redemption 'requested' and deducts stars (refunded if declined) |
+| `decideRedemption` | id, decision, pin? | parent or device+PIN |
+| `setPin` | oldPin, newPin | parent only |
+| `claimLegacy` | — | parent with verified email; restores kids from `legacyImports` + Founder's Crest title |
+| `deleteFamily` | confirm: family name | parent only; deletes all family data and auth users (devices) |
+| HTTP `revenuecatWebhook` | RevenueCat event (Authorization header = secret) | app_user_id = fid → updates `families/{fid}.premium` |
+| HTTP `admobSsv` | AdMob SSV query | verifies Google signature, custom_data = fid; if adsEnabled and under 1/day → +1 courage per kid (ledger reason 'ad') |
+| scheduled `cleanupInactiveFamilies` | daily | deletes families inactive > 12 months + 30 days |
+| scheduled `rollWeek` | hourly | creates next raid doc per family when its local week starts |
+
+Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`, `resource-exhausted`, `invalid-argument`, `not-found`.
+
+## App (Expo SDK 58)
+
+- expo-router, TypeScript strict, Zustand for UI state, `@react-native-firebase/{app,auth,firestore,functions,crashlytics}`, `react-native-purchases` (RevenueCat), `react-native-google-mobile-ads` (configured, ads gated), Reanimated 4 + `@shopify/react-native-skia` for battle effects, `lottie-react-native` for celebrations, `expo-speech` for read-aloud, `expo-camera` NOT used.
+- Identity: `ios.bundleIdentifier` and `android.package` = `com.base6997781ab84ba845360278dd.app`. Name "Chore Legends". Version 2.0.0.
+- Routes
+  - `(onboarding)`: welcome → "I'm a parent" (Google / Apple / email sign-in) or "Join my family" (enter/scan pairing code) → create family (name, PIN, time zone) → add kids → pick starter chores by age band → done (first chore assigned in under 5 minutes).
+  - `(parent)`: Today (pending approvals with Approve all, daily summary), Chores (list, add from starter packs or custom, difficulty, schedule, assignees, auto-approve), Rewards (Stars vault, redemption requests), Family (kids, weekly targets, rest days, pair device QR), Settings (PIN, Family Pass, ads switch info, privacy, delete family).
+  - `(kid)`: Pick your hero (tap face) → Quest board (today's chores as big icon cards, read-aloud button, "I did it!") → Hero (level, gear, shop) → Adventure (chapter map, monsters, battle) → Family Raid (boss hp, each kid's contribution, no rankings) → Pet. A lock icon opens parent PIN entry.
+- Paywall (parent mode only, behind PIN on shared devices): Family Pass $4.99/mo, $29.99/yr (14-day trial, default), $49.99 lifetime. RevenueCat app_user_id = fid. Entitlement `family_pass`. Free tier: Chapter 1, up to 5 rewards, unlimited kids. Pass: Chapter 2+, Family Raid, unlimited rewards, screen-time/allowance tracking, co-parents.
+- Kid UI: large touch targets, icons + read-aloud for pre-readers, bright cartoon style matching 1.x art (castle, green hills, gold shield). Never show prices or ads.
+- Art: placeholder emoji/vector until final art; hero art in `app/assets/heroes/{class}_{gender}_{stage}.png` slots.
