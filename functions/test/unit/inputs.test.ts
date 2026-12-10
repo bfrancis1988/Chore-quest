@@ -1,0 +1,129 @@
+import { HttpsError } from 'firebase-functions/https';
+import { describe, expect, it } from 'vitest';
+import {
+  confirmMatches,
+  parseAddKid,
+  parseBuyGear,
+  parseCreateFamily,
+  parseDecideCompletions,
+  parseDecideRedemption,
+  parseFinishBattle,
+  parseRedeemPairingCode,
+  parseSetPin,
+  parseStartBattle,
+  parseUpdateKid,
+  parseVerifyPin,
+} from '../../src/inputs';
+
+function invalidArg(fn: () => unknown): string {
+  try {
+    fn();
+  } catch (err) {
+    expect(err).toBeInstanceOf(HttpsError);
+    if (err instanceof HttpsError) {
+      expect(err.code).toBe('invalid-argument');
+      return err.message;
+    }
+  }
+  throw new Error('expected invalid-argument');
+}
+
+describe('createFamily input', () => {
+  const ok = { familyName: '  The Francis Crew ', parentNickname: 'Dad', pin: '1234', timeZone: 'America/Chicago' };
+
+  it('accepts and trims valid input', () => {
+    expect(parseCreateFamily(ok)).toEqual({ familyName: 'The Francis Crew', parentNickname: 'Dad', pin: '1234', timeZone: 'America/Chicago' });
+  });
+
+  it('rejects bad PINs', () => {
+    for (const pin of ['123', '12345', 'abcd', 1234, ' 123', '12 4']) invalidArg(() => parseCreateFamily({ ...ok, pin }));
+  });
+
+  it('rejects unknown time zones and missing fields', () => {
+    expect(invalidArg(() => parseCreateFamily({ ...ok, timeZone: 'Mars/Olympus' }))).toMatch(/time zone/);
+    invalidArg(() => parseCreateFamily({ ...ok, familyName: '' }));
+    invalidArg(() => parseCreateFamily({ ...ok, familyName: 'x'.repeat(41) }));
+    invalidArg(() => parseCreateFamily({ ...ok, parentNickname: 'bad\u0007name' }));
+    invalidArg(() => parseCreateFamily(null));
+    invalidArg(() => parseCreateFamily('nope'));
+    invalidArg(() => parseCreateFamily([1, 2]));
+  });
+});
+
+describe('kid inputs', () => {
+  it('addKid accepts playable classes only', () => {
+    expect(parseAddKid({ nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '7-9' })).toEqual({ nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '7-9' });
+    invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'rogue', gender: 'girl', ageBand: '7-9' }));
+    invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'mage', gender: 'other', ageBand: '7-9' }));
+    invalidArg(() => parseAddKid({ nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '13-15' }));
+  });
+
+  it('updateKid needs at least one field and validates each', () => {
+    expect(parseUpdateKid({ memberId: 'k1', weeklyTarget: 12, restDays: [6, 0] })).toEqual({ memberId: 'k1', weeklyTarget: 12, restDays: [0, 6] });
+    expect(parseUpdateKid({ memberId: 'k1', weeklyTarget: null })).toEqual({ memberId: 'k1', weeklyTarget: null });
+    invalidArg(() => parseUpdateKid({ memberId: 'k1' }));
+    invalidArg(() => parseUpdateKid({ memberId: 'k1', weeklyTarget: 0 }));
+    invalidArg(() => parseUpdateKid({ memberId: 'k1', restDays: [7] }));
+    invalidArg(() => parseUpdateKid({ memberId: 'k1', restDays: [1, 1] }));
+    invalidArg(() => parseUpdateKid({ memberId: '../x', nickname: 'A' }));
+  });
+});
+
+describe('pairing, pin, decisions', () => {
+  it('normalizes pairing codes', () => {
+    expect(parseRedeemPairingCode({ code: 'abc-def' })).toEqual({ code: 'ABCDEF' });
+    invalidArg(() => parseRedeemPairingCode({ code: 'ABC0EF' })); // 0 is not in the alphabet
+    invalidArg(() => parseRedeemPairingCode({ code: 'ABCDE' }));
+  });
+
+  it('verifyPin / setPin', () => {
+    expect(parseVerifyPin({ pin: '0000' })).toEqual({ pin: '0000' });
+    expect(parseSetPin({ oldPin: '1111', newPin: '2222' })).toEqual({ oldPin: '1111', newPin: '2222' });
+    invalidArg(() => parseSetPin({ oldPin: '1111' }));
+  });
+
+  it('decideCompletions', () => {
+    expect(parseDecideCompletions({ ids: ['c_k_2026-12-09'], decision: 'approve' })).toEqual({ ids: ['c_k_2026-12-09'], decision: 'approve' });
+    expect(parseDecideCompletions({ ids: ['a'], decision: 'reject', pin: '1234' })).toEqual({ ids: ['a'], decision: 'reject', pin: '1234' });
+    invalidArg(() => parseDecideCompletions({ ids: [], decision: 'approve' }));
+    invalidArg(() => parseDecideCompletions({ ids: ['a', 'a'], decision: 'approve' }));
+    invalidArg(() => parseDecideCompletions({ ids: Array.from({ length: 51 }, (_, i) => `id${i}`), decision: 'approve' }));
+    invalidArg(() => parseDecideCompletions({ ids: ['a/b'], decision: 'approve' }));
+    invalidArg(() => parseDecideCompletions({ ids: ['a'], decision: 'maybe' }));
+  });
+
+  it('decideRedemption', () => {
+    expect(parseDecideRedemption({ id: 'r1', decision: 'decline' })).toEqual({ id: 'r1', decision: 'decline' });
+    invalidArg(() => parseDecideRedemption({ id: 'r1', decision: 'approve' }));
+  });
+});
+
+describe('battle and shop inputs', () => {
+  it('startBattle', () => {
+    expect(parseStartBattle({ memberId: 'k1', monsterId: 'dust-bunny' })).toEqual({ memberId: 'k1', monsterId: 'dust-bunny', patrol: false });
+    expect(parseStartBattle({ memberId: 'k1', monsterId: 'dust-bunny', patrol: true }).patrol).toBe(true);
+    invalidArg(() => parseStartBattle({ memberId: 'k1', monsterId: 'Dust Bunny' }));
+    invalidArg(() => parseStartBattle({ memberId: 'k1', monsterId: 'x', patrol: 'yes' }));
+  });
+
+  it('finishBattle caps actions at 30 and checks each', () => {
+    expect(parseFinishBattle({ battleId: 'b1', actions: ['strike', 'skill', 'companion'] }).actions).toHaveLength(3);
+    expect(parseFinishBattle({ battleId: 'b1', actions: [] }).actions).toEqual([]);
+    invalidArg(() => parseFinishBattle({ battleId: 'b1', actions: Array.from({ length: 31 }, () => 'strike') }));
+    invalidArg(() => parseFinishBattle({ battleId: 'b1', actions: ['strike', 'flee'] }));
+  });
+
+  it('buyGear', () => {
+    expect(parseBuyGear({ memberId: 'k1', slot: 'helm', tier: 2 })).toEqual({ memberId: 'k1', slot: 'helm', tier: 2 });
+    invalidArg(() => parseBuyGear({ memberId: 'k1', slot: 'boots', tier: 1 }));
+    invalidArg(() => parseBuyGear({ memberId: 'k1', slot: 'helm', tier: 0 }));
+    invalidArg(() => parseBuyGear({ memberId: 'k1', slot: 'helm', tier: 1.5 }));
+  });
+});
+
+describe('deleteFamily confirmation', () => {
+  it('matches the family name ignoring case and outer spaces', () => {
+    expect(confirmMatches('  the francis crew ', 'The Francis Crew')).toBe(true);
+    expect(confirmMatches('Francis', 'The Francis Crew')).toBe(false);
+  });
+});

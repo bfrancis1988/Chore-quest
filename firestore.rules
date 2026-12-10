@@ -1,0 +1,195 @@
+rules_version = '2';
+
+// Chore Legends 2.0 security rules (docs/CONTRACT.md "Firestore data model" + "Security rules").
+// Deny by default. A user reads only their own family (custom claim fid). Parents write chores, rewards,
+// member profile fields and the family name/settings. Devices (and parents) may only CREATE pending
+// completions. Heroes, ledger, raids, battles, redemptions, mastery, pairing codes and config are written
+// by Cloud Functions only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- auth helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function inFamily(fid) {
+      return signedIn() && request.auth.token.fid == fid;
+    }
+    function isParent(fid) {
+      return inFamily(fid) && request.auth.token.role == 'parent';
+    }
+    function isDevice(fid) {
+      return inFamily(fid) && request.auth.token.role == 'device';
+    }
+
+    // ---------- value helpers ----------
+    function isText(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+    function optText(d, k, maxLen) {
+      return !(k in d) || isText(d[k], 0, maxLen);
+    }
+    function optInt(d, k, lo, hi) {
+      return !(k in d) || d[k] == null || (d[k] is int && d[k] >= lo && d[k] <= hi);
+    }
+    function isWeekdays(v) {
+      return v is list && v.size() <= 7 && v.hasOnly([0, 1, 2, 3, 4, 5, 6]);
+    }
+    function isDayId(s) {
+      return s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function isWeekId(s) {
+      return s.matches('^[0-9]{4}-W[0-9]{2}$');
+    }
+
+    // ---------- members ----------
+    function profileKeys() {
+      return ['nickname', 'heroClass', 'gender', 'ageBand', 'avatar', 'weeklyTarget', 'restDays'];
+    }
+    function validProfile(d) {
+      return (!('nickname' in d) || isText(d.nickname, 1, 20))
+        && (!('heroClass' in d) || d.heroClass in ['knight', 'mage', 'ranger'])
+        && (!('gender' in d) || d.gender in ['boy', 'girl'])
+        && (!('ageBand' in d) || d.ageBand in ['5-6', '7-9', '10-12'])
+        && optText(d, 'avatar', 40)
+        && optInt(d, 'weeklyTarget', 1, 100)
+        && (!('restDays' in d) || isWeekdays(d.restDays));
+    }
+
+    // ---------- chores ----------
+    function validSchedule(s) {
+      return s is map
+        && s.keys().hasOnly(['type', 'days'])
+        && s.type in ['daily', 'weekly', 'once']
+        && (!('days' in s) || isWeekdays(s.days));
+    }
+    function validChore(d) {
+      return d.keys().hasOnly(['title', 'icon', 'difficulty', 'assignees', 'schedule', 'autoApprove', 'active', 'createdAt'])
+        && d.keys().hasAll(['title', 'difficulty', 'assignees', 'schedule', 'autoApprove', 'active', 'createdAt'])
+        && isText(d.title, 1, 60)
+        && optText(d, 'icon', 16)
+        && d.difficulty is int && d.difficulty >= 1 && d.difficulty <= 5
+        && d.assignees is list && d.assignees.size() <= 20
+        && validSchedule(d.schedule)
+        && d.autoApprove is bool
+        && d.active is bool;
+    }
+
+    // ---------- rewards ----------
+    function validReward(d) {
+      return d.keys().hasOnly(['title', 'icon', 'starCost', 'kind', 'minutes', 'cents', 'active', 'createdAt'])
+        && d.keys().hasAll(['title', 'starCost', 'kind', 'active', 'createdAt'])
+        && isText(d.title, 1, 60)
+        && optText(d, 'icon', 16)
+        && d.starCost is int && d.starCost >= 1 && d.starCost <= 10000
+        && d.kind in ['treat', 'screenTime', 'allowance', 'outing', 'other']
+        && optInt(d, 'minutes', 0, 1440)
+        && optInt(d, 'cents', 0, 1000000)
+        && d.active is bool;
+    }
+
+    // ---------- completions ----------
+    // id must be `${choreId}_${memberId}_${period}`; the member must be a kid of this family and the chore an
+    // active chore of this family assigned to that kid; the period must fit the chore's schedule.
+    function validNewCompletion(fid, completionId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['choreId', 'memberId', 'period', 'status', 'submittedAt'])
+        && d.keys().hasAll(['choreId', 'memberId', 'period', 'status', 'submittedAt'])
+        && d.status == 'pending'
+        && d.submittedAt == request.time
+        && isText(d.choreId, 1, 128)
+        && isText(d.memberId, 1, 128)
+        && isText(d.period, 8, 10)
+        && completionId == d.choreId + '_' + d.memberId + '_' + d.period
+        && validCompletionRefs(fid, d);
+    }
+    function validCompletionRefs(fid, d) {
+      let chore = get(/databases/$(database)/documents/families/$(fid)/chores/$(d.choreId)).data;
+      let member = get(/databases/$(database)/documents/families/$(fid)/members/$(d.memberId)).data;
+      return member.role == 'kid'
+        && chore.active == true
+        && d.memberId in chore.assignees
+        && ((chore.schedule.type == 'daily' && isDayId(d.period))
+          || (chore.schedule.type == 'weekly' && isWeekId(d.period))
+          || (chore.schedule.type == 'once' && (isDayId(d.period) || isWeekId(d.period))));
+    }
+
+    // ---------- families ----------
+    match /families/{fid} {
+      allow read: if inFamily(fid);
+      // Parents may rename the family and change settings (not the PIN, which lives in private/, nor premium).
+      allow update: if isParent(fid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'settings'])
+        && isText(request.resource.data.name, 1, 40)
+        && request.resource.data.settings is map
+        && request.resource.data.settings.keys().hasOnly(['timeZone', 'autoApproveDefault'])
+        && isText(request.resource.data.settings.timeZone, 1, 64)
+        && request.resource.data.settings.autoApproveDefault is bool;
+
+      match /members/{mid} {
+        allow read: if inFamily(fid);
+        allow create: if isParent(fid)
+          && request.resource.data.keys().hasOnly(profileKeys().concat(['role', 'createdAt']))
+          && request.resource.data.keys().hasAll(['role', 'nickname', 'heroClass', 'gender', 'ageBand', 'createdAt'])
+          && request.resource.data.role == 'kid'
+          && request.resource.data.createdAt == request.time
+          && validProfile(request.resource.data);
+        allow update: if isParent(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileKeys())
+          && validProfile(request.resource.data);
+      }
+
+      match /chores/{cid} {
+        allow read: if inFamily(fid);
+        allow create: if isParent(fid) && validChore(request.resource.data) && request.resource.data.createdAt == request.time;
+        allow update: if isParent(fid) && validChore(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isParent(fid);
+      }
+
+      match /rewards/{rid} {
+        allow read: if inFamily(fid);
+        allow create: if isParent(fid) && validReward(request.resource.data) && request.resource.data.createdAt == request.time;
+        allow update: if isParent(fid) && validReward(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isParent(fid);
+      }
+
+      match /completions/{completionId} {
+        allow read: if inFamily(fid);
+        allow create: if (isDevice(fid) || isParent(fid)) && validNewCompletion(fid, completionId);
+      }
+
+      // Server-written, family-readable.
+      match /heroes/{mid} {
+        allow read: if inFamily(fid);
+      }
+      match /ledger/{entryId} {
+        allow read: if inFamily(fid);
+      }
+      match /raids/{weekId} {
+        allow read: if inFamily(fid);
+      }
+      match /battles/{bid} {
+        allow read: if inFamily(fid);
+      }
+      match /redemptions/{id} {
+        allow read: if inFamily(fid);
+      }
+      match /mastery/{id} {
+        allow read: if inFamily(fid);
+      }
+      match /adRewards/{dayId} {
+        allow read: if isParent(fid);
+      }
+      match /devices/{uid} {
+        allow read: if isParent(fid);
+      }
+      // families/{fid}/private/* (PIN hash, lockout counters): no client access.
+    }
+
+    // pairingCodes/*, legacyImports/*: functions and admin scripts only (no match = denied).
+
+    match /config/app {
+      allow read: if signedIn();
+    }
+  }
+}

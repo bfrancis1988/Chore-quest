@@ -1,0 +1,274 @@
+// Family setup and membership: createFamily, addKid, updateKid, createPairingCode, redeemPairingCode,
+// verifyPin, setPin, claimLegacy, deleteFamily.
+import { isoWeekId, raidTarget } from '@chore-legends/engine';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/https';
+import { randomInt } from 'node:crypto';
+import { REGION, adminAuth, db } from '../admin';
+import { parseClaims, requireFamily, requireParent, requireSignedIn, signInProvider } from '../claims';
+import { deleteFamilyData } from '../familyData';
+import {
+  PAIRING_ALPHABET,
+  PAIRING_CODE_LENGTH,
+  confirmMatches,
+  parseAddKid,
+  parseCreateFamily,
+  parseDeleteFamily,
+  parseRedeemPairingCode,
+  parseSetPin,
+  parseUpdateKid,
+  parseVerifyPin,
+} from '../inputs';
+import { legacyHero, parseLegacyKids } from '../logic/legacy';
+import { asData, avatarFor, heroFields, millis, parseFamily, parseMember, starterHero, str } from '../model';
+import { checkFamilyPin, lockedError, pinDocFields, requirePin } from '../pinStore';
+import {
+  familyRef,
+  familyTimeZone,
+  ledgerData,
+  loadAppConfig,
+  loadFamily,
+  pinRef,
+  subCol,
+  subDoc,
+  syncCurrentRaid,
+  touchFamily,
+  writeHero,
+  writeLedger,
+} from '../store';
+
+export const PAIRING_TTL_MS = 10 * 60 * 1000;
+
+async function syncRaidNow(fid: string): Promise<void> {
+  const [family, config] = await Promise.all([loadFamily(fid), loadAppConfig()]);
+  await syncCurrentRaid(fid, isoWeekId(Date.now(), familyTimeZone(family)), config.currentChapter);
+}
+
+/** createFamily { familyName, parentNickname, pin, timeZone } -> { fid, memberId, refreshToken: true } */
+export const createFamily = onCall({ region: REGION }, async (req) => {
+  const caller = requireSignedIn(req);
+  if (signInProvider(caller.token) === 'anonymous') {
+    throw new HttpsError('permission-denied', 'parents sign in with Google, Apple or email first', { reason: 'parent-sign-in-required' });
+  }
+  const input = parseCreateFamily(req.data);
+
+  // Use the stored claims, not the token: the token may predate a claim change.
+  const user = await adminAuth().getUser(caller.uid);
+  const existing = parseClaims(user.customClaims ?? {});
+  if (existing) {
+    const snap = await familyRef(existing.fid).get();
+    if (snap.exists) throw new HttpsError('failed-precondition', 'you already belong to a family', { reason: 'already-in-family', fid: existing.fid });
+  }
+
+  const fid = db().collection('families').doc().id;
+  const batch = db().batch();
+  batch.set(familyRef(fid), {
+    name: input.familyName,
+    parentUids: [caller.uid],
+    premium: { active: false, plan: null, expiresAt: null },
+    settings: { timeZone: input.timeZone, autoApproveDefault: false },
+    raidWeekId: null,
+    createdAt: FieldValue.serverTimestamp(),
+    lastActiveAt: FieldValue.serverTimestamp(),
+  });
+  batch.set(subDoc(fid, 'members', caller.uid), { role: 'parent', nickname: input.parentNickname, createdAt: FieldValue.serverTimestamp() });
+  batch.set(pinRef(fid), await pinDocFields(input.pin));
+  await batch.commit();
+  await adminAuth().setCustomUserClaims(caller.uid, { fid, role: 'parent', mid: caller.uid });
+  return { fid, memberId: caller.uid, refreshToken: true };
+});
+
+/** addKid { nickname, heroClass, gender, ageBand } -> { memberId, hero } */
+export const addKid = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const input = parseAddKid(req.data);
+  const memberId = subCol(caller.fid, 'members').doc().id;
+  const hero = starterHero();
+  await db().runTransaction(async (tx) => {
+    const fam = await tx.get(familyRef(caller.fid));
+    if (!fam.exists) throw new HttpsError('not-found', 'family not found', { reason: 'no-family' });
+    tx.create(subDoc(caller.fid, 'members', memberId), {
+      role: 'kid',
+      nickname: input.nickname,
+      heroClass: input.heroClass,
+      gender: input.gender,
+      ageBand: input.ageBand,
+      avatar: avatarFor(input.heroClass, input.gender),
+      weeklyTarget: raidTarget(input.ageBand),
+      restDays: [],
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    writeHero(tx, caller.fid, memberId, { hero, isNew: true }, hero);
+  });
+  await syncRaidNow(caller.fid);
+  await touchFamily(caller.fid);
+  return { memberId, hero: heroFields(hero) };
+});
+
+/** updateKid { memberId, nickname?, heroClass?, gender?, ageBand?, weeklyTarget? (null = age default), restDays? } -> { ok } */
+export const updateKid = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const input = parseUpdateKid(req.data);
+  const raidChanged = await db().runTransaction(async (tx) => {
+    const ref = subDoc(caller.fid, 'members', input.memberId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpsError('not-found', 'kid not found', { reason: 'no-member' });
+    const m = parseMember(asData(snap.data()));
+    if (m.role !== 'kid') throw new HttpsError('failed-precondition', 'member is not a kid', { reason: 'not-a-kid' });
+    const heroClass = input.heroClass ?? m.heroClass;
+    const gender = input.gender ?? m.gender;
+    const ageBand = input.ageBand ?? m.ageBand;
+    let weeklyTarget = m.weeklyTarget ?? raidTarget(m.ageBand);
+    if (input.weeklyTarget !== undefined) weeklyTarget = input.weeklyTarget ?? raidTarget(ageBand);
+    else if (input.ageBand !== undefined && weeklyTarget === raidTarget(m.ageBand)) weeklyTarget = raidTarget(ageBand); // follow the default
+    const update: Record<string, unknown> = { heroClass, gender, ageBand, weeklyTarget, avatar: avatarFor(heroClass, gender), updatedAt: FieldValue.serverTimestamp() };
+    if (input.nickname !== undefined) update['nickname'] = input.nickname;
+    if (input.restDays !== undefined) update['restDays'] = input.restDays;
+    tx.update(ref, update);
+    return weeklyTarget !== (m.weeklyTarget ?? raidTarget(m.ageBand));
+  });
+  if (raidChanged) await syncRaidNow(caller.fid);
+  await touchFamily(caller.fid);
+  return { ok: true };
+});
+
+function newPairingCode(): string {
+  let code = '';
+  for (let i = 0; i < PAIRING_CODE_LENGTH; i += 1) code += PAIRING_ALPHABET[randomInt(PAIRING_ALPHABET.length)];
+  return code;
+}
+
+function isAlreadyExists(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && 'code' in err && (err.code === 6 || err.code === 'already-exists');
+}
+
+/** createPairingCode {} -> { code, expiresAt (epoch ms) } */
+export const createPairingCode = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  await loadFamily(caller.fid);
+  const expiresAt = Date.now() + PAIRING_TTL_MS;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = newPairingCode();
+    try {
+      await db().collection('pairingCodes').doc(code).create({
+        fid: caller.fid,
+        createdBy: caller.uid,
+        createdAt: FieldValue.serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(expiresAt),
+        usedBy: null,
+      });
+      await touchFamily(caller.fid);
+      return { code, expiresAt };
+    } catch (err) {
+      if (!isAlreadyExists(err)) throw err;
+    }
+  }
+  throw new HttpsError('resource-exhausted', 'could not create a pairing code, try again');
+});
+
+/** redeemPairingCode { code } (anonymous user) -> { fid, familyName, refreshToken: true } */
+export const redeemPairingCode = onCall({ region: REGION }, async (req) => {
+  const caller = requireSignedIn(req);
+  if (signInProvider(caller.token) !== 'anonymous') {
+    throw new HttpsError('permission-denied', 'pair a kid device with an anonymous sign-in', { reason: 'anonymous-required' });
+  }
+  const { code } = parseRedeemPairingCode(req.data);
+  const user = await adminAuth().getUser(caller.uid);
+  const existing = parseClaims(user.customClaims ?? {});
+  if (existing?.role === 'parent') throw new HttpsError('failed-precondition', 'parent accounts cannot pair as a device', { reason: 'is-parent' });
+
+  const result = await db().runTransaction(async (tx) => {
+    const codeRef = db().collection('pairingCodes').doc(code);
+    const snap = await tx.get(codeRef);
+    if (!snap.exists) throw new HttpsError('not-found', 'pairing code not found', { reason: 'bad-code' });
+    const d = asData(snap.data());
+    const fid = str(d['fid']);
+    const expiresAt = millis(d['expiresAt']) ?? 0;
+    const usedBy = d['usedBy'];
+    if (expiresAt <= Date.now()) throw new HttpsError('failed-precondition', 'pairing code expired', { reason: 'code-expired' });
+    if (typeof usedBy === 'string' && usedBy !== caller.uid) throw new HttpsError('failed-precondition', 'pairing code already used', { reason: 'code-used' });
+    const famSnap = await tx.get(familyRef(fid));
+    if (!famSnap.exists) throw new HttpsError('not-found', 'family not found', { reason: 'no-family' });
+    tx.update(codeRef, { usedBy: caller.uid, usedAt: FieldValue.serverTimestamp() });
+    tx.set(subDoc(fid, 'devices', caller.uid), { pairedAt: FieldValue.serverTimestamp(), code });
+    return { fid, familyName: parseFamily(asData(famSnap.data())).name };
+  });
+  await adminAuth().setCustomUserClaims(caller.uid, { fid: result.fid, role: 'device' });
+  await touchFamily(result.fid);
+  return { ...result, refreshToken: true };
+});
+
+/** verifyPin { pin } -> { ok, attemptsLeft, lockedUntil (ms | null) }. Throws resource-exhausted while locked. */
+export const verifyPin = onCall({ region: REGION }, async (req) => {
+  const caller = requireFamily(req);
+  const { pin } = parseVerifyPin(req.data);
+  const r = await checkFamilyPin(caller.fid, pin);
+  if (r.refused) throw lockedError(r.lockedUntilMs);
+  return { ok: r.ok, attemptsLeft: r.attemptsLeft, lockedUntil: r.lockedUntilMs };
+});
+
+/** setPin { oldPin, newPin } (parent) -> { ok } */
+export const setPin = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const input = parseSetPin(req.data);
+  await requirePin(caller.fid, input.oldPin);
+  await pinRef(caller.fid).set(await pinDocFields(input.newPin));
+  await touchFamily(caller.fid);
+  return { ok: true };
+});
+
+/** claimLegacy {} (parent with a verified email) -> { memberIds } */
+export const claimLegacy = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const email = caller.token['email'];
+  if (caller.token['email_verified'] !== true || typeof email !== 'string' || email.length === 0) {
+    throw new HttpsError('failed-precondition', 'a verified email is required', { reason: 'email-not-verified' });
+  }
+  const ref = db().collection('legacyImports').doc(email.trim().toLowerCase());
+  const memberIds = await db().runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpsError('not-found', 'no Chore Legends 1.x data for this email', { reason: 'no-legacy' });
+    const d = asData(snap.data());
+    if (d['claimedAt'] !== undefined && d['claimedAt'] !== null) throw new HttpsError('failed-precondition', 'already claimed', { reason: 'already-claimed' });
+    const famSnap = await tx.get(familyRef(caller.fid));
+    if (!famSnap.exists) throw new HttpsError('not-found', 'family not found', { reason: 'no-family' });
+    const ids: string[] = [];
+    for (const kid of parseLegacyKids(d['kids'])) {
+      const mid = subCol(caller.fid, 'members').doc().id;
+      const hero = legacyHero(kid);
+      tx.create(subDoc(caller.fid, 'members', mid), {
+        role: 'kid',
+        nickname: kid.nickname,
+        heroClass: kid.heroClass,
+        gender: kid.gender,
+        ageBand: '7-9',
+        avatar: avatarFor(kid.heroClass, kid.gender),
+        weeklyTarget: raidTarget('7-9'),
+        restDays: [],
+        legacy: true,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      // Not a "new" hero: the legacy entry below carries the whole starting wallet.
+      writeHero(tx, caller.fid, mid, { hero, isNew: false }, hero);
+      writeLedger(tx, caller.fid, `legacy_${mid}`, ledgerData(mid, 'legacy', { xp: hero.xp, gold: hero.gold, stars: 0, courage: hero.courage }, ref.id));
+      ids.push(mid);
+    }
+    tx.update(ref, { claimedAt: FieldValue.serverTimestamp(), claimedByFid: caller.fid, claimedByUid: caller.uid });
+    return ids;
+  });
+  if (memberIds.length > 0) await syncRaidNow(caller.fid);
+  await touchFamily(caller.fid);
+  return { memberIds };
+});
+
+/** deleteFamily { confirm: family name } (parent) -> { deleted: true, refreshToken: true } */
+export const deleteFamily = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const { confirm } = parseDeleteFamily(req.data);
+  const family = await loadFamily(caller.fid);
+  if (!confirmMatches(confirm, family.name)) {
+    throw new HttpsError('failed-precondition', 'type the family name to confirm', { reason: 'confirm-mismatch' });
+  }
+  await deleteFamilyData(caller.fid);
+  return { deleted: true, refreshToken: true };
+});

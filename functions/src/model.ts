@@ -1,0 +1,408 @@
+// Typed views of the Firestore documents (docs/CONTRACT.md "Firestore data model") and tolerant parsers.
+// Pure: no firebase-admin imports, so the logic modules and unit tests can use them.
+import {
+  CHAPTERS,
+  STARTER_GEAR,
+  isDifficulty,
+  isGearTier,
+  isPlayableClass,
+  levelForXp,
+  type AgeBand,
+  type ChoreSchedule,
+  type Difficulty,
+  type Gender,
+  type HeroGear,
+  type HeroSnapshot,
+  type PetStage,
+  type PlayableHeroClass,
+  type RaidState,
+  type Weekday,
+} from '@chore-legends/engine';
+
+export type Data = Readonly<Record<string, unknown>>;
+
+export function asData(v: unknown): Data {
+  return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Data) : {};
+}
+
+export function str(v: unknown, fallback = ''): string {
+  return typeof v === 'string' ? v : fallback;
+}
+
+export function strOrNull(v: unknown): string | null {
+  return typeof v === 'string' ? v : null;
+}
+
+/** Non-negative integer or fallback. */
+export function nat(v: unknown, fallback = 0): number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : fallback;
+}
+
+export function bool(v: unknown, fallback = false): boolean {
+  return typeof v === 'boolean' ? v : fallback;
+}
+
+export function strArray(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+}
+
+function isWeekday(v: unknown): v is Weekday {
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 6;
+}
+
+/** Anything with toMillis() (Firestore Timestamp) or a number of ms. */
+export function millis(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'object' && v !== null && 'toMillis' in v) {
+    const fn = (v as { toMillis: unknown }).toMillis;
+    if (typeof fn === 'function') {
+      const ms: unknown = fn.call(v);
+      if (typeof ms === 'number') return ms;
+    }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// families/{fid}
+// ---------------------------------------------------------------------------
+
+export interface Premium {
+  readonly active: boolean;
+  readonly plan: string | null;
+  readonly expiresAtMs: number | null;
+  readonly lastEventId: string | null;
+  readonly lastEventAtMs: number | null;
+}
+
+export interface FamilyDoc {
+  readonly name: string;
+  readonly parentUids: string[];
+  readonly premium: Premium;
+  readonly timeZone: string;
+  readonly autoApproveDefault: boolean;
+  /** ISO week of the latest raid rollWeek created (server-only bookkeeping). */
+  readonly raidWeekId: string | null;
+}
+
+export function parsePremium(v: unknown): Premium {
+  const p = asData(v);
+  return {
+    active: bool(p['active']),
+    plan: strOrNull(p['plan']),
+    expiresAtMs: millis(p['expiresAt']),
+    lastEventId: strOrNull(p['lastEventId']),
+    lastEventAtMs: typeof p['lastEventAtMs'] === 'number' ? p['lastEventAtMs'] : null,
+  };
+}
+
+/** Family Pass is on when active and not past its expiry (null expiry = lifetime). */
+export function premiumActive(p: Premium, nowMs: number): boolean {
+  return p.active && (p.expiresAtMs === null || p.expiresAtMs > nowMs);
+}
+
+export function parseFamily(data: Data): FamilyDoc {
+  const settings = asData(data['settings']);
+  return {
+    name: str(data['name']),
+    parentUids: strArray(data['parentUids']),
+    premium: parsePremium(data['premium']),
+    timeZone: str(settings['timeZone'], 'UTC'),
+    autoApproveDefault: bool(settings['autoApproveDefault']),
+    raidWeekId: strOrNull(data['raidWeekId']),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// families/{fid}/members/{mid}
+// ---------------------------------------------------------------------------
+
+export interface KidMember {
+  readonly role: 'kid';
+  readonly nickname: string;
+  readonly heroClass: PlayableHeroClass;
+  readonly gender: Gender;
+  readonly ageBand: AgeBand;
+  readonly weeklyTarget: number | null;
+  readonly restDays: Weekday[];
+}
+
+export interface ParentMember {
+  readonly role: 'parent';
+  readonly nickname: string;
+}
+
+export type MemberDoc = KidMember | ParentMember;
+
+function ageBandOf(v: unknown): AgeBand {
+  return v === '5-6' || v === '10-12' ? v : '7-9';
+}
+
+export function parseMember(data: Data): MemberDoc {
+  if (data['role'] !== 'kid') return { role: 'parent', nickname: str(data['nickname']) };
+  const heroClass = data['heroClass'];
+  const target = data['weeklyTarget'];
+  const restDays = Array.isArray(data['restDays']) ? data['restDays'].filter(isWeekday) : [];
+  return {
+    role: 'kid',
+    nickname: str(data['nickname']),
+    heroClass: isPlayableClass(heroClass) ? heroClass : 'knight',
+    gender: data['gender'] === 'girl' ? 'girl' : 'boy',
+    ageBand: ageBandOf(data['ageBand']),
+    weeklyTarget: typeof target === 'number' && Number.isInteger(target) && target > 0 ? target : null,
+    restDays,
+  };
+}
+
+export function avatarFor(heroClass: PlayableHeroClass, gender: Gender): string {
+  return `${heroClass}_${gender}`;
+}
+
+// ---------------------------------------------------------------------------
+// families/{fid}/heroes/{mid}
+// ---------------------------------------------------------------------------
+
+export interface HeroDoc {
+  readonly level: number;
+  /** Lifetime XP; level is derived from it. */
+  readonly xp: number;
+  readonly gold: number;
+  readonly stars: number;
+  readonly courage: number;
+  readonly gear: HeroGear;
+  readonly lifetimeChores: number;
+  readonly petStage: PetStage;
+  readonly titles: string[];
+  readonly lastPatrolDay: string | null;
+}
+
+export const STARTER_COURAGE = 3;
+
+export function starterHero(): HeroDoc {
+  return {
+    level: 1,
+    xp: 0,
+    gold: 0,
+    stars: 0,
+    courage: STARTER_COURAGE,
+    gear: STARTER_GEAR,
+    lifetimeChores: 0,
+    petStage: 0,
+    titles: [],
+    lastPatrolDay: null,
+  };
+}
+
+function petStageOf(v: unknown): PetStage {
+  return v === 1 || v === 2 || v === 3 ? v : 0;
+}
+
+export function parseHero(data: Data): HeroDoc {
+  const gear = asData(data['gear']);
+  const tier = (k: string): HeroGear[keyof HeroGear] => {
+    const t = gear[k];
+    return isGearTier(t) ? t : 0;
+  };
+  const xp = nat(data['xp']);
+  return {
+    level: levelForXp(xp).level,
+    xp,
+    gold: nat(data['gold']),
+    stars: nat(data['stars']),
+    courage: nat(data['courage']),
+    gear: { weapon: tier('weapon'), armor: tier('armor'), helm: tier('helm'), charm: tier('charm') },
+    lifetimeChores: nat(data['lifetimeChores']),
+    petStage: petStageOf(data['petStage']),
+    titles: strArray(data['titles']),
+    lastPatrolDay: strOrNull(data['lastPatrolDay']),
+  };
+}
+
+/** Firestore fields for a hero (level always re-derived from xp). */
+export function heroFields(h: HeroDoc): Record<string, unknown> {
+  return {
+    level: levelForXp(h.xp).level,
+    xp: h.xp,
+    gold: h.gold,
+    stars: h.stars,
+    courage: h.courage,
+    gear: { weapon: h.gear.weapon, armor: h.gear.armor, helm: h.gear.helm, charm: h.gear.charm },
+    lifetimeChores: h.lifetimeChores,
+    petStage: h.petStage,
+    titles: [...h.titles],
+    lastPatrolDay: h.lastPatrolDay,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// chores, completions, rewards, redemptions
+// ---------------------------------------------------------------------------
+
+export interface ChoreDoc {
+  readonly title: string;
+  readonly difficulty: Difficulty;
+  readonly assignees: string[];
+  readonly schedule: ChoreSchedule;
+  readonly autoApprove: boolean;
+  readonly active: boolean;
+}
+
+export function parseChore(data: Data): ChoreDoc | null {
+  const d = data['difficulty'];
+  if (!isDifficulty(d)) return null;
+  const s = asData(data['schedule']);
+  const type = s['type'] === 'weekly' || s['type'] === 'once' ? s['type'] : 'daily';
+  const days = Array.isArray(s['days']) ? s['days'].filter(isWeekday) : undefined;
+  return {
+    title: str(data['title'], 'Chore'),
+    difficulty: d,
+    assignees: strArray(data['assignees']),
+    schedule: days && days.length > 0 ? { type, days } : { type },
+    autoApprove: bool(data['autoApprove']),
+    active: bool(data['active'], true),
+  };
+}
+
+export type CompletionStatus = 'pending' | 'approved' | 'rejected';
+
+export interface CompletionDoc {
+  readonly choreId: string;
+  readonly memberId: string;
+  readonly period: string;
+  readonly status: CompletionStatus;
+}
+
+export function parseCompletion(data: Data): CompletionDoc {
+  const s = data['status'];
+  return {
+    choreId: str(data['choreId']),
+    memberId: str(data['memberId']),
+    period: str(data['period']),
+    status: s === 'approved' || s === 'rejected' ? s : 'pending',
+  };
+}
+
+export interface RewardDoc {
+  readonly title: string;
+  readonly starCost: number;
+  readonly active: boolean;
+  readonly kind: string;
+}
+
+export function parseReward(data: Data): RewardDoc {
+  return { title: str(data['title']), starCost: nat(data['starCost']), active: bool(data['active'], true), kind: str(data['kind'], 'other') };
+}
+
+export type RedemptionStatus = 'requested' | 'granted' | 'declined';
+
+export interface RedemptionDoc {
+  readonly rewardId: string;
+  readonly memberId: string;
+  readonly starCost: number;
+  readonly status: RedemptionStatus;
+}
+
+export function parseRedemption(data: Data): RedemptionDoc {
+  const s = data['status'];
+  return {
+    rewardId: str(data['rewardId']),
+    memberId: str(data['memberId']),
+    starCost: nat(data['starCost']),
+    status: s === 'granted' || s === 'declined' ? s : 'requested',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// raids/{weekId}
+// ---------------------------------------------------------------------------
+
+function natMap(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, n] of Object.entries(asData(v))) out[k] = nat(n);
+  return out;
+}
+
+export function parseRaid(weekId: string, data: Data): RaidState {
+  const hp = nat(data['hp']);
+  return {
+    weekId,
+    bossId: str(data['bossId']),
+    hp,
+    maxHp: nat(data['maxHp']),
+    damageBy: natMap(data['damageBy']),
+    caps: natMap(data['caps']),
+    defeated: hp <= 0 || (data['defeatedAt'] !== undefined && data['defeatedAt'] !== null),
+  };
+}
+
+/** Raid fields except timestamps (the caller adds createdAt / defeatedAt). */
+export function raidFields(r: RaidState): Record<string, unknown> {
+  return { weekId: r.weekId, bossId: r.bossId, hp: r.hp, maxHp: r.maxHp, damageBy: { ...r.damageBy }, caps: { ...r.caps } };
+}
+
+// ---------------------------------------------------------------------------
+// config/app
+// ---------------------------------------------------------------------------
+
+export interface AppConfig {
+  readonly adsEnabled: boolean;
+  readonly minVersion: string | null;
+  /** Latest released chapter (1-5). Missing = all chapters. */
+  readonly currentChapter: number;
+}
+
+export function parseAppConfig(data: Data): AppConfig {
+  const c = data['currentChapter'];
+  const max = CHAPTERS.length;
+  return {
+    adsEnabled: data['adsEnabled'] === true,
+    minVersion: strOrNull(data['minVersion']),
+    currentChapter: typeof c === 'number' && Number.isInteger(c) ? Math.min(max, Math.max(1, c)) : max,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// battles/{bid}
+// ---------------------------------------------------------------------------
+
+export interface BattleDoc {
+  readonly memberId: string;
+  readonly monsterId: string;
+  readonly seed: number;
+  readonly status: 'open' | 'won' | 'lost';
+  /** HeroSnapshot saved by startBattle; finishBattle replays with this, never current stats. */
+  readonly hero: HeroSnapshot | null;
+  readonly rewards: { readonly xp: number; readonly gold: number } | null;
+}
+
+export function parseHeroSnapshot(v: unknown): HeroSnapshot | null {
+  const d = asData(v);
+  const level = d['level'];
+  const heroClass = d['heroClass'];
+  if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || !isPlayableClass(heroClass)) return null;
+  const g = asData(d['gear']);
+  const tier = (k: string): HeroGear[keyof HeroGear] => {
+    const t = g[k];
+    return isGearTier(t) ? t : 0;
+  };
+  return {
+    level,
+    heroClass,
+    gear: { weapon: tier('weapon'), armor: tier('armor'), helm: tier('helm'), charm: tier('charm') },
+    petStage: petStageOf(d['petStage']),
+  };
+}
+
+export function parseBattle(data: Data): BattleDoc {
+  const s = data['status'];
+  const r = data['rewards'];
+  const rd = asData(r);
+  return {
+    memberId: str(data['memberId']),
+    monsterId: str(data['monsterId']),
+    seed: nat(data['seed']),
+    status: s === 'won' || s === 'lost' ? s : 'open',
+    hero: parseHeroSnapshot(data['hero']),
+    rewards: r === undefined || r === null ? null : { xp: nat(rd['xp']), gold: nat(rd['gold']) },
+  };
+}
