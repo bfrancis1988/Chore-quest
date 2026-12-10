@@ -96,9 +96,9 @@ export const SKILL_ATTACK_MULTIPLIER = 1.8;
  * Hero stats for a level, class and gear.
  * - base: maxHp 60 + 12L, attack 6 + 3L, defense 2 + L
  * - gear is added to base, then class bonuses apply:
- *   knight +20% maxHp and +2 defense; ranger +10% attack and 15% crit; mage +25% skill damage;
+ *   knight +20% maxHp and +2 defense; ranger +10% attack and 15% crit; mage +15% skill damage;
  *   rogue 25% crit; healer +10% maxHp and the skill heals 20% of maxHp
- * - skill = round(attack x 1.8 x (1 + mage 0.25 + charm bonus))
+ * - skill = round(attack x 1.8 x (1 + mage 0.15 + charm bonus))
  */
 export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = STARTER_GEAR): HeroStats {
   if (!Number.isInteger(level) || level < 1) throw new RangeError(`level must be an integer >= 1, got ${String(level)}`);
@@ -117,7 +117,7 @@ export function heroStats(level: number, heroClass: HeroClass, gear: HeroGear = 
       defense += 2;
       break;
     case 'mage':
-      skillBonus += 0.25;
+      skillBonus += 0.15;
       break;
     case 'ranger':
       attack = Math.round(attack * 1.1);

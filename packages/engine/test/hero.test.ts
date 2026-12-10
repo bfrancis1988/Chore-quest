@@ -25,7 +25,7 @@ describe('heroStats', () => {
 
   it('mage: +25% skill damage', () => {
     // skill = round(36 x 1.8 x 1.25) = 81
-    expect(heroStats(10, 'mage', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 36, defense: 12, skill: 81, critChance: 0.1, skillHeal: 0 });
+    expect(heroStats(10, 'mage', STARTER_GEAR)).toEqual({ maxHp: 180, attack: 36, defense: 12, skill: 75, critChance: 0.1, skillHeal: 0 });
   });
 
   it('ranger: +10% attack and 15% crit', () => {
@@ -43,7 +43,7 @@ describe('heroStats', () => {
     expect(heroStats(10, 'rogue', t3)).toMatchObject({ maxHp: 225, attack: 48, defense: 21, skill: Math.round(48 * 1.8 * 1.15) });
     // class bonuses apply on top of gear
     expect(heroStats(10, 'knight', t3)).toMatchObject({ maxHp: 270, defense: 23 });
-    expect(heroStats(10, 'mage', t3).skill).toBe(Math.round(48 * 1.8 * 1.4));
+    expect(heroStats(10, 'mage', t3).skill).toBe(Math.round(48 * 1.8 * 1.3));
   });
 
   it('rejects bad level or gear', () => {

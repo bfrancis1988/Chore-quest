@@ -49,7 +49,7 @@ describe('every realm is winnable by every class', () => {
 });
 
 describe('fights are not trivial', () => {
-  it('no class beats a boss in one move, and one-move wins on regular monsters stay rare', () => {
+  it('no class beats a boss in one move, and one-move wins on regular monsters stay under 2%', () => {
     for (const chapter of CHAPTERS) {
       for (const heroClass of HERO_CLASSES) {
         let oneMove = 0;
@@ -64,8 +64,8 @@ describe('fights are not trivial', () => {
             }
           }
         }
-        // Measured: mage about 7% (a critical first skill), every other class 0%.
-        expect(oneMove / fights, `${heroClass} chapter ${chapter.id} one-move wins`).toBeLessThanOrEqual(0.1);
+        // Measured: 0% for every class (mage skill bonus lowered from +25% to +15% on Dec 10, 2026).
+        expect(oneMove / fights, `${heroClass} chapter ${chapter.id} one-move wins`).toBeLessThanOrEqual(0.02);
       }
     }
   });

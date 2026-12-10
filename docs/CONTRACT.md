@@ -41,7 +41,7 @@ Rewards and progression
 - `xpToNext(level) = 150 + 50 × level`; `levelForXp(totalXp)` → `{ level, intoLevel, toNext }` (level starts at 1)
 - `heroStats(level, heroClass, gear)` → `{ maxHp, attack, defense, skill }`
   - base: maxHp 60 + 12×level; attack 6 + 3×level; defense 2 + level
-  - class: knight +20% hp, +2 def; mage +25% skill dmg (skill = 1.8× attack); ranger +10% attack, 15% crit instead of 10%
+  - class: knight +20% hp, +2 def; mage +15% skill dmg (was +25%, lowered Dec 10, 2026 so the mage can't win in one move; skill = 1.8× attack); ranger +10% attack, 15% crit instead of 10%; rogue 25% crit; healer +10% hp and the skill heals 20% of max hp
   - gear tier adds: weapon +3/+7/+12 attack, armor +2/+5/+9 defense, helm +10/+25/+45 hp, charm +5%/+10%/+15% skill
 - `GEAR_PRICES = { 1: 150, 2: 400, 3: 900 }` Gold per slot per tier (full set of 4 slots × 3 tiers = 5,800)
 - Pet: `petStage(lifetimeApprovedChores)` → 0 egg, 1 hatchling (≥25), 2 companion (≥75), 3 guardian (≥150). Pet never decays. Companion move damage = 4 + 3 × stage.
