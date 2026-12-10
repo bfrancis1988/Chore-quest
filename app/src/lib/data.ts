@@ -16,7 +16,7 @@ import { completionId } from './completion';
 import { db, raw } from './firebase';
 import type { RewardKind } from './models';
 
-// ---------- completions (kids / devices: create pending only) ----------
+// ---------- completions (kids / devices: create pending, or redo a rejected one) ----------
 
 /** "I did it!": creates the pending completion doc with the deterministic id. */
 export async function submitCompletion(fid: string, choreId: string, memberId: string, period: string): Promise<string> {

@@ -22,7 +22,7 @@ type QuestState = 'todo' | 'pending' | 'approved' | 'rejected';
 const STATE_TEXT: Record<Exclude<QuestState, 'todo'>, string> = {
   pending: '⏳ Waiting for a grown-up',
   approved: '✅ Done! Great job!',
-  rejected: '🌱 Not this time. Try again next time!',
+  rejected: '🌱 Not quite yet. Give it another go!',
 };
 
 function QuestCard({ chore, state, onDone }: { chore: Chore; state: QuestState; onDone: () => Promise<void> }) {
@@ -61,9 +61,10 @@ function QuestCard({ chore, state, onDone }: { chore: Chore; state: QuestState; 
           />
         }
       >
-        {state === 'todo' ? (
+        {state === 'rejected' ? <Text style={styles.state}>{STATE_TEXT.rejected}</Text> : null}
+        {state === 'todo' || state === 'rejected' ? (
           <BigButton
-            label="I did it!"
+            label={state === 'rejected' ? 'I did it now!' : 'I did it!'}
             icon="🙌"
             tone="leaf"
             size="kid"
@@ -175,7 +176,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
   };
 
   const visible = mine.filter((c) => !(c.schedule.type === 'once' && stateOf(c) === 'approved'));
-  const todo = visible.filter((c) => stateOf(c) === 'todo').length;
+  const todo = visible.filter((c) => { const s = stateOf(c); return s === 'todo' || s === 'rejected'; }).length;
   const intro =
     visible.length === 0
       ? 'No quests today. Enjoy your adventure!'

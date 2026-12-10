@@ -155,3 +155,13 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 - `decideRedemption` decisions are `'grant' | 'decline'`. Callables that change claims return `refreshToken: true`; the app must call `getIdToken(true)` before reading Firestore.
 - Chapter 2+ monsters need an active Family Pass and `config/app.currentChapter` allowing them.
 - Not built yet: co-parent invites, removing a kid, server-side 5-reward free limit, App Check, weekly-goal payouts.
+
+## App notes (from the app build, merged at 5bca821)
+
+- iOS uses `useFrameworks: 'dynamic'` (React Native Firebase 27 fails pod install with static).
+- Callable outputs the app relies on are listed in `functions/README.md` and `app/README.md`.
+- "Once" chores use the local day the chore was created as their period.
+- A shared kid device in parent mode (after the PIN) can approve chores and grant rewards only; editing chores, rewards, kids, pairing, PIN and deleting the family need a parent's signed-in phone.
+- `heroes.xp` is lifetime total XP (`levelForXp(hero.xp)`).
+- Skia and Lottie are not installed yet; Reanimated covers battle effects. Add them when final art and celebration files exist.
+- Kids redo a rejected chore with "I did it now!", which overwrites the rejected doc with a fresh pending one.
