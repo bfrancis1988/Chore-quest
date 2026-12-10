@@ -7,11 +7,14 @@ Standing rule: run `git branch --show-current` before every EAS build.
 ## 0. One-time accounts and admin (do first)
 
 1. **Play Console → trader status.** Declare trader status with a business address and phone before **Feb 1, 2027** (shown publicly from Mar 1, 2027).
-2. **Check the iOS bundle ID.** App Store Connect → Chore Legends → App Information → Bundle ID. It should be `com.base6997781ab84ba845360278dd.app`. If it is different, tell Claude before any iOS build; `app/app.config.ts` must match exactly.
+2. **Check the iOS bundle ID.** Confirmed from the 1.x IPA: `com.base6997781ab84ba845360278dd.app`. **Also check the version of the live iOS build** (App Store Connect → TestFlight/builds): an early Base44 IPA carried version `2.116621.1`; Apple needs 2.0's version to be higher than any version already uploaded, so if a live build used a number like that, raise `version` in `app/app.config.ts` before the first iOS upload.
+   - Original note: App Store Connect → Chore Legends → App Information → Bundle ID. It should be `com.base6997781ab84ba845360278dd.app`. If it is different, tell Claude before any iOS build; `app/app.config.ts` must match exactly.
 3. **Check the highest Android version code.** Play Console → Chore Legends → App bundle explorer. Note the highest versionCode. 2.0 starts above it (EAS sets it, see step 3).
 4. **Export 1.x data.** Base44 → Chore Legends → Data → export Family, Profile, Quest and FamilyReward as CSV into `tools/legacy/` (not committed). Claude's import script turns them into `legacyImports`.
 
 ## 1. Firebase project
+
+**Done Dec 10, 2026 (by Claude in Brad's Chrome):** project `chore-legends-cbc14` created with Google Analytics and Gemini off; Blaze plan on billing account 01171D-6E6AE4-385EEF (same as Ember Crown); Email/Password, Google, Apple and Anonymous sign-in on (anonymous auto clean-up off); Firestore (Standard, us-central1, production mode); `config/app` = {adsEnabled: false, minVersion: "2.0.0", currentChapter: 1}; Android and iOS apps registered. Still to do from this list: download the two config files (steps 5-6), install tools (7), deploy (8), and a budget alert.
 
 1. console.firebase.google.com → Add project → name `chore-legends` → **turn Google Analytics OFF** (kids' app).
 2. Upgrade to the Blaze (pay-as-you-go) plan; set a **$10/month budget alert** (Google Cloud Billing → Budgets).
