@@ -143,3 +143,15 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 - **Shards: not used in 2.0.0.** `battleRewards` returns them; ignore them (no wallet field). Gear is bought with Gold only.
 - Weekdays 0 = Sunday. `levelForXp().toNext` is the size of the current level. Use `countMetDays(approvedDays, restDays)` then `weeklyGoalMet`. Validate time zones with `isValidTimeZone`.
 - Engine installs: inside the monorepo, use `npm install` at the repo root (workspaces). The engine must be built (`npm run -w @chore-legends/engine build`) before functions/app import it.
+
+## Backend notes (from the functions build, merged at cae8b92)
+
+- The PIN hash, salt and lockout counters live in server-only `families/{fid}/private/pin`, not in `settings` (kid devices can read the family doc).
+- Extra server-only collections: `families/{fid}/devices/{uid}`, `families/{fid}/mastery/{choreId_memberId}`, `families/{fid}/adRewards/{dayId}`. Extra family fields: `lastActiveAt`, `raidWeekId`. `premium` also carries productId, willRenew, billingIssue, periodType, store, environment, lastEvent*.
+- Parents may also create pending completions (one-phone families).
+- A rejected completion may be overwritten by the client with a fresh pending one (full `set`, same id). Pending and approved ones can't be changed from the client. Auto-approve only runs on first creation.
+- Raid boss rotates weekly through released chapters' bosses. Raid damage applies for all families; the app hides the raid for free families.
+- Mastery: a week with no approvals breaks the streak. Legacy kids default to age band 7-9, capped at level 30.
+- `decideRedemption` decisions are `'grant' | 'decline'`. Callables that change claims return `refreshToken: true`; the app must call `getIdToken(true)` before reading Firestore.
+- Chapter 2+ monsters need an active Family Pass and `config/app.currentChapter` allowing them.
+- Not built yet: co-parent invites, removing a kid, server-side 5-reward free limit, App Check, weekly-goal payouts.

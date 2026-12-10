@@ -224,6 +224,19 @@ describe('completions', () => {
     // Re-creating an existing id is an update, so it is denied too.
     await assertFails(setDoc(doc(device(), `families/${FID}/completions/bed_kid1_${DAY}`), completion('bed', 'kid1', DAY)));
   });
+
+  it('a rejected completion can be resubmitted as a fresh pending one, nothing else', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(modular(ctx), `families/${FID}/completions/bed_kid1_${DAY}`), {
+        ...completion('bed', 'kid1', DAY), status: 'rejected', submittedAt: new Date(), decidedAt: new Date(), decidedBy: 'parent1',
+      });
+    });
+    await assertFails(setDoc(doc(device(), `families/${FID}/completions/bed_kid1_${DAY}`), completion('bed', 'kid1', DAY, { status: 'approved' })));
+    await assertFails(updateDoc(doc(device(), `families/${FID}/completions/bed_kid1_${DAY}`), { status: 'pending' }));
+    await assertSucceeds(setDoc(doc(device(), `families/${FID}/completions/bed_kid1_${DAY}`), completion('bed', 'kid1', DAY)));
+    // Now pending again: a second overwrite is denied.
+    await assertFails(setDoc(doc(device(), `families/${FID}/completions/bed_kid1_${DAY}`), completion('bed', 'kid1', DAY)));
+  });
 });
 
 describe('server-only collections', () => {

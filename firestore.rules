@@ -156,6 +156,11 @@ service cloud.firestore {
       match /completions/{completionId} {
         allow read: if inFamily(fid);
         allow create: if (isDevice(fid) || isParent(fid)) && validNewCompletion(fid, completionId);
+        // A kid may try again after a parent rejected the chore: the client overwrites the rejected doc
+        // (full set, same id) with a fresh pending one. Approved or pending docs can't be touched.
+        allow update: if (isDevice(fid) || isParent(fid))
+          && resource.data.status == 'rejected'
+          && validNewCompletion(fid, completionId);
       }
 
       // Server-written, family-readable.
