@@ -1,0 +1,101 @@
+import { CHAPTERS, raidDamageCap, totalXpForLevel } from '@chore-legends/engine';
+import { describe, expect, it } from 'vitest';
+import { FOUNDERS_CREST, legacyHero, parseLegacyKids } from '../../src/logic/legacy';
+import { kidTarget, newRaid, raidBossFor, syncRaidCaps, type RaidKid } from '../../src/logic/raid';
+import { addWeeks, mondayOfWeek, weekIdForPeriod, weekIdsBetween } from '../../src/logic/weeks';
+import { parseAppConfig, parseHero, parseMember, premiumActive, type KidMember } from '../../src/model';
+
+describe('week ids', () => {
+  it('maps periods to ISO weeks', () => {
+    expect(weekIdForPeriod('2026-12-09')).toBe('2026-W50');
+    expect(weekIdForPeriod('2027-01-01')).toBe('2026-W53');
+    expect(weekIdForPeriod('2026-W05')).toBe('2026-W05');
+    expect(weekIdForPeriod('garbage')).toBeNull();
+  });
+
+  it('steps weeks across year ends', () => {
+    expect(mondayOfWeek('2026-W01').toISOString().slice(0, 10)).toBe('2025-12-29');
+    expect(addWeeks('2026-W53', 1)).toBe('2027-W01');
+    expect(addWeeks('2027-W01', -1)).toBe('2026-W53');
+    expect(weekIdsBetween('2026-W52', '2027-W02')).toEqual(['2026-W52', '2026-W53', '2027-W01', '2027-W02']);
+    expect(weekIdsBetween('2027-W02', '2026-W52')).toEqual([]);
+  });
+});
+
+const kid = (over: Partial<KidMember> = {}): KidMember => ({
+  role: 'kid',
+  nickname: 'Mia',
+  heroClass: 'mage',
+  gender: 'girl',
+  ageBand: '7-9',
+  weeklyTarget: null,
+  restDays: [],
+  ...over,
+});
+
+describe('raid planning', () => {
+  it('uses the parent override, else the age-band target', () => {
+    expect(kidTarget(kid())).toBe(15);
+    expect(kidTarget(kid({ weeklyTarget: 4 }))).toBe(4);
+  });
+
+  it('rotates bosses through released chapters', () => {
+    expect(raidBossFor('2026-W01', 1)).toBe(CHAPTERS[0]?.raidBossId);
+    expect(raidBossFor('2026-W02', 1)).toBe(CHAPTERS[0]?.raidBossId);
+    expect(raidBossFor('2026-W02', 5)).toBe(CHAPTERS[1]?.raidBossId);
+    expect(raidBossFor('2026-W06', 5)).toBe(CHAPTERS[0]?.raidBossId);
+  });
+
+  it('builds a raid from kids and adds a kid who joins mid-week', () => {
+    const kids: RaidKid[] = [
+      { memberId: 'a', member: kid({ ageBand: '5-6' }) },
+      { memberId: 'b', member: kid({ ageBand: '10-12' }) },
+    ];
+    const raid = newRaid('2026-W50', kids, 5);
+    expect(raid.maxHp).toBe((10 + 20) * 20);
+    expect(raid.caps).toEqual({ a: raidDamageCap(10), b: raidDamageCap(20) });
+    expect(syncRaidCaps(raid, kids)).toBeNull();
+    const synced = syncRaidCaps({ ...raid, damageBy: { ...raid.damageBy, a: 30 } }, [...kids, { memberId: 'c', member: kid() }]);
+    expect(synced?.caps['c']).toBe(raidDamageCap(15));
+    expect(synced?.damageBy).toEqual({ a: 30, b: 0, c: 0 });
+    expect(synced?.maxHp).toBe(raid.maxHp);
+  });
+});
+
+describe('legacy import', () => {
+  it('parses messy 1.x kids', () => {
+    const kids = parseLegacyKids([
+      { nickname: ' Sam ', heroClass: 'Ranger', gender: 'boy', level: 7.9, gold: 1234 },
+      { nickname: '', heroClass: 'paladin', level: 999, gold: -5 },
+      'junk',
+    ]);
+    expect(kids[0]).toEqual({ nickname: 'Sam', heroClass: 'ranger', gender: 'boy', level: 7, gold: 1234 });
+    expect(kids[1]).toEqual({ nickname: 'Hero 2', heroClass: 'knight', gender: 'boy', level: 30, gold: 0 });
+    expect(kids[2]?.level).toBe(1);
+    expect(parseLegacyKids('nope')).toEqual([]);
+  });
+
+  it('restores level as total XP, gold, and the Founder\'s Crest', () => {
+    const h = legacyHero({ nickname: 'Sam', heroClass: 'ranger', gender: 'boy', level: 7, gold: 50 });
+    expect(h).toMatchObject({ level: 7, xp: totalXpForLevel(7), gold: 50, courage: 3, titles: [FOUNDERS_CREST] });
+  });
+});
+
+describe('document parsers', () => {
+  it('hero level is always derived from xp', () => {
+    expect(parseHero({ xp: 200, level: 99, gear: { weapon: 2, armor: 9 } })).toMatchObject({ level: 2, gear: { weapon: 2, armor: 0, helm: 0, charm: 0 } });
+  });
+
+  it('members', () => {
+    expect(parseMember({ role: 'parent', nickname: 'Dad' })).toEqual({ role: 'parent', nickname: 'Dad' });
+    expect(parseMember({ role: 'kid', nickname: 'A', heroClass: 'rogue', restDays: [0, 9, 'x'] })).toMatchObject({ heroClass: 'knight', restDays: [0] });
+  });
+
+  it('premium and config', () => {
+    expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 5)).toBe(true);
+    expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 11)).toBe(false);
+    expect(premiumActive({ active: true, plan: 'lifetime', expiresAtMs: null, lastEventId: null, lastEventAtMs: null }, 11)).toBe(true);
+    expect(parseAppConfig({})).toEqual({ adsEnabled: false, minVersion: null, currentChapter: CHAPTERS.length });
+    expect(parseAppConfig({ adsEnabled: 'true', currentChapter: 9 })).toMatchObject({ adsEnabled: false, currentChapter: CHAPTERS.length });
+  });
+});

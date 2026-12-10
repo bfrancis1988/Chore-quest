@@ -1,0 +1,244 @@
+// Input parsers for every callable. Pure: request.data (unknown) -> typed input, or HttpsError('invalid-argument').
+import {
+  BATTLE_ACTIONS,
+  GEAR_SLOTS,
+  MAX_BATTLE_ACTIONS,
+  PLAYABLE_CLASSES,
+  isValidTimeZone,
+  type AgeBand,
+  type BattleAction,
+  type Gender,
+  type GearSlot,
+  type PlayableHeroClass,
+} from '@chore-legends/engine';
+import {
+  FAMILY_NAME_OPTS,
+  ID_OPTS,
+  NICKNAME_OPTS,
+  PIN_OPTS,
+  asObject,
+  invalid,
+  optBool,
+  optEnum,
+  optInt,
+  optIntArray,
+  optString,
+  reqEnum,
+  reqEnumArray,
+  reqInt,
+  reqString,
+  reqStringArray,
+} from './validate';
+
+export const GENDERS: readonly Gender[] = ['boy', 'girl'];
+export const AGE_BANDS: readonly AgeBand[] = ['5-6', '7-9', '10-12'];
+export const MAX_WEEKLY_TARGET = 100;
+/** Most ids one decideCompletions call may carry. */
+export const MAX_DECIDE_IDS = 50;
+
+export interface CreateFamilyInput {
+  readonly familyName: string;
+  readonly parentNickname: string;
+  readonly pin: string;
+  readonly timeZone: string;
+}
+
+export function parseCreateFamily(data: unknown): CreateFamilyInput {
+  const o = asObject(data);
+  const timeZone = reqString(o, 'timeZone', { min: 1, max: 64 });
+  if (!isValidTimeZone(timeZone)) invalid('timeZone must be a valid IANA time zone');
+  return {
+    familyName: reqString(o, 'familyName', FAMILY_NAME_OPTS),
+    parentNickname: reqString(o, 'parentNickname', NICKNAME_OPTS),
+    pin: reqString(o, 'pin', PIN_OPTS),
+    timeZone,
+  };
+}
+
+export interface AddKidInput {
+  readonly nickname: string;
+  readonly heroClass: PlayableHeroClass;
+  readonly gender: Gender;
+  readonly ageBand: AgeBand;
+}
+
+export function parseAddKid(data: unknown): AddKidInput {
+  const o = asObject(data);
+  return {
+    nickname: reqString(o, 'nickname', NICKNAME_OPTS),
+    heroClass: reqEnum(o, 'heroClass', PLAYABLE_CLASSES),
+    gender: reqEnum(o, 'gender', GENDERS),
+    ageBand: reqEnum(o, 'ageBand', AGE_BANDS),
+  };
+}
+
+export interface UpdateKidInput {
+  readonly memberId: string;
+  readonly nickname?: string;
+  readonly heroClass?: PlayableHeroClass;
+  readonly gender?: Gender;
+  readonly ageBand?: AgeBand;
+  /** null resets to the age-band default. */
+  readonly weeklyTarget?: number | null;
+  readonly restDays?: number[];
+}
+
+export function parseUpdateKid(data: unknown): UpdateKidInput {
+  const o = asObject(data);
+  const memberId = reqString(o, 'memberId', ID_OPTS);
+  const nickname = optString(o, 'nickname', NICKNAME_OPTS);
+  const heroClass = optEnum(o, 'heroClass', PLAYABLE_CLASSES);
+  const gender = optEnum(o, 'gender', GENDERS);
+  const ageBand = optEnum(o, 'ageBand', AGE_BANDS);
+  const weeklyTarget = o['weeklyTarget'] === null ? null : optInt(o, 'weeklyTarget', { min: 1, max: MAX_WEEKLY_TARGET });
+  const restDays = optIntArray(o, 'restDays', { max: 7, item: { min: 0, max: 6 }, unique: true });
+  const out: UpdateKidInput = {
+    memberId,
+    ...(nickname !== undefined ? { nickname } : {}),
+    ...(heroClass !== undefined ? { heroClass } : {}),
+    ...(gender !== undefined ? { gender } : {}),
+    ...(ageBand !== undefined ? { ageBand } : {}),
+    ...(weeklyTarget !== undefined ? { weeklyTarget } : {}),
+    ...(restDays !== undefined ? { restDays: [...restDays].sort((a, b) => a - b) } : {}),
+  };
+  if (Object.keys(out).length === 1) invalid('nothing to update');
+  return out;
+}
+
+export interface CodeInput {
+  readonly code: string;
+}
+
+/** Pairing code alphabet: no 0/O/1/I/L to keep codes easy to read aloud. */
+export const PAIRING_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const PAIRING_CODE_LENGTH = 6;
+const PAIRING_PATTERN = new RegExp(`^[${PAIRING_ALPHABET}]{${PAIRING_CODE_LENGTH}}$`);
+
+export function parseRedeemPairingCode(data: unknown): CodeInput {
+  const o = asObject(data);
+  const raw = reqString(o, 'code', { min: PAIRING_CODE_LENGTH, max: PAIRING_CODE_LENGTH + 4 });
+  const code = raw.replace(/[\s-]/g, '').toUpperCase();
+  if (!PAIRING_PATTERN.test(code)) invalid('code has an invalid format');
+  return { code };
+}
+
+export interface PinInput {
+  readonly pin: string;
+}
+
+export function parseVerifyPin(data: unknown): PinInput {
+  return { pin: reqString(asObject(data), 'pin', PIN_OPTS) };
+}
+
+export type CompletionDecision = 'approve' | 'reject';
+
+export interface DecideCompletionsInput {
+  readonly ids: string[];
+  readonly decision: CompletionDecision;
+  readonly pin?: string;
+}
+
+export function parseDecideCompletions(data: unknown): DecideCompletionsInput {
+  const o = asObject(data);
+  const pin = optString(o, 'pin', PIN_OPTS);
+  return {
+    ids: reqStringArray(o, 'ids', { min: 1, max: MAX_DECIDE_IDS, item: { min: 1, max: 300, pattern: /^[A-Za-z0-9_-]+$/ }, unique: true }),
+    decision: reqEnum(o, 'decision', ['approve', 'reject'] as const),
+    ...(pin !== undefined ? { pin } : {}),
+  };
+}
+
+export interface StartBattleInput {
+  readonly memberId: string;
+  readonly monsterId: string;
+  readonly patrol: boolean;
+}
+
+export function parseStartBattle(data: unknown): StartBattleInput {
+  const o = asObject(data);
+  return {
+    memberId: reqString(o, 'memberId', ID_OPTS),
+    monsterId: reqString(o, 'monsterId', { min: 1, max: 64, pattern: /^[a-z0-9-]+$/ }),
+    patrol: optBool(o, 'patrol') ?? false,
+  };
+}
+
+export interface FinishBattleInput {
+  readonly battleId: string;
+  readonly actions: BattleAction[];
+}
+
+export function parseFinishBattle(data: unknown): FinishBattleInput {
+  const o = asObject(data);
+  return {
+    battleId: reqString(o, 'battleId', ID_OPTS),
+    actions: reqEnumArray(o, 'actions', BATTLE_ACTIONS, { min: 0, max: MAX_BATTLE_ACTIONS }),
+  };
+}
+
+export interface BuyGearInput {
+  readonly memberId: string;
+  readonly slot: GearSlot;
+  readonly tier: 1 | 2 | 3;
+}
+
+export function parseBuyGear(data: unknown): BuyGearInput {
+  const o = asObject(data);
+  const tier = reqInt(o, 'tier', { min: 1, max: 3 });
+  return {
+    memberId: reqString(o, 'memberId', ID_OPTS),
+    slot: reqEnum(o, 'slot', GEAR_SLOTS),
+    tier: tier === 1 ? 1 : tier === 2 ? 2 : 3,
+  };
+}
+
+export interface RequestRewardInput {
+  readonly memberId: string;
+  readonly rewardId: string;
+}
+
+export function parseRequestReward(data: unknown): RequestRewardInput {
+  const o = asObject(data);
+  return { memberId: reqString(o, 'memberId', ID_OPTS), rewardId: reqString(o, 'rewardId', ID_OPTS) };
+}
+
+export type RedemptionDecision = 'grant' | 'decline';
+
+export interface DecideRedemptionInput {
+  readonly id: string;
+  readonly decision: RedemptionDecision;
+  readonly pin?: string;
+}
+
+export function parseDecideRedemption(data: unknown): DecideRedemptionInput {
+  const o = asObject(data);
+  const pin = optString(o, 'pin', PIN_OPTS);
+  return {
+    id: reqString(o, 'id', ID_OPTS),
+    decision: reqEnum(o, 'decision', ['grant', 'decline'] as const),
+    ...(pin !== undefined ? { pin } : {}),
+  };
+}
+
+export interface SetPinInput {
+  readonly oldPin: string;
+  readonly newPin: string;
+}
+
+export function parseSetPin(data: unknown): SetPinInput {
+  const o = asObject(data);
+  return { oldPin: reqString(o, 'oldPin', PIN_OPTS), newPin: reqString(o, 'newPin', PIN_OPTS) };
+}
+
+export interface DeleteFamilyInput {
+  readonly confirm: string;
+}
+
+export function parseDeleteFamily(data: unknown): DeleteFamilyInput {
+  return { confirm: reqString(asObject(data), 'confirm', { min: 1, max: 100 }) };
+}
+
+/** deleteFamily confirmation: the family name, ignoring case and surrounding spaces. */
+export function confirmMatches(confirm: string, familyName: string): boolean {
+  return confirm.trim().toLocaleLowerCase('en-US') === familyName.trim().toLocaleLowerCase('en-US');
+}

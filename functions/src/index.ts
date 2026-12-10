@@ -1,0 +1,7 @@
+// Chore Legends 2.0 Cloud Functions (2nd gen, us-central1). See README.md and docs/CONTRACT.md.
+export { createFamily, addKid, updateKid, createPairingCode, redeemPairingCode, verifyPin, setPin, claimLegacy, deleteFamily } from './callables/family';
+export { decideCompletions, autoApproveCompletion } from './callables/completions';
+export { startBattle, finishBattle } from './callables/battles';
+export { buyGear, requestReward, decideRedemption } from './callables/shop';
+export { revenuecatWebhook, admobSsv } from './http/webhooks';
+export { cleanupInactiveFamilies, rollWeek } from './scheduled';
