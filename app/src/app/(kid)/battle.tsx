@@ -174,7 +174,7 @@ function Battle({ active }: { active: ActiveBattle }) {
       <Card style={styles.side}>
         <Animated.View style={[styles.center, heroShake.style]}>
           {kid ? (
-            <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={active.hero.level} gear={active.hero.gear} size={110} accessibilityLabel="Your hero" />
+            <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={active.hero.level} size={110} accessibilityLabel="Your hero" />
           ) : null}
           <Animated.Text style={[styles.float, heroFloat.style]}>{lastMonster ? `-${lastMonster.damage}` : ''}</Animated.Text>
         </Animated.View>

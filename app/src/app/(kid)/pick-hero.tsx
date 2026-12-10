@@ -31,7 +31,6 @@ export default function PickHero() {
       <View style={styles.grid}>
         {kids.data.map((k) => {
           const level = heroes.data.find((h) => h.id === k.id)?.level ?? 1;
-          const gear = heroes.data.find((h) => h.id === k.id)?.gear;
           return (
             <Pressable
               key={k.id}
@@ -43,7 +42,7 @@ export default function PickHero() {
               }}
               style={({ pressed }) => [styles.card, shadow, { transform: [{ scale: pressed ? 0.96 : 1 }] }]}
             >
-              <HeroAvatar heroClass={k.heroClass} gender={k.gender} level={level} gear={gear} size={110} accessibilityLabel={`${k.nickname}'s hero`} />
+              <HeroAvatar heroClass={k.heroClass} gender={k.gender} level={level} size={110} accessibilityLabel={`${k.nickname}'s hero`} />
               <Text style={styles.name}>{k.nickname}</Text>
             </Pressable>
           );
