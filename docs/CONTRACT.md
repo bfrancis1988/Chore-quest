@@ -133,3 +133,13 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 - Paywall (parent mode only, behind PIN on shared devices): Family Pass $4.99/mo, $29.99/yr (14-day trial, default), $49.99 lifetime. RevenueCat app_user_id = fid. Entitlement `family_pass`. Free tier: Chapter 1, up to 5 rewards, unlimited kids. Pass: Chapter 2+, Family Raid, unlimited rewards, screen-time/allowance tracking, co-parents.
 - Kid UI: large touch targets, icons + read-aloud for pre-readers, bright cartoon style matching 1.x art (castle, green hills, gold shield). Never show prices or ads.
 - Art: placeholder emoji/vector until final art; hero art in `app/assets/heroes/{class}_{gender}_{stage}.png` slots.
+
+## Engine notes for builders (from the engine build, commit bb1ca90)
+
+- `finishBattle`: replay with `replayBattle(seed, storedSnapshot, getMonster(monsterId), actions)` using the HeroSnapshot saved by `startBattle`, not current stats. Map `BattleError` to `invalid-argument`. Replay throws on >30 actions and on any action after the battle ended, so the app stops sending actions once `status !== 'open'`. A replay still open counts as a loss.
+- Start a battle with `checkBattleStart(hero, localDayId(now, tz), patrol)`.
+- Approving: `choreReward(d, { masteryMultiplier })` → `addCourage` (overflow to gold) → `applyRaidDamage` (store `applied`, set `defeatedAt` server timestamp when `defeatedNow`) → `updateMastery`; add `masteryTitle` only when `newlyMastered` and not already present.
+- Raid: a kid with no entry in `caps` deals 0; when a kid joins mid-week add `caps[mid] = raidDamageCap(target)`.
+- **Shards: not used in 2.0.0.** `battleRewards` returns them; ignore them (no wallet field). Gear is bought with Gold only.
+- Weekdays 0 = Sunday. `levelForXp().toNext` is the size of the current level. Use `countMetDays(approvedDays, restDays)` then `weeklyGoalMet`. Validate time zones with `isValidTimeZone`.
+- Engine installs: inside the monorepo, use `npm install` at the repo root (workspaces). The engine must be built (`npm run -w @chore-legends/engine build`) before functions/app import it.

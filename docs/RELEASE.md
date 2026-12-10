@@ -1,0 +1,66 @@
+# Chore Legends 2.0 — release guide
+
+These steps need Brad's own accounts (Google, Apple, Expo, Firebase). Claude prepares everything else. Run commands in PowerShell from `C:\Dev\Projects\chore-legends` (clone of github.com/bfrancis1988/chore-quest).
+
+Standing rule: run `git branch --show-current` before every EAS build.
+
+## 0. One-time accounts and admin (do first)
+
+1. **Play Console → trader status.** Declare trader status with a business address and phone before **Feb 1, 2027** (shown publicly from Mar 1, 2027).
+2. **Check the iOS bundle ID.** App Store Connect → Chore Legends → App Information → Bundle ID. It should be `com.base6997781ab84ba845360278dd.app`. If it is different, tell Claude before any iOS build; `app/app.config.ts` must match exactly.
+3. **Check the highest Android version code.** Play Console → Chore Legends → App bundle explorer. Note the highest versionCode. 2.0 starts above it (EAS sets it, see step 3).
+4. **Export 1.x data.** Base44 → Chore Legends → Data → export Family, Profile, Quest and FamilyReward as CSV into `tools/legacy/` (not committed). Claude's import script turns them into `legacyImports`.
+
+## 1. Firebase project
+
+1. console.firebase.google.com → Add project → name `chore-legends` → **turn Google Analytics OFF** (kids' app).
+2. Upgrade to the Blaze (pay-as-you-go) plan; set a **$10/month budget alert** (Google Cloud Billing → Budgets).
+3. Build → Authentication → enable **Google**, **Apple**, **Email/Password** and **Anonymous**. Do NOT enable anonymous-account auto-cleanup.
+4. Build → Firestore → create database (production mode, `us-central1`).
+5. Project settings → add an **Android app** with package `com.base6997781ab84ba845360278dd.app` → download `google-services.json` → put it in `app/` (it is git-ignored).
+6. Add an **iOS app** with bundle ID from step 0.2 → download `GoogleService-Info.plist` → put it in `app/`.
+7. Install tools once: `npm i -g firebase-tools eas-cli` then `firebase login` and `eas login` (Expo handle `bfracis1988`).
+8. From the repo root: `firebase use --add` (pick chore-legends), then `npm ci`, `npm run -w functions deploy` (deploys rules + functions).
+9. Firestore → create document `config/app` with `adsEnabled: false`, `minVersion: "2.0.0"`, `currentChapter: 1`.
+
+## 2. Google Play upload key (Base44 holds the old one)
+
+1. `cd app` → `eas credentials -p android` → production → **set up a new keystore** (EAS generates and stores it).
+2. In the same menu, **download** the upload certificate (`.pem`) — this is the public certificate, safe to upload.
+3. Play Console → Chore Legends → Test and release → App integrity → App signing → **Request upload key reset** → reason "Lost or migrated build system" → upload the `.pem`.
+4. Wait for Google's email (usually 2-4 days). After the reset, Base44 can no longer upload Android builds.
+5. Add both SHA-256 fingerprints (Play **app signing** key and the new upload key) to Firebase → Project settings → Android app → SHA certificate fingerprints. Google sign-in fails without the app-signing fingerprint.
+
+## 3. Builds
+
+- `cd app`
+- Android test build: `eas build -p android --profile preview` → install the APK on a phone.
+- Production: `eas build -p android --profile production` and `eas build -p ios --profile production`.
+- Versions: `app.config.ts` version `2.0.0`; EAS remote versioning auto-increments build numbers. First time only: `eas build:version:set -p android` to a number above step 0.3's highest versionCode.
+
+## 4. RevenueCat (Family Pass)
+
+1. Create a RevenueCat project "Chore Legends"; add the App Store and Play apps.
+2. In App Store Connect and Play Console create subscriptions in one group: `family_pass_monthly` ($4.99), `family_pass_annual` ($29.99, 14-day free trial), and a non-consumable `family_pass_lifetime` ($49.99).
+3. RevenueCat: entitlement `family_pass` attached to all three; offering `default` with the three packages.
+4. Put the public SDK keys in `app/.env` as `EXPO_PUBLIC_RC_IOS_KEY` and `EXPO_PUBLIC_RC_ANDROID_KEY` (and in EAS secrets for builds).
+5. RevenueCat → Integrations → Webhooks → URL = the deployed `revenuecatWebhook` function URL; set the Authorization header to a long random secret and store the same secret with `firebase functions:secrets:set REVENUECAT_WEBHOOK_SECRET`.
+
+## 5. AdMob (built in, off by default)
+
+- Android uses AdMob app `ca-app-pub-4913659728698968~6084920014` (linked to Google Play on Dec 9, 2026). Create a **Rewarded** ad unit under it named "Parent support video" and give the unit ID to Claude.
+- iOS: no ads in 2.0 (Apple 5.1.4). The iOS AdMob app ID is still set in config so the SDK initializes harmlessly; no ad is ever requested on iOS.
+- app-ads.txt must sit at the root of the website listed on both stores (step 6).
+- To turn ads on later: Firestore `config/app.adsEnabled = true`.
+
+## 6. Website, privacy and stores
+
+1. Landing page at a root domain (a cheap Chore Legends domain, or `bfrancis1988.github.io` user site) with: `/app-ads.txt`, `/privacy` (Termly, COPPA notice + retention policy), `/delete` (account deletion request form), waitlist.
+2. Play Console: Store settings → category **Parenting**; Data safety (no data shared; account info, app activity, crash logs collected); target age groups; ads declaration matches `adsEnabled`.
+3. App Store Connect: privacy label, age rating questionnaire, Productivity + Lifestyle, new screenshots.
+4. Closed testing: Play closed track + TestFlight with 25-40 beta families. Gate 1 numbers decide the public launch.
+
+## 7. Submit (only after Brad confirms)
+
+- Android: `eas submit -p android --latest` (or upload the AAB in Play Console) to the closed track first, then production.
+- iOS: `eas submit -p ios --latest` with an App Store Connect API key; AppUploader is the fallback.
