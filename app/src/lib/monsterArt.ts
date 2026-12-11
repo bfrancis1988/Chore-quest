@@ -11,13 +11,18 @@ export const MONSTER_IMAGES: Readonly<Record<string, ImageSourcePropType>> = {
   'muddy-boot-beetle': require('../../assets/monsters/monster_muddy-boot-beetle.webp'),
   'puddle-pup': require('../../assets/monsters/monster_puddle-pup.webp'),
   'sand-skitter': require('../../assets/monsters/monster_sand-skitter.webp'),
+  'scatter-scarab': require('../../assets/monsters/monster_scatter-scarab.webp'),
   'sticky-barnacle': require('../../assets/monsters/monster_sticky-barnacle.webp'),
+  'tp-mummy': require('../../assets/monsters/monster_tp-mummy.webp'),
+  'tumble-tangle': require('../../assets/monsters/monster_tumble-tangle.webp'),
 };
 
 /** Mini boss portraits by `${islandId}:${stopId}`. */
 export const MINI_BOSS_IMAGES: Readonly<Record<string, ImageSourcePropType>> = {
   'crumbcove:canteen-mimic': require('../../assets/monsters/mini_crumbcove_canteen-mimic.webp'),
   'crumbcove:gull-gang-boss': require('../../assets/monsters/mini_crumbcove_gull-gang-boss.webp'),
+  'dune-wastes:heat-wraith': require('../../assets/monsters/mini_dune-wastes_heat-wraith.webp'),
+  'dune-wastes:sandstorm-sprite': require('../../assets/monsters/mini_dune-wastes_sandstorm-sprite.webp'),
   'hearthhaven:dust-devil': require('../../assets/monsters/mini_hearthhaven_dust-devil.webp'),
   'hearthhaven:grand-dust-bunny': require('../../assets/monsters/mini_hearthhaven_grand-dust-bunny.webp'),
   'mossbrook-glen:lint-lord': require('../../assets/monsters/mini_mossbrook-glen_lint-lord.webp'),
