@@ -14,7 +14,9 @@ Standing rule: run `git branch --show-current` before every EAS build.
 
 ## 1. Firebase project
 
-**Done Dec 10, 2026 (by Claude in Brad's Chrome):** project `chore-legends-cbc14` created with Google Analytics and Gemini off; Blaze plan on billing account 01171D-6E6AE4-385EEF (same as Ember Crown); Email/Password, Google, Apple and Anonymous sign-in on (anonymous auto clean-up off); Firestore (Standard, us-central1, production mode); `config/app` = {adsEnabled: false, minVersion: "2.0.0", currentChapter: 1}; Android and iOS apps registered. Still to do from this list: download the two config files (steps 5-6), install tools (7), deploy (8), and a budget alert.
+**Done Dec 10, 2026 (by Claude in Brad's Chrome):** project `chore-legends-cbc14` created with Google Analytics and Gemini off; Blaze plan on billing account 01171D-6E6AE4-385EEF (same as Ember Crown); Email/Password, Google, Apple and Anonymous sign-in on (anonymous auto clean-up off); Firestore (Standard, us-central1, production mode); `config/app` = {adsEnabled: false, minVersion: "2.0.0", currentChapter: 1}; Android and iOS apps registered. Still to do from this list: download the two config files (steps 5-6), install `eas-cli` (7), and a budget alert.
+
+**Deployed Dec 10, 2026 (by Claude, from Google Cloud Shell in Brad's Chrome):** Firestore rules and indexes plus 20 functions (everything except `revenuecatWebhook`, parked until the Family Pass; see `functions/src/http/revenuecat.ts`). `config/app.currentChapter` set to 2. To redeploy: open shell.cloud.google.com (project chore-legends-cbc14), then `cd cq && git pull && bash tools/deploy/deploy.sh` (first time: `git clone https://github.com/bfrancis1988/Chore-quest.git cq && cd cq && npm ci`). A first deploy of a Firestore trigger can fail while Google sets up Eventarc permissions; rerun `npx firebase deploy --project chore-legends-cbc14 --only functions:<name>` a minute later.
 
 1. console.firebase.google.com → Add project → name `chore-legends` → **turn Google Analytics OFF** (kids' app).
 2. Upgrade to the Blaze (pay-as-you-go) plan; set a **$10/month budget alert** (Google Cloud Billing → Budgets).
