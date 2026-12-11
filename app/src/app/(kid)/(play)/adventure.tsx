@@ -26,7 +26,8 @@ import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
 import { isChapterUnlocked } from '@/lib/freeTier';
 import { useAppConfig, useMap, usePremium, useToday } from '@/lib/hooks';
-import { BOSS_IMAGES, ISLAND_IMAGES, SEA_CHART_IMAGE, SHIP_IMAGE } from '@/lib/mapArt';
+import { ISLAND_IMAGES, SEA_CHART_IMAGE, SHIP_IMAGE } from '@/lib/mapArt';
+import { monsterPortrait } from '@/lib/monsterPortrait';
 import type { Hero, Member } from '@/lib/models';
 import { colors, font, radius, shadow, space } from '@/theme/theme';
 
@@ -50,11 +51,13 @@ function stopIcon(isl: StoryIsland, stop: StoryStop): string {
   return stopFight(STORY, isl.id, stop.id)?.emoji ?? '⚔️';
 }
 
-/** A stop's face: the boss portrait when there is one, else its emoji. */
+/** A stop's face: the painted monster, mini boss or boss when there is one, else its emoji. */
 function StopFace({ island, stop, size }: { island: StoryIsland; stop: StoryStop; size: number }) {
-  const portrait = stop.kind === 'boss' ? BOSS_IMAGES[island.id] : undefined;
+  const fight = stop.kind === 'arrive' || stop.kind === 'farewell' ? null : stopFight(STORY, island.id, stop.id);
+  const portrait = fight ? monsterPortrait(fight.id) : undefined;
   if (portrait) {
-    return <Image source={portrait} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: colors.gold }} accessibilityIgnoresInvertColors />;
+    const ring = stop.kind === 'level' ? colors.parchmentEdge : colors.gold;
+    return <Image source={portrait} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: ring }} accessibilityIgnoresInvertColors />;
   }
   return <Text style={{ fontSize: Math.round(size * 0.72) }}>{stopIcon(island, stop)}</Text>;
 }

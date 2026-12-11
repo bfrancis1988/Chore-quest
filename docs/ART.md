@@ -84,3 +84,14 @@ Drive `Chore legends/Map art/`. To change one, replace its file there and run
 `app/src/lib/mapArt.ts`. The Adventure tab shows each island's painting behind its trail (dock at the top), boss
 portraits on boss stops and story cards, the ship on the sail meter and the chart on the sea chart screen.
 New islands without art keep the sea-colour and emoji look.
+
+## Monster portraits (Dec 11, 2026)
+
+One portrait per island roster monster (3 per island) and per island mini boss (2 per island), made in Canva on Brad's
+current plan with the hero art and that island's boss as style references; funny, never scary. Hearthhaven's five
+were the first (Dec 11). Originals live in Drive `Chore legends/Monster art/`, named `monster_{monsterId}.png` or
+`mini_{islandId}_{stopId}.png`. Run `python3 tools/art/build_monster_art.py "<Monster art folder>"` to write
+`app/assets/monsters/*.webp` (448 px) and the generated `app/src/lib/monsterArt.ts`. `src/lib/monsterPortrait.ts`
+picks the picture for a battle monster id (boss portraits come from the map art); the trail, stop cards and the
+battle screen show it, and anything without a portrait keeps its emoji.
+

@@ -13,7 +13,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -35,6 +35,7 @@ import { useKids } from '@/lib/hooks';
 import { readAloud } from '@/lib/speech';
 import { GearIcon } from '@/components/GearIcon';
 import { TIER_COLOR } from '@/lib/heroArt';
+import { monsterPortrait } from '@/lib/monsterPortrait';
 import { colors, font, space } from '@/theme/theme';
 
 const ACTION_UI: Record<BattleAction, { label: string; icon: string; tone: 'gold' | 'royal' | 'leaf' }> = {
@@ -84,6 +85,7 @@ function Battle({ active }: { active: ActiveBattle }) {
   const [lastHero, setLastHero] = useState<BattleLogEntry | null>(null);
   const [lastMonster, setLastMonster] = useState<BattleLogEntry | null>(null);
   const [finish, setFinish] = useState<FinishState>({ status: 'idle' });
+  const portrait = monsterPortrait(active.monster.id);
   const monsterShake = useShake();
   const heroShake = useShake();
   const monsterFloat = useFloat();
@@ -158,9 +160,13 @@ function Battle({ active }: { active: ActiveBattle }) {
     <Scene variant="kid" scroll>
       <Card style={styles.side}>
         <Animated.View style={[styles.center, monsterShake.style]}>
-          <Text style={styles.monster} accessibilityLabel={active.monster.name}>
-            {active.monster.emoji}
-          </Text>
+          {portrait ? (
+            <Image source={portrait} style={styles.portrait} accessibilityLabel={active.monster.name} accessibilityIgnoresInvertColors />
+          ) : (
+            <Text style={styles.monster} accessibilityLabel={active.monster.name}>
+              {active.monster.emoji}
+            </Text>
+          )}
           <Animated.Text style={[styles.float, monsterFloat.style]}>
             {lastHero ? `-${lastHero.damage}${lastHero.crit ? ' CRIT!' : ''}` : ''}
           </Animated.Text>
@@ -278,6 +284,7 @@ const styles = StyleSheet.create({
   side: { gap: space.sm },
   center: { alignItems: 'center' },
   monster: { fontSize: 96 },
+  portrait: { width: 168, height: 168, borderRadius: 84, borderWidth: 4, borderColor: colors.gold },
   name: { fontSize: font.title, fontWeight: '900', color: colors.ink, textAlign: 'center' },
   float: {
     position: 'absolute',
