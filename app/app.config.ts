@@ -18,7 +18,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Chore Legends',
   slug: 'chore-legends',
-  version: '2.0.0',
+  version: '3.0.0',
   platforms: ['ios', 'android'],
   scheme: 'chorelegends',
   orientation: 'portrait',

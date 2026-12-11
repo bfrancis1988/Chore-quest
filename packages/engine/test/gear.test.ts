@@ -146,3 +146,26 @@ describe('item sources', () => {
     expect(slots.size).toBe(6);
   });
 });
+
+describe('reading saved gear', () => {
+  it('reads 3.0 gear and maps pre-3.0 slots and tiers', async () => {
+    const { parseHeroGear, parseGearBag, gearFields, bagFields } = await import('../src/gear.js');
+    expect(parseHeroGear({ weapon: 2, armor: 3, helm: 1, charm: 0 })).toEqual({
+      helmet: { tier: 1, level: 1 },
+      weapon: { tier: 2, level: 1 },
+      shield: { tier: 0, level: 1 },
+      chest: { tier: 3, level: 1 },
+      boots: { tier: 0, level: 1 },
+      charm: { tier: 0, level: 1 },
+    });
+    const g = parseHeroGear({ helmet: { tier: 4, level: 7 }, boots: { tier: 9, level: 99 }, shield: 'x' });
+    expect(g.helmet).toEqual({ tier: 4, level: 7 });
+    expect(g.boots).toEqual({ tier: 0, level: 10 });
+    expect(g.shield).toEqual({ tier: 0, level: 1 });
+    expect(parseHeroGear(gearFields(g))).toEqual(g);
+    const bag = parseGearBag({ weapon: [3, -1, 2.5, 'x', 1e9], charm: 'nope' });
+    expect(bag.weapon).toEqual([3, 0, 0, 0, 9999]);
+    expect(bag.charm).toEqual([0, 0, 0, 0, 0]);
+    expect(parseGearBag(bagFields(bag))).toEqual(bag);
+  });
+});

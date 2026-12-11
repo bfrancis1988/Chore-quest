@@ -6,11 +6,12 @@
 import type {
   AgeBand,
   BattleAction,
-  BuyableGearTier,
   Gender,
   GearSlot,
   HeroGear,
   HeroSnapshot,
+  ItemDrop,
+  ItemTier,
   MonsterDef,
   PlayableHeroClass,
 } from '@chore-legends/engine';
@@ -94,17 +95,19 @@ export interface FinishBattleInput {
 }
 export interface FinishBattleOutput {
   readonly won: boolean;
-  readonly rewards?: { readonly xp: number; readonly gold: number };
+  readonly rewards?: { readonly xp: number; readonly gold: number; readonly shards?: number };
+  readonly drop?: ItemDrop | null;
 }
 
-export interface BuyGearInput {
-  readonly memberId: string;
-  readonly slot: GearSlot;
-  readonly tier: BuyableGearTier;
-}
-export interface BuyGearOutput {
+/** One gear change: buy a Common item, equip, combine 3 into 1, level up a slot, salvage spares. */
+export type GearActionInput =
+  | { readonly memberId: string; readonly action: 'buy' | 'levelUp'; readonly slot: GearSlot }
+  | { readonly memberId: string; readonly action: 'equip' | 'combine'; readonly slot: GearSlot; readonly tier: ItemTier }
+  | { readonly memberId: string; readonly action: 'salvage'; readonly slot: GearSlot; readonly tier: ItemTier; readonly count: number };
+export interface GearActionOutput {
   readonly gear?: HeroGear;
   readonly gold?: number;
+  readonly shards?: number;
 }
 
 export interface RequestRewardInput {
@@ -176,7 +179,7 @@ export const api = {
   decideCompletions: callable<DecideCompletionsInput, DecideCompletionsOutput>('decideCompletions'),
   startBattle: callable<StartBattleInput, StartBattleOutput>('startBattle'),
   finishBattle: callable<FinishBattleInput, FinishBattleOutput>('finishBattle'),
-  buyGear: callable<BuyGearInput, BuyGearOutput>('buyGear'),
+  gearAction: callable<GearActionInput, GearActionOutput>('gearAction'),
   requestReward: callable<RequestRewardInput, RequestRewardOutput>('requestReward'),
   decideRedemption: callable<DecideRedemptionInput, OkOutput>('decideRedemption'),
   setPin: callable<SetPinInput, OkOutput>('setPin'),

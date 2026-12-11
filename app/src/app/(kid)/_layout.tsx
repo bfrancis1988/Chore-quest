@@ -12,6 +12,7 @@ export default function KidLayout() {
       <Stack.Screen name="pick-hero" />
       <Stack.Screen name="(play)" />
       <Stack.Screen name="battle" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="gear" />
     </Stack>
   );
 }

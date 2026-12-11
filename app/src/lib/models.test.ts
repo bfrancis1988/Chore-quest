@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseAppConfig, parseChore, parseFamily, parseHero, parseRaid, toMillis } from './models';
+import { parseAppConfig, parseChore, parseCompletion, parseFamily, parseHero, parseRaid, toMillis } from './models';
 
 const ts = (ms: number) => ({ toMillis: () => ms });
 
@@ -31,7 +31,13 @@ describe('parsers', () => {
     expect(chore.active).toBe(true);
 
     const hero = parseHero('m1', { level: 3, gold: 120, gear: { weapon: 2, armor: 7 } });
-    expect(hero.gear).toEqual({ weapon: 2, armor: 0, helm: 0, charm: 0 });
+    // Pre-3.0 gear is read through the engine: bare tiers, armor maps to chest, a bad tier is starter gear.
+    expect(hero.gear.weapon).toEqual({ tier: 2, level: 1 });
+    expect(hero.gear.chest).toEqual({ tier: 0, level: 1 });
+    expect(hero.bag.boots).toEqual([0, 0, 0, 0, 0]);
+    expect(hero.shards).toBe(0);
+    expect(parseCompletion('c1', { status: 'approved', chest: { slot: 'boots', tier: 1 } }).chest).toEqual({ slot: 'boots', tier: 1 });
+    expect(parseCompletion('c2', { status: 'approved', chest: { slot: 'helm', tier: 1 } }).chest).toBeNull();
     expect(hero.lastPatrolDay).toBeNull();
   });
 

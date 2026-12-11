@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Chore Legends 2.0 Cloud Functions (2nd gen, us-central1). Firestore rules live at the repo root.",
   "license": "UNLICENSED",

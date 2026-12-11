@@ -1,3 +1,4 @@
+import { gearIcon, gearName, type ItemDrop } from '@chore-legends/engine';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
@@ -25,7 +26,7 @@ const STATE_TEXT: Record<Exclude<QuestState, 'todo'>, string> = {
   rejected: '🌱 Not quite yet. Give it another go!',
 };
 
-function QuestCard({ chore, state, onDone }: { chore: Chore; state: QuestState; onDone: () => Promise<void> }) {
+function QuestCard({ chore, state, chest, onDone }: { chore: Chore; state: QuestState; chest: ItemDrop | null; onDone: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const scale = useSharedValue(1);
   const bounce = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -76,6 +77,11 @@ function QuestCard({ chore, state, onDone }: { chore: Chore; state: QuestState; 
         ) : (
           <Text style={styles.state}>{STATE_TEXT[state]}</Text>
         )}
+        {state === 'approved' && chest ? (
+          <Text style={styles.state} accessibilityLabel={`Treasure chest! You found a ${gearName(chest.slot, chest.tier)}`}>
+            🎁 Treasure chest! {gearIcon(chest.slot, chest.tier)} {gearName(chest.slot, chest.tier)}
+          </Text>
+        ) : null}
       </IconCard>
     </Animated.View>
   );
@@ -175,6 +181,11 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
     return byId.get(completionId(c.id, kid.id, period))?.status ?? 'todo';
   };
 
+  const chestOf = (c: Chore): ItemDrop | null => {
+    const period = chorePeriod(c, now, tz);
+    return period ? (byId.get(completionId(c.id, kid.id, period))?.chest ?? null) : null;
+  };
+
   const visible = mine.filter((c) => !(c.schedule.type === 'once' && stateOf(c) === 'approved'));
   const todo = visible.filter((c) => { const s = stateOf(c); return s === 'todo' || s === 'rejected'; }).length;
   const intro =
@@ -215,7 +226,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
       ) : null}
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {visible.map((c) => (
-        <QuestCard key={c.id} chore={c} state={stateOf(c)} onDone={() => done(c)} />
+        <QuestCard key={c.id} chore={c} state={stateOf(c)} chest={chestOf(c)} onDone={() => done(c)} />
       ))}
       <StarChest kid={kid} hero={hero} />
     </>

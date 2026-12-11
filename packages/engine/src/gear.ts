@@ -244,3 +244,68 @@ export function choreChest(memberId: string, lifetimeChores: number): ChoreChest
   const slot = GEAR_SLOTS[hashString(`${memberId}:${lifetimeChores}`) % GEAR_SLOTS.length] ?? 'weapon';
   return { item: { slot, tier: 1 }, shards: CHEST_SHARDS };
 }
+
+// ---------------------------------------------------------------------------
+// Reading saved data (Firestore). Tolerant: anything malformed becomes starter gear or an empty count.
+// ---------------------------------------------------------------------------
+
+function asRecord(v: unknown): Record<string, unknown> {
+  return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+}
+
+function parsePiece(v: unknown): GearPiece {
+  // Pre-3.0 data stored a bare tier number (0-3).
+  if (isGearTier(v)) return { tier: v, level: 1 };
+  const o = asRecord(v);
+  const tier = isGearTier(o['tier']) ? o['tier'] : 0;
+  const lv = o['level'];
+  const level = typeof lv === 'number' && Number.isInteger(lv) ? Math.min(MAX_GEAR_LEVEL, Math.max(1, lv)) : 1;
+  return { tier, level };
+}
+
+/** Equipped gear from Firestore. Pre-3.0 slots map over: armor to chest, helm to helmet. */
+export function parseHeroGear(raw: unknown): HeroGear {
+  const o = asRecord(raw);
+  const pick = (slot: GearSlot, legacy?: string): GearPiece => parsePiece(o[slot] ?? (legacy ? o[legacy] : undefined));
+  return {
+    helmet: pick('helmet', 'helm'),
+    weapon: pick('weapon'),
+    shield: pick('shield'),
+    chest: pick('chest', 'armor'),
+    boots: pick('boots'),
+    charm: pick('charm'),
+  };
+}
+
+/** Spare items from Firestore: per slot, an array of 5 non-negative whole counts. */
+export function parseGearBag(raw: unknown): GearBag {
+  const o = asRecord(raw);
+  const counts = (v: unknown): readonly [number, number, number, number, number] => {
+    const a = Array.isArray(v) ? v : [];
+    const n = (i: number): number => {
+      const x = a[i];
+      return typeof x === 'number' && Number.isInteger(x) && x > 0 ? Math.min(x, 9999) : 0;
+    };
+    return [n(0), n(1), n(2), n(3), n(4)];
+  };
+  return {
+    helmet: counts(o['helmet']),
+    weapon: counts(o['weapon']),
+    shield: counts(o['shield']),
+    chest: counts(o['chest']),
+    boots: counts(o['boots']),
+    charm: counts(o['charm']),
+  };
+}
+
+/** Plain objects for writing gear and bag back to Firestore. */
+export function gearFields(gear: HeroGear): Record<GearSlot, { tier: GearTier; level: number }> {
+  const out = {} as Record<GearSlot, { tier: GearTier; level: number }>;
+  for (const s of GEAR_SLOTS) out[s] = { tier: gear[s].tier, level: gear[s].level };
+  return out;
+}
+export function bagFields(bag: GearBag): Record<GearSlot, number[]> {
+  const out = {} as Record<GearSlot, number[]>;
+  for (const s of GEAR_SLOTS) out[s] = [...bag[s]];
+  return out;
+}

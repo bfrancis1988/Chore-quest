@@ -7,7 +7,7 @@ Standing rule: run `git branch --show-current` before every EAS build.
 ## 0. One-time accounts and admin (do first)
 
 1. **Play Console → trader status.** Declare trader status with a business address and phone before **Feb 1, 2027** (shown publicly from Mar 1, 2027).
-2. **Check the iOS bundle ID.** Confirmed from the 1.x IPA: `com.base6997781ab84ba845360278dd.app`. **Also check the version of the live iOS build** (App Store Connect → TestFlight/builds): an early Base44 IPA carried version `2.116621.1`; Apple needs 2.0's version to be higher than any version already uploaded, so if a live build used a number like that, raise `version` in `app/app.config.ts` before the first iOS upload.
+2. **Check the iOS bundle ID.** Confirmed from the 1.x IPA: `com.base6997781ab84ba845360278dd.app`. **Also check the version of the live iOS build** (App Store Connect → TestFlight/builds): an early Base44 IPA carried version `2.116621.1`. Apple needs a higher version than any already uploaded, so this release is `3.0.0` (decided Dec 10, 2026). Still confirm in App Store Connect that no build above 3.0.0 exists.
    - Original note: App Store Connect → Chore Legends → App Information → Bundle ID. It should be `com.base6997781ab84ba845360278dd.app`. If it is different, tell Claude before any iOS build; `app/app.config.ts` must match exactly.
 3. **Check the highest Android version code.** Play Console → Chore Legends → App bundle explorer. Note the highest versionCode. 2.0 starts above it (EAS sets it, see step 3).
 4. **Export 1.x data.** Base44 → Chore Legends → Data → export Family, Profile, Quest and FamilyReward as CSV into `tools/legacy/` (not committed). Claude's import script turns them into `legacyImports`.
@@ -39,7 +39,7 @@ Standing rule: run `git branch --show-current` before every EAS build.
 - `cd app`
 - Android test build: `eas build -p android --profile preview` → install the APK on a phone.
 - Production: `eas build -p android --profile production` and `eas build -p ios --profile production`.
-- Versions: `app.config.ts` version `2.0.0`; EAS remote versioning auto-increments build numbers. First time only: `eas build:version:set -p android` to a number above step 0.3's highest versionCode.
+- Versions: `app.config.ts` version `3.0.0` (3.0 because App Store Connect already has 2.x builds, such as `2.116621.1`); EAS remote versioning auto-increments build numbers. First time only: `eas build:version:set -p android` to a number above step 0.3's highest versionCode.
 
 ## 4. RevenueCat (Family Pass)
 

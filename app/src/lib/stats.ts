@@ -1,13 +1,15 @@
-// Pure helpers for the hero stats page: what each stat is, how much comes from gear, and what
-// each gear piece adds. No React Native imports, so it is unit tested in plain Node.
+// Pure helpers for the hero stats and gear pages. No React Native imports, so they are unit
+// tested in plain Node.
 
 import {
-  GEAR_BONUSES,
   STARTER_GEAR,
+  TIER_NAMES,
   companionDamage,
+  gearBonus,
   heroStats,
+  levelCap,
+  type GearPiece,
   type GearSlot,
-  type GearTier,
   type HeroClass,
   type HeroGear,
   type PetStage,
@@ -19,23 +21,33 @@ export interface StatRow {
   readonly label: string;
   /** Display value, e.g. "198" or "25%". */
   readonly value: string;
-  /** How much of the value gear adds (0 when none). Not shown for crit. */
-  readonly fromGear: number;
+  /** What gear adds, ready to show (e.g. "+12" or "+3%"), or null when gear adds nothing. */
+  readonly fromGear: string | null;
   /** Read-aloud sentence. */
   readonly spoken: string;
 }
 
-/** The five stats a kid sees, with the part that comes from gear. */
+const pct = (v: number): string => `${Math.round(v * 1000) / 10}%`;
+
+/** The five stats a kid sees, with what gear adds. */
 export function statRows(heroClass: HeroClass, level: number, gear: HeroGear): StatRow[] {
   const now = heroStats(level, heroClass, gear);
   const bare = heroStats(level, heroClass, STARTER_GEAR);
-  const crit = `${Math.round(now.critChance * 100)}%`;
+  const plus = (a: number, b: number): string | null => (a - b > 0 ? `+${a - b}` : null);
+  const critGear = now.critChance - bare.critChance;
   return [
-    { key: 'hp', icon: '❤️', label: 'Health', value: String(now.maxHp), fromGear: now.maxHp - bare.maxHp, spoken: `Health ${now.maxHp}` },
-    { key: 'attack', icon: '⚔️', label: 'Attack', value: String(now.attack), fromGear: now.attack - bare.attack, spoken: `Attack ${now.attack}` },
-    { key: 'defense', icon: '🛡️', label: 'Defense', value: String(now.defense), fromGear: now.defense - bare.defense, spoken: `Defense ${now.defense}` },
-    { key: 'skill', icon: '✨', label: 'Skill', value: String(now.skill), fromGear: now.skill - bare.skill, spoken: `Skill power ${now.skill}` },
-    { key: 'crit', icon: '🎯', label: 'Lucky hit', value: crit, fromGear: 0, spoken: `Lucky hit chance ${crit}` },
+    { key: 'hp', icon: '❤️', label: 'Health', value: String(now.maxHp), fromGear: plus(now.maxHp, bare.maxHp), spoken: `Health ${now.maxHp}` },
+    { key: 'attack', icon: '⚔️', label: 'Attack', value: String(now.attack), fromGear: plus(now.attack, bare.attack), spoken: `Attack ${now.attack}` },
+    { key: 'defense', icon: '🛡️', label: 'Defense', value: String(now.defense), fromGear: plus(now.defense, bare.defense), spoken: `Defense ${now.defense}` },
+    { key: 'skill', icon: '✨', label: 'Skill', value: String(now.skill), fromGear: plus(now.skill, bare.skill), spoken: `Skill power ${now.skill}` },
+    {
+      key: 'crit',
+      icon: '🎯',
+      label: 'Lucky hit',
+      value: pct(now.critChance),
+      fromGear: critGear > 0.0001 ? `+${pct(critGear)}` : null,
+      spoken: `Lucky hit chance ${pct(now.critChance)}`,
+    },
   ];
 }
 
@@ -55,25 +67,29 @@ export function classPower(heroClass: HeroClass, level: number, gear: HeroGear):
   }
 }
 
-/** What a gear piece adds, e.g. "+7 attack". Starter gear adds nothing. */
-export function gearBonusLabel(slot: GearSlot, tier: GearTier): string {
-  const bonus = GEAR_BONUSES[slot][tier];
-  if (bonus === 0) return 'Starter gear';
+/** What a piece adds, e.g. "+7 attack" or "+3% lucky hits". Starter gear adds nothing. */
+export function gearBonusLabel(slot: GearSlot, piece: GearPiece): string {
+  const bonus = gearBonus(slot, piece);
+  if (bonus === 0) return 'No bonus yet';
   switch (slot) {
     case 'weapon':
       return `+${bonus} attack`;
-    case 'armor':
+    case 'shield':
       return `+${bonus} defense`;
-    case 'helm':
+    case 'helmet':
+    case 'chest':
       return `+${bonus} health`;
+    case 'boots':
+      return `+${pct(bonus)} lucky hits`;
     case 'charm':
-      return `+${Math.round(bonus * 100)}% skill`;
+      return `+${pct(bonus)} skill`;
   }
 }
 
-/** Filled and empty stars for a gear tier (0-3), e.g. "★★☆". */
-export function tierStars(tier: GearTier): string {
-  return '★'.repeat(tier) + '☆'.repeat(3 - tier);
+/** "Common, level 2 of 2" style line for a slot. */
+export function pieceLine(piece: GearPiece): string {
+  if (piece.tier === 0) return 'Starter';
+  return `${TIER_NAMES[piece.tier]} · Lv ${Math.min(piece.level, levelCap(piece.tier))}/${levelCap(piece.tier)}`;
 }
 
 /** Pet line for the stats page. Eggs can't help in battle yet. */

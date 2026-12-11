@@ -4,17 +4,23 @@
 
 import {
   isDifficulty,
-  isGearTier,
-
+  isGearSlot,
+  isItemTier,
+  parseGearBag,
+  parseHeroGear,
+  parseLiveEvent,
   type AgeBand,
   type ChoreSchedule,
   type Difficulty,
   type Gender,
-  type GearTier,
+  type GearBag,
   type HeroClass,
   type HeroGear,
+  type ItemDrop,
+  type LiveEvent,
   type PetStage,
-  type Weekday, parseLiveEvent, type LiveEvent } from '@chore-legends/engine';
+  type Weekday,
+} from '@chore-legends/engine';
 
 export type Role = 'parent' | 'device';
 export type MemberRole = 'parent' | 'kid';
@@ -67,6 +73,10 @@ export interface Hero {
   readonly stars: number;
   readonly courage: number;
   readonly gear: HeroGear;
+  /** Spare items per slot (counts for tiers 1-5). */
+  readonly bag: GearBag;
+  /** Monster Shards: pay for gear levels. */
+  readonly shards: number;
   readonly lifetimeChores: number;
   readonly petStage: PetStage;
   readonly titles: readonly string[];
@@ -94,6 +104,8 @@ export interface Completion {
   readonly submittedAt: number | null;
   readonly decidedAt: number | null;
   readonly decidedBy: string | null;
+  /** Treasure chest this approved chore opened (every 5th), else null. */
+  readonly chest: ItemDrop | null;
 }
 
 export interface Reward {
@@ -198,9 +210,6 @@ function weekdays(v: unknown): Weekday[] {
   return v.filter((d): d is Weekday => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d <= 6);
 }
 
-function gearTier(v: unknown): GearTier {
-  return isGearTier(v) ? v : 0;
-}
 
 function petStageOf(v: unknown): PetStage {
   return v === 1 || v === 2 || v === 3 ? v : 0;
@@ -258,7 +267,6 @@ export function parseMember(id: string, d: DocData): Member {
 }
 
 export function parseHero(id: string, d: DocData): Hero {
-  const gear = obj(d.gear);
   return {
     id,
     level: Math.max(1, num(d.level, 1)),
@@ -266,12 +274,9 @@ export function parseHero(id: string, d: DocData): Hero {
     gold: num(d.gold),
     stars: num(d.stars),
     courage: num(d.courage),
-    gear: {
-      weapon: gearTier(gear.weapon),
-      armor: gearTier(gear.armor),
-      helm: gearTier(gear.helm),
-      charm: gearTier(gear.charm),
-    },
+    gear: parseHeroGear(d.gear),
+    bag: parseGearBag(d.bag),
+    shards: num(d.shards),
     lifetimeChores: num(d.lifetimeChores),
     petStage: petStageOf(d.petStage),
     titles: strArray(d.titles),
@@ -303,7 +308,13 @@ export function parseCompletion(id: string, d: DocData): Completion {
     submittedAt: toMillis(d.submittedAt),
     decidedAt: toMillis(d.decidedAt),
     decidedBy: typeof d.decidedBy === 'string' ? d.decidedBy : null,
+    chest: parseChest(d.chest),
   };
+}
+
+function parseChest(v: unknown): ItemDrop | null {
+  const o = obj(v);
+  return isGearSlot(o.slot) && isItemTier(o.tier) ? { slot: o.slot, tier: o.tier } : null;
 }
 
 export function parseReward(id: string, d: DocData): Reward {

@@ -1,8 +1,12 @@
 import {
+  TIER_NAMES,
   applyAction,
   availableActions,
+  battleDrop,
   battleRewards,
   createBattle,
+  gearIcon,
+  gearName,
   type BattleAction,
   type BattleLogEntry,
   type BattleState,
@@ -30,6 +34,7 @@ import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
 import { useKids } from '@/lib/hooks';
 import { readAloud } from '@/lib/speech';
+import { TIER_COLOR } from '@/lib/heroArt';
 import { colors, font, space } from '@/theme/theme';
 
 const ACTION_UI: Record<BattleAction, { label: string; icon: string; tone: 'gold' | 'royal' | 'leaf' }> = {
@@ -87,6 +92,8 @@ function Battle({ active }: { active: ActiveBattle }) {
   const over = state.status !== 'open';
   const won = state.status === 'won';
   const rewards = battleRewards(active.monster, won);
+  // Same seed-based drop the server records, so it can show right away.
+  const drop = over ? battleDrop(active.seed, active.monster, won) : null;
 
   const sendFinish = useCallback(async () => {
     setFinish({ status: 'sending' });
@@ -104,10 +111,10 @@ function Battle({ active }: { active: ActiveBattle }) {
     sendFinish().catch(() => undefined);
     readAloud(
       won
-        ? `Victory! You beat ${active.monster.name}!`
+        ? `Victory! You beat ${active.monster.name}!${drop ? ` You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}!` : ''}`
         : `${active.monster.name} ran away this time. You still found ${rewards.gold} gold!`,
     );
-  }, [over, finish.status, sendFinish, won, active.monster.name, rewards.gold]);
+  }, [over, finish.status, sendFinish, won, active.monster.name, rewards.gold, drop]);
 
   const act = (action: BattleAction) => {
     if (over || animating) return;
@@ -217,8 +224,13 @@ function Battle({ active }: { active: ActiveBattle }) {
         <Card style={styles.center}>
           <Title kid>{won ? '🏆 Victory!' : '💨 It ran away!'}</Title>
           <Text style={styles.reward}>
-            +{rewards.xp} XP   +{rewards.gold} 🪙
+            +{rewards.xp} XP   +{rewards.gold} 🪙{rewards.shards > 0 ? `   +${rewards.shards} 💠` : ''}
           </Text>
+          {drop ? (
+            <Text style={[styles.reward, { color: TIER_COLOR[drop.tier] }]} accessibilityLabel={`You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}`}>
+              🎁 {gearIcon(drop.slot, drop.tier)} {gearName(drop.slot, drop.tier)} ({TIER_NAMES[drop.tier]})
+            </Text>
+          ) : null}
           <Text style={styles.note}>{won ? 'Amazing work, hero!' : 'Good try! Every battle makes you stronger.'}</Text>
           {finish.status === 'sending' ? <Text style={styles.note}>Saving your treasure...</Text> : null}
           {finish.status === 'error' ? (

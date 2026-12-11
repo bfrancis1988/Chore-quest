@@ -125,7 +125,7 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 ## App (Expo SDK 58)
 
 - expo-router, TypeScript strict, Zustand for UI state, `@react-native-firebase/{app,auth,firestore,functions,crashlytics}`, `react-native-purchases` (RevenueCat), `react-native-google-mobile-ads` (configured, ads gated), Reanimated 4 + `@shopify/react-native-skia` for battle effects, `lottie-react-native` for celebrations, `expo-speech` for read-aloud, `expo-camera` NOT used.
-- Identity: `ios.bundleIdentifier` and `android.package` = `com.base6997781ab84ba845360278dd.app`. Name "Chore Legends". Version 2.0.0.
+- Identity: `ios.bundleIdentifier` and `android.package` = `com.base6997781ab84ba845360278dd.app`. Name "Chore Legends". Version 3.0.0 (the App Store already has a 2.x version, so this release is 3.0).
 - Routes
   - `(onboarding)`: welcome → "I'm a parent" (Google / Apple / email sign-in) or "Join my family" (enter/scan pairing code) → create family (name, PIN, time zone) → add kids → pick starter chores by age band → done (first chore assigned in under 5 minutes).
   - `(parent)`: Today (pending approvals with Approve all, daily summary), Chores (list, add from starter packs or custom, difficulty, schedule, assignees, auto-approve), Rewards (Stars vault, redemption requests), Family (kids, weekly targets, rest days, pair device QR), Settings (PIN, Family Pass, ads switch info, privacy, delete family).
@@ -140,7 +140,7 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 - Start a battle with `checkBattleStart(hero, localDayId(now, tz), patrol)`.
 - Approving: `choreReward(d, { masteryMultiplier })` → `addCourage` (overflow to gold) → `applyRaidDamage` (store `applied`, set `defeatedAt` server timestamp when `defeatedNow`) → `updateMastery`; add `masteryTitle` only when `newlyMastered` and not already present.
 - Raid: a kid with no entry in `caps` deals 0; when a kid joins mid-week add `caps[mid] = raidDamageCap(target)`.
-- **Shards: not used in 2.0.0.** `battleRewards` returns them; ignore them (no wallet field). Gear is bought with Gold only.
+- **Shards (3.0):** battle wins, chore chests and salvage give Monster Shards (hero field `shards`); gear levels cost Gold and shards.
 - Weekdays 0 = Sunday. `levelForXp().toNext` is the size of the current level. Use `countMetDays(approvedDays, restDays)` then `weeklyGoalMet`. Validate time zones with `isValidTimeZone`.
 - Engine installs: inside the monorepo, use `npm install` at the repo root (workspaces). The engine must be built (`npm run -w @chore-legends/engine build`) before functions/app import it.
 

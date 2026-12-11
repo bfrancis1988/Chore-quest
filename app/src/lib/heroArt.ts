@@ -2,7 +2,7 @@
 // 1.x art by tools/art/build_hero_art.py (768 px, WebP). Stage 0 = base look, 1 = armored,
 // 2 = fully equipped. Metro needs static require() calls, so every file is listed here.
 
-import type { Gender, GearSlot, HeroClass } from '@chore-legends/engine';
+import type { Gender, GearSlot, GearTier, HeroClass } from '@chore-legends/engine';
 import type { ImageSourcePropType } from 'react-native';
 
 export type HeroArtKey = `${HeroClass}_${Gender}_${number}`;
@@ -72,10 +72,22 @@ export const CLASS_LABEL: Record<HeroClass, string> = {
 };
 
 export const SLOT_LABEL: Record<GearSlot, string> = {
+  helmet: 'Helmet',
   weapon: 'Weapon',
-  armor: 'Armor',
-  helm: 'Helm',
+  shield: 'Shield',
+  chest: 'Chest',
+  boots: 'Boots',
   charm: 'Charm',
+};
+
+/** Border and label colour for each tier (0 = starter). Common grey, Uncommon green, Rare blue, Epic purple, Legendary gold. */
+export const TIER_COLOR: Record<GearTier, string> = {
+  0: '#8C99A6',
+  1: '#6B7785',
+  2: '#2E7D32',
+  3: '#2747A8',
+  4: '#7B3FB5',
+  5: '#C48F00',
 };
 
 // Gear names and icons, and pet names and emoji, come from the content pack: use gearName,

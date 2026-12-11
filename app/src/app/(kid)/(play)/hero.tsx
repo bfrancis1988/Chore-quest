@@ -1,60 +1,24 @@
-import {
-  GEAR_PRICES,
-  GEAR_SLOTS,
-  PET_STAGE_NAMES,
-  checkGearPurchase,
-  gearIcon,
-  gearName,
-  levelForXp,
-  petEmoji,
-  type BuyableGearTier,
-  type GearSlot,
-} from '@chore-legends/engine';
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { GEAR_SLOTS, PET_STAGE_NAMES, gearIcon, gearName, levelForXp, petEmoji } from '@chore-legends/engine';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { BigButton } from '@/components/BigButton';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { KidScreen } from '@/components/KidScreen';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Card, Notice, Title } from '@/components/ui';
-import { api } from '@/lib/api';
-import { recordError } from '@/lib/crash';
-import { kidFriendlyError } from '@/lib/errors';
-import { CLASS_LABEL, SLOT_LABEL } from '@/lib/heroArt';
+import { CLASS_LABEL, SLOT_LABEL, TIER_COLOR } from '@/lib/heroArt';
 import type { Hero, Member } from '@/lib/models';
-import { readAloud } from '@/lib/speech';
-import { classPower, gearBonusLabel, petLine, statRows, tierStars } from '@/lib/stats';
+import { classPower, gearBonusLabel, petLine, pieceLine, statRows } from '@/lib/stats';
 import { colors, font, radius, space } from '@/theme/theme';
 
-function nextTier(tier: number): BuyableGearTier | null {
-  return tier === 0 ? 1 : tier === 1 ? 2 : tier === 2 ? 3 : null;
-}
-
 function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
-  const [busy, setBusy] = useState<GearSlot | null>(null);
-  const [error, setError] = useState<string | null>(null);
   if (!hero) return <Notice>Your hero is getting ready...</Notice>;
 
   const lvl = levelForXp(hero.xp);
   const rows = statRows(kid.heroClass, hero.level, hero.gear);
   const power = classPower(kid.heroClass, hero.level, hero.gear);
   const heroName = `${kid.nickname} the ${CLASS_LABEL[kid.heroClass]}`;
-
-  const buy = async (slot: GearSlot, tier: BuyableGearTier) => {
-    setBusy(slot);
-    setError(null);
-    try {
-      await api.buyGear({ memberId: kid.id, slot, tier });
-      readAloud(`You got the ${gearName(slot, tier)}!`);
-    } catch (e: unknown) {
-      recordError(e, 'kid.buyGear');
-      setError(kidFriendlyError(e));
-    } finally {
-      setBusy(null);
-    }
-  };
 
   return (
     <>
@@ -72,8 +36,8 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
             accessibilityLabel="Experience to the next level"
           />
         </View>
-        <Text style={styles.gold} accessibilityLabel={`You have ${hero.gold} gold`}>
-          🪙 {hero.gold} Gold
+        <Text style={styles.gold} accessibilityLabel={`You have ${hero.gold} gold and ${hero.shards} monster shards`}>
+          🪙 {hero.gold} Gold   💠 {hero.shards} Shards
         </Text>
       </Card>
 
@@ -87,11 +51,11 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
       <Card>
         <View style={styles.grid}>
           {rows.map((r) => (
-            <View key={r.key} style={styles.statTile} accessible accessibilityLabel={r.fromGear > 0 ? `${r.spoken}, ${r.fromGear} from gear` : r.spoken}>
+            <View key={r.key} style={styles.statTile} accessible accessibilityLabel={r.fromGear ? `${r.spoken}, ${r.fromGear} from gear` : r.spoken}>
               <Text style={styles.statIcon}>{r.icon}</Text>
               <Text style={styles.statValue}>{r.value}</Text>
               <Text style={styles.statLabel}>{r.label}</Text>
-              {r.fromGear > 0 ? <Text style={styles.fromGear}>+{r.fromGear} gear</Text> : null}
+              {r.fromGear ? <Text style={styles.fromGear}>{r.fromGear} gear</Text> : null}
             </View>
           ))}
         </View>
@@ -99,54 +63,29 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
       </Card>
 
       <Title kid>My Gear</Title>
-      <Text style={styles.note}>Gear costs Gold you earn on quests and adventures.</Text>
-      {error ? <Notice tone="warn">{error}</Notice> : null}
+      <Text style={styles.note}>Tap a slot to level it up, combine 3 spares into a better one, or shop.</Text>
       <View style={styles.grid}>
         {GEAR_SLOTS.map((slot) => {
-          const tier = hero.gear[slot];
-          const next = nextTier(tier);
-          const check = next ? checkGearPurchase(hero.gear, slot, next, hero.gold) : null;
-          const short = next ? GEAR_PRICES[next] - hero.gold : 0;
+          const piece = hero.gear[slot];
+          const spares = hero.bag[slot].reduce((a, b) => a + b, 0);
+          const canCombine = hero.bag[slot].some((n, i) => i < 4 && n >= 3);
           return (
-            <View
+            <Pressable
               key={slot}
-              style={styles.gearTile}
-              accessible={!check?.ok}
-              accessibilityLabel={`${SLOT_LABEL[slot]}: ${gearName(slot, tier)}, ${gearBonusLabel(slot, tier)}`}
+              accessibilityRole="button"
+              accessibilityLabel={`${SLOT_LABEL[slot]}: ${gearName(slot, piece.tier)}, ${pieceLine(piece)}, ${gearBonusLabel(slot, piece)}. ${spares} spare.`}
+              onPress={() => router.push({ pathname: '/gear', params: { slot } })}
+              style={({ pressed }) => [styles.gearTile, { borderColor: TIER_COLOR[piece.tier] }, pressed && styles.pressed]}
             >
               <Text style={styles.gearSlot}>{SLOT_LABEL[slot]}</Text>
-              <Text style={styles.gearIcon}>{gearIcon(slot, tier)}</Text>
+              <Text style={styles.gearIcon}>{gearIcon(slot, piece.tier)}</Text>
               <Text style={styles.gearName} numberOfLines={2}>
-                {gearName(slot, tier)}
+                {gearName(slot, piece.tier)}
               </Text>
-              <Text style={styles.stars} accessibilityLabel={`Level ${tier} of 3`}>
-                {tierStars(tier)}
-              </Text>
-              <Text style={styles.bonus}>{gearBonusLabel(slot, tier)}</Text>
-              {next && check?.ok ? (
-                <Text style={styles.next}>
-                  Next: {gearIcon(slot, next)} {gearName(slot, next)}
-                </Text>
-              ) : null}
-              {next ? (
-                check?.ok ? (
-                  <BigButton
-                    label={`${GEAR_PRICES[next]} 🪙`}
-                    accessibilityLabel={`Get ${gearName(slot, next)} for ${GEAR_PRICES[next]} gold`}
-                    tone="gold"
-                    busy={busy === slot}
-                    disabled={busy !== null}
-                    onPress={() => buy(slot, next)}
-                  />
-                ) : (
-                  <Text style={styles.note}>
-                    Next {gearIcon(slot, next)}: {short} more 🪙
-                  </Text>
-                )
-              ) : (
-                <Text style={styles.best}>Best gear! 🏆</Text>
-              )}
-            </View>
+              <Text style={[styles.tier, { color: TIER_COLOR[piece.tier] }]}>{pieceLine(piece)}</Text>
+              <Text style={styles.bonus}>{gearBonusLabel(slot, piece)}</Text>
+              {spares > 0 ? <Text style={styles.spares}>{canCombine ? `🔨 ${spares} spare: combine!` : `${spares} spare`}</Text> : null}
+            </Pressable>
           );
         })}
       </View>
@@ -176,7 +115,7 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
   );
 }
 
-/** Hero stats page: portrait, level, stats (with what gear adds), class power, gear and shop, pet, titles. */
+/** Hero stats page: portrait, level, stats (with what gear adds), class power, 6 gear slots (tap for the gear screen), pet, titles. */
 export default function HeroScreen() {
   return <KidScreen>{(kid, hero) => <HeroPage kid={kid} hero={hero} />}</KidScreen>;
 }
@@ -213,10 +152,10 @@ const styles = StyleSheet.create({
   gearSlot: { fontSize: font.small, fontWeight: '900', color: colors.inkSoft, textTransform: 'uppercase' },
   gearIcon: { fontSize: 44 },
   gearName: { fontSize: font.body, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  stars: { fontSize: font.large, color: colors.goldDark, letterSpacing: 2 },
+  tier: { fontSize: font.small, fontWeight: '900' },
+  spares: { fontSize: font.small, fontWeight: '900', color: colors.royalDark },
+  pressed: { opacity: 0.8 },
   bonus: { fontSize: font.small, fontWeight: '800', color: colors.leafDark },
-  best: { fontSize: font.body, fontWeight: '900', color: colors.goldDark },
-  next: { fontSize: font.small, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   note: { fontSize: font.body, fontWeight: '700', color: colors.inkSoft, textAlign: 'center' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   petEmoji: { fontSize: 56 },

@@ -1,6 +1,6 @@
 {
   "name": "@chore-legends/engine",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Chore Legends 2.0 game rules: rewards, progression, battles, raids, content. Pure TypeScript, no runtime dependencies.",
   "license": "UNLICENSED",
