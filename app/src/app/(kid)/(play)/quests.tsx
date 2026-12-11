@@ -1,4 +1,6 @@
-import { gearIcon, gearName, type ItemDrop } from '@chore-legends/engine';
+import { gearName, type ItemDrop } from '@chore-legends/engine';
+
+import { GearIcon } from '@/components/GearIcon';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
@@ -78,9 +80,10 @@ function QuestCard({ chore, state, chest, onDone }: { chore: Chore; state: Quest
           <Text style={styles.state}>{STATE_TEXT[state]}</Text>
         )}
         {state === 'approved' && chest ? (
-          <Text style={styles.state} accessibilityLabel={`Treasure chest! You found a ${gearName(chest.slot, chest.tier)}`}>
-            🎁 Treasure chest! {gearIcon(chest.slot, chest.tier)} {gearName(chest.slot, chest.tier)}
-          </Text>
+          <View style={styles.chest} accessible accessibilityLabel={`Treasure chest! You found a ${gearName(chest.slot, chest.tier)}`}>
+            <GearIcon slot={chest.slot} tier={chest.tier} size={44} />
+            <Text style={styles.state}>🎁 Treasure chest! {gearName(chest.slot, chest.tier)}</Text>
+          </View>
         ) : null}
       </IconCard>
     </Animated.View>
@@ -239,6 +242,7 @@ export default function Quests() {
 }
 
 const styles = StyleSheet.create({
+  chest: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md },
   intro: { fontSize: font.large, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   state: { fontSize: font.large, fontWeight: '800', color: colors.ink, textAlign: 'center' },

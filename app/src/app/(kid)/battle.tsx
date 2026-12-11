@@ -5,7 +5,6 @@ import {
   battleDrop,
   battleRewards,
   createBattle,
-  gearIcon,
   gearName,
   type BattleAction,
   type BattleLogEntry,
@@ -34,6 +33,7 @@ import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
 import { useKids } from '@/lib/hooks';
 import { readAloud } from '@/lib/speech';
+import { GearIcon } from '@/components/GearIcon';
 import { TIER_COLOR } from '@/lib/heroArt';
 import { colors, font, space } from '@/theme/theme';
 
@@ -227,9 +227,12 @@ function Battle({ active }: { active: ActiveBattle }) {
             +{rewards.xp} XP   +{rewards.gold} 🪙{rewards.shards > 0 ? `   +${rewards.shards} 💠` : ''}
           </Text>
           {drop ? (
-            <Text style={[styles.reward, { color: TIER_COLOR[drop.tier] }]} accessibilityLabel={`You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}`}>
-              🎁 {gearIcon(drop.slot, drop.tier)} {gearName(drop.slot, drop.tier)} ({TIER_NAMES[drop.tier]})
-            </Text>
+            <View accessible accessibilityLabel={`You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}`}>
+              <GearIcon slot={drop.slot} tier={drop.tier} size={120} />
+              <Text style={[styles.reward, { color: TIER_COLOR[drop.tier] }]}>
+                🎁 {gearName(drop.slot, drop.tier)} ({TIER_NAMES[drop.tier]})
+              </Text>
+            </View>
           ) : null}
           <Text style={styles.note}>{won ? 'Amazing work, hero!' : 'Good try! Every battle makes you stronger.'}</Text>
           {finish.status === 'sending' ? <Text style={styles.note}>Saving your treasure...</Text> : null}

@@ -1,4 +1,6 @@
-import { GEAR_SLOTS, PET_STAGE_NAMES, gearIcon, gearName, levelForXp, petEmoji } from '@chore-legends/engine';
+import { GEAR_SLOTS, PET_STAGE_NAMES, gearName, levelForXp, petEmoji } from '@chore-legends/engine';
+
+import { GearIcon } from '@/components/GearIcon';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -78,7 +80,7 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
               style={({ pressed }) => [styles.gearTile, { borderColor: TIER_COLOR[piece.tier] }, pressed && styles.pressed]}
             >
               <Text style={styles.gearSlot}>{SLOT_LABEL[slot]}</Text>
-              <Text style={styles.gearIcon}>{gearIcon(slot, piece.tier)}</Text>
+              <GearIcon slot={slot} tier={piece.tier} size={88} />
               <Text style={styles.gearName} numberOfLines={2}>
                 {gearName(slot, piece.tier)}
               </Text>
@@ -150,7 +152,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.parchment,
   },
   gearSlot: { fontSize: font.small, fontWeight: '900', color: colors.inkSoft, textTransform: 'uppercase' },
-  gearIcon: { fontSize: 44 },
   gearName: { fontSize: font.body, fontWeight: '900', color: colors.ink, textAlign: 'center' },
   tier: { fontSize: font.small, fontWeight: '900' },
   spares: { fontSize: font.small, fontWeight: '900', color: colors.royalDark },

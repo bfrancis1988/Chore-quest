@@ -64,3 +64,12 @@ fire-crystal staff as an Epic weapon for mages) can come with the character coll
 
 **Files:** export each card as PNG into Drive `Chore legends/Gear images/{slot}_{tier}.png`
 (tier 1-5). A build script like `build_hero_art.py` will resize them to WebP for the app.
+
+## Gear cards in the app (Dec 10, 2026)
+
+All 30 cards are done: 14 from Gemini (2048 px) and 16 from Canva (1264 px, Lion Shield as the style example).
+Originals live in Drive `Chore legends/Gear images/` (the old 1.x gear art is in `Gear images/1x/`).
+To change a card, replace its file in Drive, then run
+`python3 tools/art/build_gear_art.py "<Gear images folder>"`, which writes `app/assets/gear/*.webp`
+(512 px) and the generated `app/src/lib/gearArt.ts`. Screens show cards through `components/GearIcon.tsx`;
+starter gear (tier 0) keeps its emoji.

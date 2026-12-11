@@ -4,7 +4,6 @@ import {
   SALVAGE_SHARDS,
   SHOP_PRICE,
   TIER_NAMES,
-  gearIcon,
   gearName,
   isGearSlot,
   levelCap,
@@ -23,6 +22,7 @@ import { Card, Notice, Title } from '@/components/ui';
 import { api, type GearActionInput } from '@/lib/api';
 import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
+import { GearIcon } from '@/components/GearIcon';
 import { SLOT_LABEL, TIER_COLOR } from '@/lib/heroArt';
 import type { Hero, Member } from '@/lib/models';
 import { readAloud } from '@/lib/speech';
@@ -103,7 +103,7 @@ function GearPage({ kid, hero, slot }: { kid: Member; hero: Hero | null; slot: G
       {error ? <Notice tone="warn">{error}</Notice> : null}
 
       <Card style={[styles.center, { borderColor: TIER_COLOR[piece.tier], borderWidth: 3 }]}>
-        <Text style={styles.bigIcon}>{gearIcon(slot, piece.tier)}</Text>
+        <GearIcon slot={slot} tier={piece.tier} size={168} />
         <Text style={styles.name}>{gearName(slot, piece.tier)}</Text>
         <Text style={[styles.tier, { color: TIER_COLOR[piece.tier] }]}>{pieceLine(piece)}</Text>
         <Text style={styles.bonus}>{gearBonusLabel(slot, piece)}</Text>
@@ -122,7 +122,7 @@ function GearPage({ kid, hero, slot }: { kid: Member; hero: Hero | null; slot: G
           return (
             <Card key={t} style={[styles.spare, { borderColor: TIER_COLOR[t], borderWidth: 3 }]}>
               <View style={styles.spareHead}>
-                <Text style={styles.spareIcon}>{gearIcon(slot, t)}</Text>
+                <GearIcon slot={slot} tier={t} size={72} />
                 <View style={styles.spareText}>
                   <Text style={styles.name}>{gearName(slot, t)}</Text>
                   <Text style={[styles.tier, { color: TIER_COLOR[t] }]}>
@@ -174,7 +174,7 @@ function GearPage({ kid, hero, slot }: { kid: Member; hero: Hero | null; slot: G
 
       <Title kid>Shop</Title>
       <Card style={styles.center}>
-        <Text style={styles.spareIcon}>{gearIcon(slot, 1)}</Text>
+        <GearIcon slot={slot} tier={1} size={96} />
         <Text style={styles.name}>{gearName(slot, 1)}</Text>
         <Text style={[styles.tier, { color: TIER_COLOR[1] }]}>Common</Text>
         {hero.gold >= SHOP_PRICE ? (
@@ -214,7 +214,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   wallet: { fontSize: font.large, fontWeight: '900', color: colors.goldDark },
   center: { alignItems: 'center', gap: space.sm },
-  bigIcon: { fontSize: 72 },
   name: { fontSize: font.large, fontWeight: '900', color: colors.ink, textAlign: 'center' },
   tier: { fontSize: font.body, fontWeight: '900' },
   bonus: { fontSize: font.body, fontWeight: '800', color: colors.leafDark },
@@ -222,7 +221,6 @@ const styles = StyleSheet.create({
   note: { fontSize: font.body, fontWeight: '700', color: colors.inkSoft, textAlign: 'center' },
   spare: { gap: space.md, borderRadius: radius.lg },
   spareHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  spareIcon: { fontSize: 44 },
   spareText: { flex: 1 },
   actions: { gap: space.sm },
 });
