@@ -175,3 +175,15 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 - **Cost limits.** `functions/src/globalOptions.ts` caps every function at 5 instances, 256 MiB, concurrency 40. A unit test checks every exported function.
 - **Read budget.** Kid and parent screens listen only to small collections (family, members, heroes, chores, rewards), today's or this week's completions (by period), open reward requests (`status == 'requested'`), the current raid and config. Ledger, battles and history are never listened to. Rough cost per device per app open: about 20 + 2 per kid + chores due today. Identical listeners share one watch in the Firestore SDK.
 - **Over-the-air updates.** `expo-updates` is installed; `updates.url` is set from `EAS_PROJECT_ID`. Build profiles use channels development, preview and production. `runtimeVersion` follows the app version, so an update only reaches builds of the same version.
+
+## Gear 3.0 notes (Dec 10, 2026)
+
+- **Slots:** helmet, weapon, shield, chest, boots, charm. Weapon +attack, shield +defense, chest and helmet +health, boots +lucky-hit chance, charm +skill. Pre-3.0 `armor` reads as chest and `helm` as helmet.
+- **Tiers:** 1 Common, 2 Uncommon, 3 Rare, 4 Epic, 5 Legendary (0 = starter, nothing found). Three spare items of a tier combine into one of the next.
+- **Levels:** each slot has a level 1-10 that stays when a better item is equipped. Only levels up to `levelCap(tier)` = 2 × tier count. Each level adds 10% to the item's bonus. Level L to L+1 costs 40 × L Gold and 4 × L Monster Shards.
+- **Sources:** Gold shop sells Common items (120 Gold, any slot). Battle wins drop an item from the battle seed (bosses always: Common in chapters 1-2, Uncommon in 3-4, Rare in 5; regular monsters 30%, Common). Every 5th approved chore opens a treasure chest: one Common item plus 2 shards. Salvage turns a spare into shards (2, 6, 18, 54, 162 by tier). New items auto-equip when better than the slot's item.
+- **Hero doc:** `gear: {slot: {tier, level}}`, `bag: {slot: [c1..c5]}`, `shards`. Read with `parseHeroGear` / `parseGearBag`; write with `gearFields` / `bagFields` (engine).
+- **Callable:** `gearAction { memberId, action: 'buy'|'equip'|'combine'|'levelUp'|'salvage', slot, tier?, count? }` replaces `buyGear`. `finishBattle` returns and stores `rewards.shards` and `drop`. Approved completions store `chest`.
+- **Monster scaling:** the reference hero has `expectedGearPiece(level, chapterTier)` in every slot: a level curve (`EXPECTED_GEAR_BY_LEVEL`) or the chapter floor (`CHAPTER_GEAR_FLOOR`), whichever is stronger. Monster HP allows for half the expected boots crit.
+- **Measured pacing** (keen kid, difficulty 2, 2 battles a day): at 4 chores a day, full Common set day 4, Uncommon 13, Rare 33, Epic 77, Legendary 163; at 1 chore a day, Rare 70 and Legendary 263. Keen kids lose under 2% of fights; kids who never manage gear lose at most 25% over a year (balance guard).
+- **Version:** 3.0.0. App Store Connect already holds 2.x builds.
