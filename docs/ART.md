@@ -73,3 +73,14 @@ To change a card, replace its file in Drive, then run
 `python3 tools/art/build_gear_art.py "<Gear images folder>"`, which writes `app/assets/gear/*.webp`
 (512 px) and the generated `app/src/lib/gearArt.ts`. Screens show cards through `components/GearIcon.tsx`;
 starter gear (tier 0) keeps its emoji.
+
+## Island map art (Dec 10, 2026)
+
+All 32 pieces were made in Canva on Dec 10, 2026, with two hero portraits as the style example: 15 island paintings
+(896 x 1776, beach at the bottom, dock at the top), 15 boss portraits (funny, never scary; Captain Crumbbeard
+redone without skulls), the sea chart and the Clean Sweep (cut out to `ship_transparent.png`). Originals live in
+Drive `Chore legends/Map art/`. To change one, replace its file there and run
+`python3 tools/art/build_map_art.py "<Map art folder>"`, which writes `app/assets/map/*.webp` and the generated
+`app/src/lib/mapArt.ts`. The Adventure tab shows each island's painting behind its trail (dock at the top), boss
+portraits on boss stops and story cards, the ship on the sail meter and the chart on the sea chart screen.
+New islands without art keep the sea-colour and emoji look.
