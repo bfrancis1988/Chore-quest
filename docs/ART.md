@@ -43,10 +43,21 @@ Base44 before it is cancelled.**
 
 That is 30 cards (6 slots × 5 tiers), plus 6 optional starter cards.
 
-**Prompt template** (for an image tool, one card at a time):
-> A single [ITEM NAME], [one-line look], centred on a square game item card. Painted cartoon fantasy
-> style for kids, bold dark outlines, bright highlights. Ornate [FRAME] filigree frame around the edge,
-> soft [BACKGROUND] cosmic swirl behind the item. No text, no hands, no characters.
+**How the cards are made (tested Dec 10, 2026):** Gemini Pro (Nano Banana) in Brad's Chrome, one card per
+chat. Upload a 1.x card (for example the knight lion armor) as the style reference, then send the prompt
+below. The test Common "Iron Helm" card matched the 1.x style closely: same painted cartoon look and
+filigree frame, recoloured iron grey on a blue swirl. Other tools checked: the Canva connector can also
+generate images (text or a reference image) as a backup; no skill or repo had an image generator;
+Emerald Crown's `scripts/generate-asset-manifest.ts` is a good pattern for wiring many card images into
+the app. Downloads land in Brad's Downloads folder; move them to Drive `Chore legends/Gear images/`.
+
+**Prompt template** (one card at a time):
+> Create a new image in exactly the same art style as the reference card I uploaded: a square 1:1 game
+> item card, painted cartoon fantasy style for kids, bold dark outlines, bright highlights, the item
+> centred and filling about 70% of the card, an ornate filigree frame around the edge, and a soft cosmic
+> swirl background behind the item. This card shows a single [ITEM NAME]: [one-line look, friendly and
+> kid-appropriate]. For this card the frame is [FRAME] and the background swirl is [BACKGROUND].
+> No text, no hands, no characters, only the [item].
 
 **Later:** the 1.x cards are class-themed. Class "signature" items (for example the mage's
 fire-crystal staff as an Epic weapon for mages) can come with the character collection in 3.3.
