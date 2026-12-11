@@ -3,13 +3,23 @@ import type { ImageSourcePropType } from 'react-native';
 
 /** Regular monster portraits by monster id. */
 export const MONSTER_IMAGES: Readonly<Record<string, ImageSourcePropType>> = {
+  'crumb-gull': require('../../assets/monsters/monster_crumb-gull.webp'),
   'dish-ghost': require('../../assets/monsters/monster_dish-ghost.webp'),
   'dust-bunny': require('../../assets/monsters/monster_dust-bunny.webp'),
+  'laundry-lint': require('../../assets/monsters/monster_laundry-lint.webp'),
+  'leaf-pile-gremlin': require('../../assets/monsters/monster_leaf-pile-gremlin.webp'),
+  'muddy-boot-beetle': require('../../assets/monsters/monster_muddy-boot-beetle.webp'),
   'puddle-pup': require('../../assets/monsters/monster_puddle-pup.webp'),
+  'sand-skitter': require('../../assets/monsters/monster_sand-skitter.webp'),
+  'sticky-barnacle': require('../../assets/monsters/monster_sticky-barnacle.webp'),
 };
 
 /** Mini boss portraits by `${islandId}:${stopId}`. */
 export const MINI_BOSS_IMAGES: Readonly<Record<string, ImageSourcePropType>> = {
+  'crumbcove:canteen-mimic': require('../../assets/monsters/mini_crumbcove_canteen-mimic.webp'),
+  'crumbcove:gull-gang-boss': require('../../assets/monsters/mini_crumbcove_gull-gang-boss.webp'),
   'hearthhaven:dust-devil': require('../../assets/monsters/mini_hearthhaven_dust-devil.webp'),
   'hearthhaven:grand-dust-bunny': require('../../assets/monsters/mini_hearthhaven_grand-dust-bunny.webp'),
+  'mossbrook-glen:lint-lord': require('../../assets/monsters/mini_mossbrook-glen_lint-lord.webp'),
+  'mossbrook-glen:sock-thief': require('../../assets/monsters/mini_mossbrook-glen_sock-thief.webp'),
 };
