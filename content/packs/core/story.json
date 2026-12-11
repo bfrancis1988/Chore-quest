@@ -1,0 +1,1106 @@
+{
+  "arcs": [
+    {
+      "id": "great-muddle",
+      "name": "The Great Muddle",
+      "seas": [
+        "hearth-sea",
+        "sunscorch-sea",
+        "frostbite-sea",
+        "murkwater-sea",
+        "stormcrown-sea"
+      ],
+      "ending": "All 15 Hearth Stones glow bright, and the islands come back together. The Kingdom of Hearth is warm and cozy again. You did it, hero! You are a true Legend. Keep doing good jobs, because new adventures are coming."
+    }
+  ],
+  "seas": [
+    {
+      "id": "hearth-sea",
+      "name": "The Hearth Sea",
+      "opening": "Long ago, every home in the Kingdom of Hearth was warm and cozy. Then grumpy Lord Clutterbane cast a big messy spell, and the kingdom broke into islands! Its 15 glowing Hearth Stones were lost. Hop aboard our ship, the Clean Sweep. Every job you do fills our sail.",
+      "islands": [
+        "hearthhaven",
+        "mossbrook-glen",
+        "crumbcove"
+      ]
+    },
+    {
+      "id": "sunscorch-sea",
+      "name": "The Sunscorch Sea",
+      "opening": "Whew, it is hot out here! The Sunscorch Sea has deserts, fire palms and a glass tower. Drink some water, hero, and keep filling that sail!",
+      "islands": [
+        "dune-wastes",
+        "ember-oasis",
+        "mirage-spire"
+      ]
+    },
+    {
+      "id": "frostbite-sea",
+      "name": "The Frostbite Sea",
+      "opening": "Brrr! The Frostbite Sea is full of snow and ice. Bundle up, hero. Every job you do keeps our sail full and our hearts warm.",
+      "islands": [
+        "frostpeak-hold",
+        "snowdrift-hollow",
+        "aurora-reach"
+      ]
+    },
+    {
+      "id": "murkwater-sea",
+      "name": "The Murkwater Sea",
+      "opening": "The Murkwater Sea is muddy and misty. Splish, splash! Stay brave, hero. You are getting stronger with every job you do.",
+      "islands": [
+        "shadow-swamp",
+        "sunken-ruins",
+        "tangled-wood"
+      ]
+    },
+    {
+      "id": "stormcrown-sea",
+      "name": "The Stormcrown Sea",
+      "opening": "Thunder booms over the Stormcrown Sea! Lord Clutterbane's castle is out here somewhere. You have come so far, hero. Let's finish this!",
+      "islands": [
+        "volcanic-rift",
+        "sky-citadel",
+        "dragonspire"
+      ]
+    }
+  ],
+  "islands": [
+    {
+      "id": "hearthhaven",
+      "name": "Hearthhaven",
+      "sea": "hearth-sea",
+      "place": "Harbor town, home of the guild hall",
+      "branch": "The Dust Witch was the town's kind helper until the Great Muddle. Climb from the harbor to the guild hall and free her.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Welcome to Hearthhaven, home of the Guild of Legends! But oh no, dust is everywhere. Achoo!"
+        },
+        {
+          "id": "harbor",
+          "kind": "level",
+          "name": "The Harbor",
+          "card": "Little dust mites are hiding in the fishing nets. Shake, shake! Shoo them out, hero."
+        },
+        {
+          "id": "bakery",
+          "kind": "level",
+          "name": "The Bakery",
+          "card": "Flour clouds fill the bakery. Puff! Clear the air so the baker can bake."
+        },
+        {
+          "id": "dust-devil",
+          "kind": "mini-boss",
+          "name": "Dust Devil",
+          "card": "A Dust Devil is spinning through town! Stop it before it blows dust in every window."
+        },
+        {
+          "id": "market-street",
+          "kind": "level",
+          "name": "Market Street",
+          "card": "Cobwebs cover the market stalls, and a grumpy spider is spinning more! Brush them away."
+        },
+        {
+          "id": "old-well",
+          "kind": "level",
+          "name": "The Old Well",
+          "card": "Dust bunnies are hopping around the old well. Hop, hop! Round them up."
+        },
+        {
+          "id": "grand-dust-bunny",
+          "kind": "mini-boss",
+          "name": "Grand Dust Bunny",
+          "card": "The Grand Dust Bunny is the biggest fluff ball ever. Hop to it, hero!"
+        },
+        {
+          "id": "guild-hall-steps",
+          "kind": "level",
+          "name": "The Guild Hall Steps",
+          "card": "The guild hall steps are almost clean. Just a few more dust puffs, then the Dust Witch!"
+        },
+        {
+          "id": "dust-witch",
+          "kind": "boss",
+          "name": "The Dust Witch",
+          "card": "The Dust Witch sweeps dust into houses. Swoosh! Show her how a broom is really used."
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Dust Witch is the kind town helper again. \"Thank you, hero!\" She gives you Hearth Stone number 1. Fill the sail, and away we go!"
+        }
+      ]
+    },
+    {
+      "id": "mossbrook-glen",
+      "name": "Mossbrook Glen",
+      "sea": "hearth-sea",
+      "place": "Forest village of treehouses",
+      "branch": "The Laundry Monster was the glen's tidy washing spirit. Climb the treehouse paths and sort it out.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Mossbrook Glen has treehouses high in the trees. But what is that smell? Stinky socks!"
+        },
+        {
+          "id": "rope-bridge",
+          "kind": "level",
+          "name": "The Rope Bridge",
+          "card": "Smelly socks hang all over the rope bridge. Pee-yew! Pluck them off, hero."
+        },
+        {
+          "id": "mushroom-ring",
+          "kind": "level",
+          "name": "The Mushroom Ring",
+          "card": "Grumpy little mushrooms are hiding socks under their caps. Peek under and find them!"
+        },
+        {
+          "id": "sock-thief",
+          "kind": "mini-boss",
+          "name": "Sock Thief",
+          "card": "The Sock Thief took one sock from every pair. Get them back, hero!"
+        },
+        {
+          "id": "big-oak",
+          "kind": "level",
+          "name": "The Big Oak",
+          "card": "Shirts are stuck high in the big oak tree. Climb up, hero!"
+        },
+        {
+          "id": "washing-stream",
+          "kind": "level",
+          "name": "The Washing Stream",
+          "card": "The stream is full of soap bubbles. Pop, pop, pop! Pop them all."
+        },
+        {
+          "id": "lint-lord",
+          "kind": "mini-boss",
+          "name": "Lint Lord",
+          "card": "The Lint Lord is made of fuzzy lint. Brush him away!"
+        },
+        {
+          "id": "treehouse-gate",
+          "kind": "level",
+          "name": "The Treehouse Gate",
+          "card": "Muddy pants are blocking the gate. Shake them out! The Laundry Monster is close."
+        },
+        {
+          "id": "laundry-monster",
+          "kind": "boss",
+          "name": "The Laundry Monster",
+          "card": "A giant pile of dirty clothes is walking around! It is the Laundry Monster. Sort it out!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Laundry Monster is now a friendly basket that folds clothes. Fold, fold, hooray! It gives you Hearth Stone number 2. On to the sea."
+        }
+      ]
+    },
+    {
+      "id": "crumbcove",
+      "name": "Crumbcove",
+      "sea": "hearth-sea",
+      "place": "Beach caves and a pirate dock",
+      "branch": "Captain Crumbbeard once kept the cove shipshape. Follow the beach up to the pirate dock and clean up his crumbs.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Ahoy! Crumbcove has sandy beaches and a pirate dock. But crumbs cover every table."
+        },
+        {
+          "id": "sandy-beach",
+          "kind": "level",
+          "name": "Sandy Beach",
+          "card": "Crumbs are all over the beach, and the crabs love them. Click, click! Sweep the sand."
+        },
+        {
+          "id": "sea-caves",
+          "kind": "level",
+          "name": "The Sea Caves",
+          "card": "Echo, echo! Sticky jam covers the cave walls. Wipe them clean, hero."
+        },
+        {
+          "id": "canteen-mimic",
+          "kind": "mini-boss",
+          "name": "Canteen Mimic",
+          "card": "That canteen has teeth! It is a Canteen Mimic. Careful, hero!"
+        },
+        {
+          "id": "tide-pools",
+          "kind": "level",
+          "name": "The Tide Pools",
+          "card": "Little fish are swimming in cracker crumbs. Splash! Help them swim free."
+        },
+        {
+          "id": "lighthouse",
+          "kind": "level",
+          "name": "The Lighthouse",
+          "card": "Greasy fingerprints cover the lighthouse glass. Shine it up so the light can glow!"
+        },
+        {
+          "id": "gull-gang-boss",
+          "kind": "mini-boss",
+          "name": "Gull Gang Boss",
+          "card": "The Gull Gang Boss and his seagulls steal snacks. Squawk! Shoo them away!"
+        },
+        {
+          "id": "pirate-dock",
+          "kind": "level",
+          "name": "The Pirate Dock",
+          "card": "Crumby plates are stacked on every barrel. Clear them away. The captain is coming!"
+        },
+        {
+          "id": "captain-crumbbeard",
+          "kind": "boss",
+          "name": "Captain Crumbbeard",
+          "card": "Captain Crumbbeard is a crab pirate who leaves crumbs everywhere. Clean up this cove!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "Captain Crumbbeard says sorry and helps wipe every table. He gives you Hearth Stone number 3. A new sea waits for us!"
+        }
+      ]
+    },
+    {
+      "id": "dune-wastes",
+      "name": "The Dune Wastes",
+      "sea": "sunscorch-sea",
+      "place": "Desert of pyramids and oases",
+      "branch": "The Scorpion King once guarded the cool oases. Cross the hot dunes and stop his sandy tricks.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Sand, sand, everywhere! The Dune Wastes have tall pyramids and cool oases. But why is there sand in everyone's shoes?"
+        },
+        {
+          "id": "hot-dunes",
+          "kind": "level",
+          "name": "The Hot Dunes",
+          "card": "The sand is hot. Hop, hop, ouch! Little sand beetles are tossing sand at you. Dodge them!"
+        },
+        {
+          "id": "camel-stop",
+          "kind": "level",
+          "name": "The Camel Stop",
+          "card": "The camels have sand in their shoes too! Shake each one out, hero."
+        },
+        {
+          "id": "heat-wraith",
+          "kind": "mini-boss",
+          "name": "Heat Wraith",
+          "card": "A Heat Wraith makes everything too hot. Cool it down, hero!"
+        },
+        {
+          "id": "little-pyramid",
+          "kind": "level",
+          "name": "The Little Pyramid",
+          "card": "The little pyramid is full of sand and cobwebs. Sweep a path inside!"
+        },
+        {
+          "id": "oasis",
+          "kind": "level",
+          "name": "The Oasis",
+          "card": "Splash! The cool oasis pond is full of sand. Scoop it out so everyone can drink."
+        },
+        {
+          "id": "sandstorm-sprite",
+          "kind": "mini-boss",
+          "name": "Sandstorm Sprite",
+          "card": "The Sandstorm Sprite blows sand around. Whoosh! Catch that little sprite!"
+        },
+        {
+          "id": "big-pyramid",
+          "kind": "level",
+          "name": "The Big Pyramid",
+          "card": "Sand pours down the big pyramid steps. Climb, hero, climb! The Scorpion King is at the top."
+        },
+        {
+          "id": "scorpion-king",
+          "kind": "boss",
+          "name": "The Scorpion King",
+          "card": "The Scorpion King hides sand in every shoe. Shake, shake! Stop his sandy tricks!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Scorpion King shakes out every shoe and says sorry. He gives you Hearth Stone number 4. Sail on, hero!"
+        }
+      ]
+    },
+    {
+      "id": "ember-oasis",
+      "name": "Ember Oasis",
+      "sea": "sunscorch-sea",
+      "place": "Hot springs and fire palms",
+      "branch": "The Burnt-Toast Djinn was the island's happy cook. Climb past the warm springs and save breakfast.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Ember Oasis has warm springs and fire palm trees. Sniff, sniff. Something is burning!"
+        },
+        {
+          "id": "warm-springs",
+          "kind": "level",
+          "name": "The Warm Springs",
+          "card": "Bubble, bubble! The warm springs are full of burnt crusts. Fish them out, hero."
+        },
+        {
+          "id": "fire-palm-grove",
+          "kind": "level",
+          "name": "The Fire Palm Grove",
+          "card": "Smoky coconuts fall from the fire palms. Bonk! Catch them before they roll away."
+        },
+        {
+          "id": "fire-bat",
+          "kind": "mini-boss",
+          "name": "Fire Bat",
+          "card": "A Fire Bat is flapping around the kitchen. Flap, flap! Shoo it out!"
+        },
+        {
+          "id": "pancake-hut",
+          "kind": "level",
+          "name": "The Pancake Hut",
+          "card": "Every pancake is stuck to the pan. Flip, flip! Scrape them free."
+        },
+        {
+          "id": "smoky-path",
+          "kind": "level",
+          "name": "The Smoky Path",
+          "card": "Smoke is everywhere. Cough, cough! Fan it away, hero."
+        },
+        {
+          "id": "cinder-worm",
+          "kind": "mini-boss",
+          "name": "Cinder Worm",
+          "card": "The Cinder Worm wiggles through the warm ashes. Wiggle it away!"
+        },
+        {
+          "id": "golden-lamp",
+          "kind": "level",
+          "name": "The Golden Lamp",
+          "card": "A big golden lamp sits on the hill, puffing black smoke. Rub, rub! Who lives in there?"
+        },
+        {
+          "id": "burnt-toast-djinn",
+          "kind": "boss",
+          "name": "The Burnt-Toast Djinn",
+          "card": "Poof! The Burnt-Toast Djinn burns every breakfast. No more black toast!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Djinn makes perfect golden toast for everyone. Yum! He gives you Hearth Stone number 5. On to the next island."
+        }
+      ]
+    },
+    {
+      "id": "mirage-spire",
+      "name": "Mirage Spire",
+      "sea": "sunscorch-sea",
+      "place": "Glass tower in the sand",
+      "branch": "The Mirror Mimic once kept the glass tower sparkling. Climb the tower and make every window shine.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "A tall glass tower sparkles in the sand. But every window is smudgy and sticky!"
+        },
+        {
+          "id": "glass-gate",
+          "kind": "level",
+          "name": "The Glass Gate",
+          "card": "Sticky handprints cover the glass gate. Who did that? Wipe, wipe, hero!"
+        },
+        {
+          "id": "sand-stairs",
+          "kind": "level",
+          "name": "The Sand Stairs",
+          "card": "Sand blows up the tower stairs and makes the glass cloudy. Sweep it down!"
+        },
+        {
+          "id": "glass-golem",
+          "kind": "mini-boss",
+          "name": "Glass Golem",
+          "card": "The Glass Golem is made of dirty windows. Make it shine!"
+        },
+        {
+          "id": "hall-of-windows",
+          "kind": "level",
+          "name": "The Hall of Windows",
+          "card": "So many windows, and all of them smudgy! Squeak, squeak! Polish them one by one."
+        },
+        {
+          "id": "rainbow-room",
+          "kind": "level",
+          "name": "The Rainbow Room",
+          "card": "Sunlight makes rainbows here, but the glass is too dirty. Clean it and see the colors!"
+        },
+        {
+          "id": "shimmer-snake",
+          "kind": "mini-boss",
+          "name": "Shimmer Snake",
+          "card": "The Shimmer Snake leaves sticky trails on the glass. Hiss! Wipe them clean!"
+        },
+        {
+          "id": "mirror-maze",
+          "kind": "level",
+          "name": "The Mirror Maze",
+          "card": "So many mirrors! Which one is the real you? Clean them all and find the way out."
+        },
+        {
+          "id": "mirror-mimic",
+          "kind": "boss",
+          "name": "The Mirror Mimic",
+          "card": "The Mirror Mimic copies everything you do, and it smudges every mirror. Can you outsmart it?"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "Every window sparkles now. Look, you can see the whole sea! The Mirror Mimic gives you Hearth Stone number 6 and waves goodbye."
+        }
+      ]
+    },
+    {
+      "id": "frostpeak-hold",
+      "name": "Frostpeak Hold",
+      "sea": "frostbite-sea",
+      "place": "Mountain fortress in the snow",
+      "branch": "The Frost Giant ran the castle kitchen. Climb the snowy mountain and melt the frozen dish towers.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "A big castle sits high on a snowy mountain. Inside, the dirty dishes are frozen into tall towers!"
+        },
+        {
+          "id": "snowy-path",
+          "kind": "level",
+          "name": "The Snowy Path",
+          "card": "Snowballs are rolling down the path. Duck! Jump! Keep climbing, hero."
+        },
+        {
+          "id": "ice-bridge",
+          "kind": "level",
+          "name": "The Ice Bridge",
+          "card": "The ice bridge is slippery, and frozen spoons are stuck in it. Slide carefully!"
+        },
+        {
+          "id": "snow-golem",
+          "kind": "mini-boss",
+          "name": "Snow Golem",
+          "card": "A Snow Golem guards the castle door. Knock, knock, hero!"
+        },
+        {
+          "id": "castle-yard",
+          "kind": "level",
+          "name": "The Castle Yard",
+          "card": "Frozen cups are piled up like a snowman. Knock it down, hero!"
+        },
+        {
+          "id": "great-hall",
+          "kind": "level",
+          "name": "The Great Hall",
+          "card": "Long tables are covered in icy plates. Brrr! Warm them up and stack them."
+        },
+        {
+          "id": "hail-stone",
+          "kind": "mini-boss",
+          "name": "Hail Stone",
+          "card": "Hail Stone bounces everywhere. Boing, boing! Catch it!"
+        },
+        {
+          "id": "kitchen-door",
+          "kind": "level",
+          "name": "The Kitchen Door",
+          "card": "The kitchen door is frozen shut with forks and bowls. Melt it open!"
+        },
+        {
+          "id": "frost-giant",
+          "kind": "boss",
+          "name": "The Frost Giant",
+          "card": "The Frost Giant freezes every dirty dish. Melt the ice and wash them up!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Frost Giant is warm and happy now, and he washes dishes with a smile. He gives you Hearth Stone number 7. Bye, castle!"
+        }
+      ]
+    },
+    {
+      "id": "snowdrift-hollow",
+      "name": "Snowdrift Hollow",
+      "sea": "frostbite-sea",
+      "place": "Igloo village in a valley",
+      "branch": "The Laundry Yeti was the valley's cozy helper. Cross the snowy hollow and put every piece of clothing away.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Little igloos sit in a snowy valley. But clothes are piled up like snowy mountains!"
+        },
+        {
+          "id": "sled-hill",
+          "kind": "level",
+          "name": "The Sled Hill",
+          "card": "Wheee! Slide down the sled hill. Mittens are everywhere at the bottom. Pick them up!"
+        },
+        {
+          "id": "igloo-row",
+          "kind": "level",
+          "name": "Igloo Row",
+          "card": "Every igloo is stuffed with scarves. Pull, pull, pull! How long is that scarf?"
+        },
+        {
+          "id": "ice-imp",
+          "kind": "mini-boss",
+          "name": "Ice Imp",
+          "card": "A giggly Ice Imp is sliding on the clothes piles. Wheee! Catch him!"
+        },
+        {
+          "id": "frozen-pond",
+          "kind": "level",
+          "name": "The Frozen Pond",
+          "card": "Socks are frozen in the pond like little fish. Chip them out, hero."
+        },
+        {
+          "id": "hat-hill",
+          "kind": "level",
+          "name": "Hat Hill",
+          "card": "A whole hill made of hats! Put each one on a snowman's head."
+        },
+        {
+          "id": "frost-biter",
+          "kind": "mini-boss",
+          "name": "Frost Biter",
+          "card": "The Frost Biter nips at toes. Ouch! Put on your warm socks, hero."
+        },
+        {
+          "id": "yeti-s-cave",
+          "kind": "level",
+          "name": "The Yeti's Cave",
+          "card": "Big footprints lead into a cave full of giant clothes. Shh, the Yeti is near!"
+        },
+        {
+          "id": "laundry-yeti",
+          "kind": "boss",
+          "name": "The Laundry Yeti",
+          "card": "The big fuzzy Laundry Yeti piles clothes everywhere. Help put them away!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Yeti folds the clothes into neat stacks. He gives the best bear hugs, and he gives you Hearth Stone number 8. Off we go!"
+        }
+      ]
+    },
+    {
+      "id": "aurora-reach",
+      "name": "Aurora Reach",
+      "sea": "frostbite-sea",
+      "place": "Northern lights over ice cliffs",
+      "branch": "The Night Stalker was the island's keeper of bedtime. Climb the ice cliffs and bring bedtime back.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Colorful lights dance in the night sky. But nobody here can fall asleep!"
+        },
+        {
+          "id": "ice-cliffs",
+          "kind": "level",
+          "name": "The Ice Cliffs",
+          "card": "Climb the ice cliffs under the glowing sky. Noisy snow owls are hooting. Hoo, hoo! Shh!"
+        },
+        {
+          "id": "pajama-line",
+          "kind": "level",
+          "name": "The Pajama Line",
+          "card": "All the pajamas blew off the line. Gather them up for bedtime!"
+        },
+        {
+          "id": "shadow-crow",
+          "kind": "mini-boss",
+          "name": "Shadow Crow",
+          "card": "The Shadow Crow caws all night long. Caw, caw! Shh, little crow."
+        },
+        {
+          "id": "lantern-path",
+          "kind": "level",
+          "name": "The Lantern Path",
+          "card": "The lanterns are too bright for sleeping. Turn them down low, one by one."
+        },
+        {
+          "id": "pillow-hill",
+          "kind": "level",
+          "name": "Pillow Hill",
+          "card": "Pillows are scattered all over the hill. Fluff them and stack them up."
+        },
+        {
+          "id": "spore-bat",
+          "kind": "mini-boss",
+          "name": "Spore Bat",
+          "card": "The Spore Bat keeps flapping by the windows. Flap, flap! Time for bed, bat."
+        },
+        {
+          "id": "star-tower",
+          "kind": "level",
+          "name": "The Star Tower",
+          "card": "At the top, the stars are wide awake and giggling. Shh! Sing them a sleepy song."
+        },
+        {
+          "id": "night-stalker",
+          "kind": "boss",
+          "name": "The Night Stalker",
+          "card": "The Night Stalker stole bedtime! Get it back so everyone can rest."
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "Yawn! Everyone sleeps cozy and warm. The Night Stalker sings a soft lullaby and gives you Hearth Stone number 9. Good night, Aurora Reach!"
+        }
+      ]
+    },
+    {
+      "id": "shadow-swamp",
+      "name": "Shadow Swamp",
+      "sea": "murkwater-sea",
+      "place": "Stilt huts over a misty bog",
+      "branch": "The Swamp Hag once kept every stilt hut clean. Hop across the bog and wipe away the mud.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Little huts stand on stilts over a foggy swamp. Muddy footprints are on every floor!"
+        },
+        {
+          "id": "muddy-path",
+          "kind": "level",
+          "name": "The Muddy Path",
+          "card": "Squish, squish! The path is all mud. Hop from rock to rock, hero."
+        },
+        {
+          "id": "lily-pads",
+          "kind": "level",
+          "name": "The Lily Pads",
+          "card": "Frogs are splashing mud onto the lily pads. Ribbit! Wash them clean."
+        },
+        {
+          "id": "toad-king",
+          "kind": "mini-boss",
+          "name": "Toad King",
+          "card": "The Toad King hops through the mud. Ribbit! Catch that toad!"
+        },
+        {
+          "id": "stilt-huts",
+          "kind": "level",
+          "name": "The Stilt Huts",
+          "card": "Muddy boots are on every porch. Line them up by the door."
+        },
+        {
+          "id": "foggy-bog",
+          "kind": "level",
+          "name": "The Foggy Bog",
+          "card": "Fog everywhere! Who is giggling in the mist? Find the muddy little swamp sprites."
+        },
+        {
+          "id": "bog-creeper",
+          "kind": "mini-boss",
+          "name": "Bog Creeper",
+          "card": "The Bog Creeper is a slimy vine. Squish! Pull it out of the hut!"
+        },
+        {
+          "id": "hag-s-hut",
+          "kind": "level",
+          "name": "The Hag's Hut",
+          "card": "A crooked hut sits in the middle of the bog. Muddy footprints lead inside. Knock, knock!"
+        },
+        {
+          "id": "swamp-hag",
+          "kind": "boss",
+          "name": "The Swamp Hag",
+          "card": "The Swamp Hag tracks mud everywhere she goes. Wipe your feet, Swamp Hag!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Swamp Hag puts a mat by every door. Clean feet, happy homes! She gives you Hearth Stone number 10. Sail on."
+        }
+      ]
+    },
+    {
+      "id": "sunken-ruins",
+      "name": "Sunken Ruins",
+      "sea": "murkwater-sea",
+      "place": "Half-drowned temple and coral halls",
+      "branch": "The Kraken Lord guarded the temple baths. Climb through the sunken ruins and stop the floods.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "An old temple is half under the water. Every bathtub here is overflowing!"
+        },
+        {
+          "id": "temple-steps",
+          "kind": "level",
+          "name": "The Temple Steps",
+          "card": "Water is pouring down the temple steps. Splash! Climb up, hero."
+        },
+        {
+          "id": "duck-pond",
+          "kind": "level",
+          "name": "The Duck Pond",
+          "card": "Rubber ducks are bobbing everywhere. Quack, quack! Catch every duck."
+        },
+        {
+          "id": "coral-golem",
+          "kind": "mini-boss",
+          "name": "Coral Golem",
+          "card": "The Coral Golem is a pile of pink coral. Help it stand up straight!"
+        },
+        {
+          "id": "bubble-room",
+          "kind": "level",
+          "name": "The Bubble Room",
+          "card": "So many bubbles! Pop them before they fill the whole room."
+        },
+        {
+          "id": "coral-hall",
+          "kind": "level",
+          "name": "The Coral Hall",
+          "card": "Little crabs pulled the plugs out of every tub. Click, click! Put the plugs back."
+        },
+        {
+          "id": "kelp-horror",
+          "kind": "mini-boss",
+          "name": "Kelp Horror",
+          "card": "The Kelp Horror is a big tangle of seaweed. Untangle it, hero!"
+        },
+        {
+          "id": "great-bath",
+          "kind": "level",
+          "name": "The Great Bath",
+          "card": "This is the biggest bathtub ever, and the water keeps rising. The Kraken Lord must be close!"
+        },
+        {
+          "id": "kraken-lord",
+          "kind": "boss",
+          "name": "The Kraken Lord",
+          "card": "Splash! The Kraken Lord fills every bathtub until it spills over. Pull the plug!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Kraken Lord gives everyone a bath that is just right. Splish, splash, all clean! He gives you Hearth Stone number 11."
+        }
+      ]
+    },
+    {
+      "id": "tangled-wood",
+      "name": "The Tangled Wood",
+      "sea": "murkwater-sea",
+      "place": "Giant thorny forest",
+      "branch": "The Briar Queen tended the forest and its toys. Find a way through the thorns and set the toys free.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Giant trees with thorny vines grow all around. Toys are stuck in the vines!"
+        },
+        {
+          "id": "forest-edge",
+          "kind": "level",
+          "name": "The Forest Edge",
+          "card": "Teddy bears are stuck in the bushes. Gently pull them free, hero."
+        },
+        {
+          "id": "block-path",
+          "kind": "level",
+          "name": "The Block Path",
+          "card": "Toy blocks are scattered all over the path. Stack them up: one, two, three!"
+        },
+        {
+          "id": "briar-wolf",
+          "kind": "mini-boss",
+          "name": "Briar Wolf",
+          "card": "The Briar Wolf howls in the thorns. Awooo! Calm him down, hero."
+        },
+        {
+          "id": "swing-tree",
+          "kind": "level",
+          "name": "The Swing Tree",
+          "card": "Vines have tied up the tree swing. Untangle it so it can swing again!"
+        },
+        {
+          "id": "marble-creek",
+          "kind": "level",
+          "name": "Marble Creek",
+          "card": "Shiny marbles are rolling down the creek. Catch them before they roll away!"
+        },
+        {
+          "id": "gnarled-treant",
+          "kind": "mini-boss",
+          "name": "Gnarled Treant",
+          "card": "The Gnarled Treant is a cranky old tree. Creak! Help him smile again."
+        },
+        {
+          "id": "thorn-gate",
+          "kind": "level",
+          "name": "The Thorn Gate",
+          "card": "A gate made of thorny vines, with toys piled up behind it. The Briar Queen is here!"
+        },
+        {
+          "id": "briar-queen",
+          "kind": "boss",
+          "name": "The Briar Queen",
+          "card": "The Briar Queen tangles every toy in thorny vines. Free the toys!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Briar Queen helps put every toy back where it belongs. A place for everything! She gives you Hearth Stone number 12. On to the last sea."
+        }
+      ]
+    },
+    {
+      "id": "volcanic-rift",
+      "name": "Volcanic Rift",
+      "sea": "stormcrown-sea",
+      "place": "Lava rivers and forges",
+      "branch": "The Magma Overlord was the island's great cook. Cross the lava rivers and scrub every pot and pan.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "Rivers of glowing lava run past big forges. Every pot and pan is burnt black!"
+        },
+        {
+          "id": "lava-river",
+          "kind": "level",
+          "name": "The Lava River",
+          "card": "Hot, hot, hot! Hop across the rocks over the glowing lava river."
+        },
+        {
+          "id": "forge",
+          "kind": "level",
+          "name": "The Forge",
+          "card": "Clang, clang! Sooty pans are piled by the big forge. Scrub them, hero!"
+        },
+        {
+          "id": "magma-crab",
+          "kind": "mini-boss",
+          "name": "Magma Crab",
+          "card": "The Magma Crab clicks its hot claws. Click, click! Cool it off!"
+        },
+        {
+          "id": "steam-vents",
+          "kind": "level",
+          "name": "The Steam Vents",
+          "card": "Pssst! Steam puffs up from the ground. Wait for it... now run past!"
+        },
+        {
+          "id": "pot-pile",
+          "kind": "level",
+          "name": "The Pot Pile",
+          "card": "A mountain of sticky pots! Soap, scrub, rinse. You can do it!"
+        },
+        {
+          "id": "ash-elemental",
+          "kind": "mini-boss",
+          "name": "Ash Elemental",
+          "card": "The Ash Elemental is a cloud of sooty ash. Puff! Sweep it up!"
+        },
+        {
+          "id": "fire-kitchen",
+          "kind": "level",
+          "name": "The Fire Kitchen",
+          "card": "The kitchen smells like burnt beans. Someone is stirring a giant pot. Peek inside!"
+        },
+        {
+          "id": "magma-overlord",
+          "kind": "boss",
+          "name": "The Magma Overlord",
+          "card": "The Magma Overlord scorches every pot and pan. Scrub, scrub! Make them shine!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The Magma Overlord cooks a big dinner for everyone, and nothing burns! He gives you Hearth Stone number 13. Onward, hero."
+        }
+      ]
+    },
+    {
+      "id": "sky-citadel",
+      "name": "Sky Citadel",
+      "sea": "stormcrown-sea",
+      "place": "Castle on the clouds",
+      "branch": "The High Aeromancer kept the castle's breezes gentle. Climb into the clouds and catch the flying laundry.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "A castle floats high on the clouds. Clean laundry is flying all over the sky!"
+        },
+        {
+          "id": "cloud-steps",
+          "kind": "level",
+          "name": "The Cloud Steps",
+          "card": "Bounce, bounce! The steps are made of fluffy clouds. Climb up, hero."
+        },
+        {
+          "id": "windy-bridge",
+          "kind": "level",
+          "name": "The Windy Bridge",
+          "card": "Whoosh! Socks are flying past the bridge. Grab them as they go by!"
+        },
+        {
+          "id": "storm-griffin",
+          "kind": "mini-boss",
+          "name": "Storm Griffin",
+          "card": "The Storm Griffin flaps up a big wind. Whoosh! Hold on tight!"
+        },
+        {
+          "id": "kite-tower",
+          "kind": "level",
+          "name": "The Kite Tower",
+          "card": "Shirts are tangled up in the kites. Pull them down gently."
+        },
+        {
+          "id": "rainbow-garden",
+          "kind": "level",
+          "name": "The Rainbow Garden",
+          "card": "Wet towels are hanging on the rainbow. Take them down and fold them."
+        },
+        {
+          "id": "cloud-wraith",
+          "kind": "mini-boss",
+          "name": "Cloud Wraith",
+          "card": "The Cloud Wraith hides in the fog. Peekaboo! Find it, hero."
+        },
+        {
+          "id": "wind-tower",
+          "kind": "level",
+          "name": "The Wind Tower",
+          "card": "The wind is so strong here! Hold on tight. The High Aeromancer is at the top."
+        },
+        {
+          "id": "high-aeromancer",
+          "kind": "boss",
+          "name": "The High Aeromancer",
+          "card": "The High Aeromancer blows clean laundry off every line. Catch the shirts!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "The High Aeromancer uses a gentle breeze to dry the clothes. Fresh and clean! Here is Hearth Stone number 14. Just one island left."
+        }
+      ]
+    },
+    {
+      "id": "dragonspire",
+      "name": "Dragonspire",
+      "sea": "stormcrown-sea",
+      "place": "Dragon peak and the villain's castle",
+      "branch": "Lord Clutterbane made every mess in the story. Climb the dragon mountain, free him, and bring the kingdom home.",
+      "stops": [
+        {
+          "id": "arrive",
+          "kind": "arrive",
+          "name": "Arrive",
+          "card": "A dragon mountain rises up, and Lord Clutterbane's castle sits on top. This is it, hero!"
+        },
+        {
+          "id": "mountain-path",
+          "kind": "level",
+          "name": "The Mountain Path",
+          "card": "Old boxes and broken toys are piled on the path. Clear a way up!"
+        },
+        {
+          "id": "dragon-caves",
+          "kind": "level",
+          "name": "The Dragon Caves",
+          "card": "Rawr! Baby dragons are playing in the junk. Help them tidy up their cave."
+        },
+        {
+          "id": "great-crimson",
+          "kind": "mini-boss",
+          "name": "The Great Crimson",
+          "card": "The Great Crimson is a big red dragon guarding a pile of junk. Rawr! Show it how to tidy up."
+        },
+        {
+          "id": "clutter-bridge",
+          "kind": "level",
+          "name": "The Clutter Bridge",
+          "card": "This bridge is made of messes! Step carefully, hero. Wobble, wobble!"
+        },
+        {
+          "id": "castle-garden",
+          "kind": "level",
+          "name": "The Castle Garden",
+          "card": "Weeds and junk fill the castle garden. Pull them out and let the flowers grow."
+        },
+        {
+          "id": "null-knight",
+          "kind": "mini-boss",
+          "name": "Null Knight",
+          "card": "The Null Knight guards the castle gate. Clank, clank! Be brave!"
+        },
+        {
+          "id": "grand-stairs",
+          "kind": "level",
+          "name": "The Grand Stairs",
+          "card": "The castle stairs are covered in clutter. One step, two steps... Lord Clutterbane is waiting!"
+        },
+        {
+          "id": "lord-clutterbane",
+          "kind": "boss",
+          "name": "Lord Clutterbane",
+          "card": "Lord Clutterbane made all the messes! But you did every job, hero. Clean up his castle!"
+        },
+        {
+          "id": "set-sail",
+          "kind": "farewell",
+          "name": "Set sail",
+          "card": "Lord Clutterbane was just lonely. Now he is your friend, and he learns to tidy up too. He gives you the last Hearth Stone, number 15!"
+        }
+      ]
+    }
+  ],
+  "events": []
+}

@@ -17,4 +17,6 @@ export * from './content/starterChores';
 export * from './events';
 export { validatePack, type ContentPack, type PackChapter, type PackGearItem, type PackMonster, type PackPet, type PackRealm, type PackStarterChore } from './content/pack';
 export { CORE_PACK } from './content/pack.generated';
+export * from './content/story';
+export { STORY } from './content/storyTree';
 export { LEGACY_MONSTERS, LEGACY_REALM_NAMES, type LegacyMonster } from './content/legacyMonsters';

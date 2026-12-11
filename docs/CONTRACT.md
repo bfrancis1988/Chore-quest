@@ -187,3 +187,27 @@ Errors: throw `HttpsError` with codes `permission-denied`, `failed-precondition`
 - **Monster scaling:** the reference hero has `expectedGearPiece(level, chapterTier)` in every slot: a level curve (`EXPECTED_GEAR_BY_LEVEL`) or the chapter floor (`CHAPTER_GEAR_FLOOR`), whichever is stronger. Monster HP allows for half the expected boots crit.
 - **Measured pacing** (keen kid, difficulty 2, 2 battles a day): at 4 chores a day, full Common set day 4, Uncommon 13, Rare 33, Epic 77, Legendary 163; at 1 chore a day, Rare 70 and Legendary 263. Keen kids lose under 2% of fights; kids who never manage gear lose at most 25% over a year (balance guard).
 - **Version:** 3.0.0. App Store Connect already holds 2.x builds.
+
+## Story tree notes (Dec 10, 2026)
+
+The map's story lives in `content/packs/core/story.json`, built into the content pack as `CORE_PACK.story`
+(`STORY` in the engine). Engine code: `packages/engine/src/content/story.ts`. The map screens and per-kid map
+progress are not built yet; this is the data and the rules they will use.
+
+- **Shape.** Trunk = `arcs` (each a run of seas; a new arc continues the story after the last one). Branch = an
+  island with a `stops` trail. Sub-branch = a stop: `arrive`, then any mix of `level` and `mini-boss`, then
+  `boss`, then `farewell`. Every stop carries its read-aloud `card`. `events` are side branches with their own
+  trail, opened by the live event config.
+- **Ids are forever.** Island, event and stop ids are slugs stored in saved progress. Never rename or reuse one;
+  add a new id instead. Island and event ids share one namespace.
+- **Saved progress** = a set of cleared stop keys, `stopKey(branchId, stopId)` = `"<island or event>:<stop>"`.
+- **Growing without breaking saves.** Trails can have 3 to 30 stops. `pathStates` gives each stop `cleared`,
+  `current`, `bonus` or `locked`: a stop added behind a kid's furthest cleared stop is a `bonus` (playable, never
+  blocking), and one added ahead is just the next stop. Islands follow the same rule along the trunk. An island
+  stays beaten once its boss is cleared, even if levels are added later.
+- **Events.** Add the branch to `story.json` `events` (with `opensAfter` = an island id, or null), ship it with an
+  OTA update, then set `storyId` on `config/app.event` to switch it on for the event window. `parseLiveEvent`
+  drops a `storyId` that isn't in the story tree. `openStoryEvents` decides who sees it. Event progress never
+  touches the trunk.
+- **Checks.** `validateStory` runs with the pack: trail order, unique ids, every island in exactly one sea and every
+  sea in exactly one arc, text lengths (cards up to 320 characters), and optional `monster` ids on stops.

@@ -1,8 +1,9 @@
-// Content pack: the game's data (realms, chapters, monsters, gear names, pets, starter chores).
+// Content pack: the game's data (realms, chapters, monsters, gear names, pets, starter chores, story tree).
 // Source of truth = content/packs/core/*.json; tools/content/build-pack.mjs turns it into
 // pack.generated.ts. Balance numbers (prices, stat bonuses, scaling) stay in code.
 
 import type { AgeBand, ChoreSchedule, Difficulty, GearSlot, GearTier, PetStage } from '../types';
+import { validateStory, type StoryPack } from './story';
 
 export interface PackRealm {
   readonly id: number;
@@ -56,6 +57,8 @@ export interface ContentPack {
   readonly gear: Readonly<Record<GearSlot, readonly PackGearItem[]>>;
   readonly pets: readonly PackPet[];
   readonly starterChores: readonly PackStarterChore[];
+  /** The map's story tree: trunk arcs, seas, islands with their trails and cards, event branches. */
+  readonly story: StoryPack;
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -124,5 +127,6 @@ export function validatePack(pack: ContentPack): string[] {
     text(`pet stage ${p.stage} name`, p.name, 20);
   });
   for (const c of pack.starterChores) text(`starter chore "${c.title}"`, c.title, 40);
+  errors.push(...validateStory(pack.story, new Set(pack.monsters.map((m) => m.id))));
   return errors;
 }

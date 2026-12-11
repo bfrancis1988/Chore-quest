@@ -2,6 +2,7 @@
 // seasonal event needs no app update. Server and app read it with the same parser.
 
 import { getMonster } from './content/chapters';
+import { STORY } from './content/storyTree';
 
 export interface LiveEvent {
   /** Slug, e.g. 'winter-frost-festival'. */
@@ -15,6 +16,8 @@ export interface LiveEvent {
   readonly message: string | null;
   /** Optional raid boss for weeks whose raid is created during the event. Must be a boss in the content pack. */
   readonly raidBossId: string | null;
+  /** Optional story event branch to open on the map during the event. Must be an event in the story tree. */
+  readonly storyId: string | null;
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -60,6 +63,7 @@ export function parseLiveEvent(raw: unknown): LiveEvent | null {
     endsAt,
     message: cleanText(o['message'], 120),
     raidBossId: boss?.boss ? boss.id : null,
+    storyId: typeof o['storyId'] === 'string' && STORY.events.some((e) => e.id === o['storyId']) ? o['storyId'] : null,
   };
 }
 

@@ -79,7 +79,12 @@ app.config plugins) still needs a store build.
 **Change game content.** Edit the JSON in `content/packs/core/`, run `npm run content:build`, then
 `npm test`. The balance guard fails if the change makes a realm unwinnable or gear too fast.
 
+**Add story: levels, islands, seas or event branches.** Edit `content/packs/core/story.json` the same way. Add new
+stops, islands or arcs with new ids, anywhere in a trail or the trunk; never rename or delete a shipped id. Kids
+who are already past a new stop see it as a bonus stop, so nobody's progress is lost (see CONTRACT.md, Story tree notes).
+
 **Turn on a seasonal event.** In the Firebase console, Firestore, document `config/app`, add a map field
 `event`: `id` (lowercase-with-dashes), `name`, `startsAt` and `endsAt` (timestamps, at most 62 days apart),
-optional `message` (one line for kids) and optional `raidBossId` (a boss id from monsters.json). Kids see
+optional `message` (one line for kids), optional `raidBossId` (a boss id from monsters.json) and optional
+`storyId` (an event branch id from story.json, to open that branch on the map). Kids see
 the banner within a minute. Delete the field to end it early.
