@@ -39,12 +39,17 @@ describe('raid planning', () => {
     expect(kidTarget(kid({ weeklyTarget: 4 }))).toBe(4);
   });
 
-  it('rotates bosses through released chapters', () => {
+  it('rotates through the island bosses of the seas that are out', () => {
     const plan = (maxChapter: number) => ({ maxChapter, eventBossId: null });
-    expect(raidBossFor('2026-W01', plan(1))).toBe(CHAPTERS[0]?.raidBossId);
-    expect(raidBossFor('2026-W02', plan(1))).toBe(CHAPTERS[0]?.raidBossId);
-    expect(raidBossFor('2026-W02', plan(5))).toBe(CHAPTERS[1]?.raidBossId);
-    expect(raidBossFor('2026-W06', plan(5))).toBe(CHAPTERS[0]?.raidBossId);
+    // Sea 1: Hearthhaven, Mossbrook Glen, Crumbcove, then round again.
+    expect(raidBossFor('2026-W01', plan(1))).toBe('map-hearthhaven-dust-witch');
+    expect(raidBossFor('2026-W02', plan(1))).toBe('map-mossbrook-glen-laundry-monster');
+    expect(raidBossFor('2026-W03', plan(1))).toBe('map-crumbcove-captain-crumbbeard');
+    expect(raidBossFor('2026-W04', plan(1))).toBe('map-hearthhaven-dust-witch');
+    // Seas 1 and 2 out: six bosses, week 4 reaches the Scorpion King.
+    expect(raidBossFor('2026-W04', plan(2))).toBe('map-dune-wastes-scorpion-king');
+    expect(raidBossFor('2026-W07', plan(2))).toBe('map-hearthhaven-dust-witch');
+    expect(raidBossFor('2026-W15', plan(5))).toBe('map-dragonspire-lord-clutterbane');
     // An active event's boss wins over the rotation.
     expect(raidBossFor('2026-W02', { maxChapter: 5, eventBossId: CHAPTERS[3]!.raidBossId })).toBe(CHAPTERS[3]?.raidBossId);
   });

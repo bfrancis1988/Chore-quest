@@ -19,6 +19,8 @@ import {
   startingMap,
   stopAccess,
   stopFight,
+  findRaidBoss,
+  raidBossPool,
   stopKey,
   trunkIslands,
   type HeroGear,
@@ -184,5 +186,29 @@ describe('saved progress', () => {
     expect(parseMapProgress(null)).toEqual(startingMap());
     expect(parseMapProgress({ island: 'atlantis', cleared: ['a:b', 'a:b', 3], wind: -2 })).toEqual({ island: first.id, cleared: ['a:b'], wind: 0 });
     expect(parseMapProgress({ island: second.id, cleared: [], wind: 4 })).toEqual({ island: second.id, cleared: [], wind: 4 });
+  });
+});
+
+describe('Family Raid bosses', () => {
+  it('pool = island bosses of the seas that are out, in trunk order', () => {
+    expect(raidBossPool(STORY, 1)).toEqual(['map-hearthhaven-dust-witch', 'map-mossbrook-glen-laundry-monster', 'map-crumbcove-captain-crumbbeard']);
+    expect(raidBossPool(STORY, 2)).toHaveLength(6);
+    expect(raidBossPool(STORY, 5)).toHaveLength(15);
+    expect(raidBossPool(STORY, 0)).toHaveLength(3);
+  });
+
+  it('every pool id is a boss that battles and raids can name', () => {
+    for (const id of raidBossPool(STORY, 5)) {
+      const b = findRaidBoss(STORY, id);
+      expect(b?.boss, id).toBe(true);
+      expect(b?.id).toBe(id);
+    }
+  });
+
+  it('still names the old pack bosses for raids that started before the change', () => {
+    expect(findRaidBoss(STORY, 'scorpion-king')?.name).toBe('Scorpion King');
+    expect(findRaidBoss(STORY, 'dust-bunny')).toBeUndefined();
+    expect(findRaidBoss(STORY, 'map-hearthhaven-dust-devil')).toBeUndefined();
+    expect(findRaidBoss(STORY, 'nope')).toBeUndefined();
   });
 });

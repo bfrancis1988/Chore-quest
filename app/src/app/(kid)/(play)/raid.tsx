@@ -1,5 +1,5 @@
-import { getMonster } from '@chore-legends/engine';
-import { StyleSheet, Text, View } from 'react-native';
+import { STORY, findRaidBoss } from '@chore-legends/engine';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { KidScreen } from '@/components/KidScreen';
@@ -8,6 +8,7 @@ import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Card, Fog, Title } from '@/components/ui';
 import { isRaidUnlocked } from '@/lib/freeTier';
 import { useCurrentRaid, useKids, usePremium } from '@/lib/hooks';
+import { monsterPortrait } from '@/lib/monsterPortrait';
 import { colors, font, space } from '@/theme/theme';
 
 function RaidPage() {
@@ -36,7 +37,9 @@ function RaidPage() {
     );
   }
 
-  const boss = getMonster(r.bossId);
+  // The island boss of the week (map-<island>-<stop>), or an older raid's pack boss.
+  const boss = findRaidBoss(STORY, r.bossId);
+  const portrait = monsterPortrait(r.bossId);
   const defeated = r.defeatedAt !== null || r.hp <= 0;
   const say = defeated
     ? `Hooray! Your family beat ${boss?.name ?? 'the boss'} together!`
@@ -49,9 +52,13 @@ function RaidPage() {
           <Title kid>Family Raid</Title>
           <ReadAloudButton text={say} accessibilityLabel="Read the raid out loud" size={52} />
         </View>
-        <Text style={styles.boss} accessibilityLabel={boss?.name ?? 'Raid boss'}>
-          {defeated ? '🏆' : (boss?.emoji ?? '🐉')}
-        </Text>
+        {!defeated && portrait ? (
+          <Image source={portrait} style={styles.portrait} accessibilityLabel={boss?.name ?? 'Raid boss'} accessibilityIgnoresInvertColors />
+        ) : (
+          <Text style={styles.boss} accessibilityLabel={boss?.name ?? 'Raid boss'}>
+            {defeated ? '🏆' : (boss?.emoji ?? '🐉')}
+          </Text>
+        )}
         <Text style={styles.name}>{boss?.name ?? 'Raid boss'}</Text>
         <View style={{ alignSelf: 'stretch' }}>
           <ProgressBar
@@ -100,6 +107,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   boss: { fontSize: 96 },
+  portrait: { width: 180, height: 180, borderRadius: 90, borderWidth: 4, borderColor: colors.gold },
   name: { fontSize: font.title, fontWeight: '900', color: colors.ink },
   kid: { fontSize: font.large, fontWeight: '800', color: colors.ink },
   note: { fontSize: font.large, fontWeight: '700', color: colors.ink, textAlign: 'center' },

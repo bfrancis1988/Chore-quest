@@ -1,5 +1,5 @@
 // Family Raid bookkeeping on top of the engine's createRaid / raidDamageCap. Pure.
-import { CHAPTERS, createRaid, isEventActive, raidDamageCap, raidTarget, type RaidState } from '@chore-legends/engine';
+import { STORY, createRaid, isEventActive, raidBossPool, raidDamageCap, raidTarget, type RaidState } from '@chore-legends/engine';
 import type { AppConfig, KidMember } from '../model';
 import { weekNumber } from './weeks';
 
@@ -28,14 +28,15 @@ export function raidPlan(config: Pick<AppConfig, 'currentChapter' | 'event'>, no
 
 /**
  * Raid boss for a week: an active event's boss if it names one, otherwise a rotation through the
- * released chapters' raid bosses by ISO week number, so families meet a different boss each week.
+ * island bosses of the seas that are out (config currentChapter = last sea out), by ISO week number,
+ * so families meet a different island boss each week. Ids look like `map-<island>-<bossStop>`.
  */
 export function raidBossFor(weekId: string, plan: RaidPlan): string {
   if (plan.eventBossId) return plan.eventBossId;
-  const count = Math.max(1, Math.min(CHAPTERS.length, plan.maxChapter));
-  const chapter = CHAPTERS[(weekNumber(weekId) - 1) % count] ?? CHAPTERS[0];
-  if (!chapter) throw new Error('no chapters');
-  return chapter.raidBossId;
+  const pool = raidBossPool(STORY, plan.maxChapter);
+  const boss = pool.at((weekNumber(weekId) - 1) % Math.max(1, pool.length));
+  if (!boss) throw new Error('no island bosses');
+  return boss;
 }
 
 export function newRaid(weekId: string, kids: readonly RaidKid[], plan: RaidPlan): RaidState {

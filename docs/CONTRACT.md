@@ -238,3 +238,9 @@ The Adventure tab is now the island map (`app/src/app/(kid)/(play)/adventure.tsx
 - Mini-boss Kelp Horror (Sunken Ruins) renamed Kelp Grump; its stop id is unchanged.
 - The server's `stopFight` must match the app's: redeploy functions whenever a roster changes.
 
+## One world: Family Raid uses the island bosses (Dec 11, 2026)
+
+- A new week's raid boss rotates through the island bosses of the seas that are out (`raidBossPool(STORY, currentChapter)`, trunk order, by ISO week number). Raid ids are the same as the boss's battle id, `map-<islandId>-<bossStopId>`; the raid screen shows that boss's map-art portrait.
+- `findRaidBoss(STORY, id)` names a raid boss from either kind of id, so raids that started before the change (old pack boss ids such as `scorpion-king`) still show. A live event's `raidBossId` may be either kind too; a mini boss or regular monster is rejected.
+- The old realms and chapters stay as internal data only (monster tiers, raid and drop tables, the economy simulation, 1.x import). No kid- or parent-facing text uses realm or chapter names; server messages say "sea".
+

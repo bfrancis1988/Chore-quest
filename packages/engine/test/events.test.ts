@@ -35,6 +35,8 @@ describe('live events', () => {
     const regular = CHAPTERS[0]!.monsters.find((m) => !m.boss)!.id;
     expect(parseLiveEvent({ ...base, raidBossId: 'no-such-monster' })?.raidBossId).toBeNull();
     expect(parseLiveEvent({ ...base, raidBossId: regular })?.raidBossId).toBeNull();
+    expect(parseLiveEvent({ ...base, raidBossId: 'map-frostpeak-hold-frost-giant' })?.raidBossId).toBe('map-frostpeak-hold-frost-giant');
+    expect(parseLiveEvent({ ...base, raidBossId: 'map-frostpeak-hold-snow-golem' })?.raidBossId).toBeNull();
     expect(parseLiveEvent({ ...base, message: 'x'.repeat(121) })?.message).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
 // Live events: switched on from the config/app document in Firestore (field `event`), so a
 // seasonal event needs no app update. Server and app read it with the same parser.
 
-import { getMonster } from './content/chapters';
 import { STORY } from './content/storyTree';
+import { findRaidBoss } from './map';
 
 export interface LiveEvent {
   /** Slug, e.g. 'winter-frost-festival'. */
@@ -55,14 +55,15 @@ export function parseLiveEvent(raw: unknown): LiveEvent | null {
   if (!id || !name || startsAt === null || endsAt === null) return null;
   if (endsAt <= startsAt || endsAt - startsAt > MAX_EVENT_DAYS * 86_400_000) return null;
   const bossId = typeof o['raidBossId'] === 'string' ? o['raidBossId'] : null;
-  const boss = bossId ? getMonster(bossId) : undefined;
+  // A pack boss or an island boss (map-<island>-<bossStop>), as the weekly raid uses.
+  const boss = bossId ? findRaidBoss(STORY, bossId) : undefined;
   return {
     id,
     name,
     startsAt,
     endsAt,
     message: cleanText(o['message'], 120),
-    raidBossId: boss?.boss ? boss.id : null,
+    raidBossId: boss ? boss.id : null,
     storyId: typeof o['storyId'] === 'string' && STORY.events.some((e) => e.id === o['storyId']) ? o['storyId'] : null,
   };
 }

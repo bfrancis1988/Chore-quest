@@ -46,8 +46,8 @@ export const startBattle = onCall({ region: REGION }, async (req) => {
     if (!monster) throw new HttpsError('not-found', 'unknown monster', { reason: 'no-monster' });
   }
   const gate = seaGate(monster.chapter, config.currentChapter, premium);
-  if (gate === 'sea-not-out') throw new HttpsError('failed-precondition', 'this chapter is not out yet', { reason: 'chapter-locked' });
-  if (gate === 'family-pass-required') throw new HttpsError('failed-precondition', 'Family Pass unlocks this chapter', { reason: 'family-pass-required' });
+  if (gate === 'sea-not-out') throw new HttpsError('failed-precondition', 'this sea is not out yet', { reason: 'chapter-locked' });
+  if (gate === 'family-pass-required') throw new HttpsError('failed-precondition', 'Family Pass unlocks this sea', { reason: 'family-pass-required' });
   const fight = monster;
   const today = localDayId(now, familyTimeZone(family));
   const battleRef = subCol(caller.fid, 'battles').doc();

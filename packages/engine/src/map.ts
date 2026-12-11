@@ -182,3 +182,39 @@ export function setSail(story: StoryPack, progress: MapProgress, ageBand: AgeBan
   const cleared = farewell ? clearStop(progress, from.id, farewell.id) : progress;
   return { ok: true, from, to: s.next, progress: { ...cleared, island: s.next.id, wind: 0 } };
 }
+
+// ---------- Family Raid bosses (one world: the raid uses the island bosses) ----------
+
+/** Battle id of an island's boss, the same id stopFight gives it: `map-<islandId>-<bossStopId>`. */
+export function islandBossId(story: StoryPack, islandId: string): string | null {
+  const isl = story.islands.find((i) => i.id === islandId);
+  const boss = isl?.stops.find((s) => s.kind === 'boss');
+  return isl && boss ? `map-${isl.id}-${boss.id}` : null;
+}
+
+/** The island bosses of seas 1..maxSea, in trunk order: the weekly Family Raid rotates through these. */
+export function raidBossPool(story: StoryPack, maxSea: number): string[] {
+  const seas = story.arcs.flatMap((a) => a.seas);
+  return story.islands
+    .filter((i) => {
+      const n = seas.indexOf(i.sea) + 1;
+      return n >= 1 && n <= Math.max(1, maxSea);
+    })
+    .map((i) => islandBossId(story, i.id))
+    .filter((id): id is string => id !== null);
+}
+
+/**
+ * A raid boss's name and emoji from its id: an island boss (`map-<island>-<stop>`) or a pack boss
+ * (older raids and events). undefined when the id matches neither.
+ */
+export function findRaidBoss(story: StoryPack, id: string): MonsterDef | undefined {
+  for (const isl of story.islands) {
+    const prefix = `map-${isl.id}-`;
+    if (!id.startsWith(prefix)) continue;
+    const stop = isl.stops.find((s) => s.id === id.slice(prefix.length) && s.kind === 'boss');
+    if (stop) return stopFight(story, isl.id, stop.id) ?? undefined;
+  }
+  const m = MONSTERS.find((x) => x.id === id);
+  return m?.boss ? m : undefined;
+}
