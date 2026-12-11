@@ -1,5 +1,5 @@
 // Firestore access shared by the handlers: refs, loaders, the ledger, hero docs and the weekly raid doc.
-import { isValidTimeZone, type RaidState } from '@chore-legends/engine';
+import { isValidTimeZone, parseMapProgress, type MapProgress, type RaidState } from '@chore-legends/engine';
 import { FieldValue, type DocumentReference, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/https';
 import * as logger from 'firebase-functions/logger';
@@ -35,6 +35,7 @@ export type Sub =
   | 'mastery'
   | 'devices'
   | 'adRewards'
+  | 'maps'
   | 'private';
 
 export function familyRef(fid: string): DocumentReference {
@@ -164,6 +165,19 @@ export function writeHero(tx: Transaction, fid: string, memberId: string, read: 
   if (read.isNew) {
     tx.set(subDoc(fid, 'ledger', starterLedgerId(memberId)), ledgerData(memberId, 'adjust', { xp: 0, gold: 0, stars: 0, courage: STARTER_COURAGE }, 'starter'));
   }
+}
+
+// ---------------------------------------------------------------------------
+// Island map progress (one doc per kid: maps/{memberId})
+// ---------------------------------------------------------------------------
+
+export async function readMapTx(tx: Transaction, fid: string, memberId: string): Promise<MapProgress> {
+  const snap = await tx.get(subDoc(fid, 'maps', memberId));
+  return parseMapProgress(snap.exists ? snap.data() : null);
+}
+
+export function writeMap(tx: Transaction, fid: string, memberId: string, progress: MapProgress): void {
+  tx.set(subDoc(fid, 'maps', memberId), { island: progress.island, cleared: [...progress.cleared], wind: progress.wind, updatedAt: FieldValue.serverTimestamp() });
 }
 
 // ---------------------------------------------------------------------------

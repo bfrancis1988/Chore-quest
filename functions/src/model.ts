@@ -393,6 +393,8 @@ export interface BattleDoc {
   readonly rewards: { readonly xp: number; readonly gold: number; readonly shards: number } | null;
   /** Item found on a win (3.0), else null. */
   readonly drop: ItemDrop | null;
+  /** Island map stop this battle was fought at (3.0 map), else null (free play). */
+  readonly stop: { readonly island: string; readonly stop: string } | null;
 }
 
 function parseDrop(v: unknown): ItemDrop | null {
@@ -425,5 +427,11 @@ export function parseBattle(data: Data): BattleDoc {
     hero: parseHeroSnapshot(data['hero']),
     rewards: r === undefined || r === null ? null : { xp: nat(rd['xp']), gold: nat(rd['gold']), shards: nat(rd['shards']) },
     drop: parseDrop(data['drop']),
+    stop: parseStop(data['stop']),
   };
+}
+
+function parseStop(v: unknown): { island: string; stop: string } | null {
+  const d = asData(v);
+  return typeof d['island'] === 'string' && typeof d['stop'] === 'string' ? { island: d['island'], stop: d['stop'] } : null;
 }

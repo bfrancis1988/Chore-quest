@@ -82,6 +82,7 @@ beforeEach(async () => {
       await setDoc(doc(db, `families/${fid}/members/kid1`), { role: 'kid', nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '7-9', weeklyTarget: 15, restDays: [] });
       await setDoc(doc(db, `families/${fid}/members/kid2`), { role: 'kid', nickname: 'Sam', heroClass: 'knight', gender: 'boy', ageBand: '5-6', weeklyTarget: 10, restDays: [] });
       await setDoc(doc(db, `families/${fid}/heroes/kid1`), { level: 1, xp: 0, gold: 0, stars: 0, courage: 3 });
+      await setDoc(doc(db, `families/${fid}/maps/kid1`), { island: 'hearthhaven', cleared: [], wind: 0 });
       await setDoc(doc(db, `families/${fid}/chores/bed`), { ...choreData(), createdAt: new Date() });
       await setDoc(doc(db, `families/${fid}/chores/trash`), { ...choreData({ title: 'Trash', assignees: ['kid1'], schedule: { type: 'weekly', days: [1] } }), createdAt: new Date() });
       await setDoc(doc(db, `families/${fid}/chores/off`), { ...choreData({ title: 'Old', active: false }), createdAt: new Date() });
@@ -101,6 +102,8 @@ describe('family isolation', () => {
     await assertSucceeds(getDoc(doc(parent(), `families/${FID}`)));
     await assertSucceeds(getDoc(doc(device(), `families/${FID}/heroes/kid1`)));
     await assertSucceeds(getDoc(doc(device(), `families/${FID}/ledger/e1`)));
+    await assertSucceeds(getDoc(doc(device(), `families/${FID}/maps/kid1`)));
+    await assertFails(getDoc(doc(device(OTHER), `families/${FID}/maps/kid1`)));
     await assertFails(getDoc(doc(parent(OTHER), `families/${FID}`)));
     await assertFails(getDoc(doc(device(OTHER), `families/${FID}/chores/bed`)));
     await assertFails(getDoc(doc(stranger(), `families/${FID}`)));
@@ -241,7 +244,7 @@ describe('completions', () => {
 });
 
 describe('server-only collections', () => {
-  const serverOnly = ['heroes/kid1', 'ledger/e2', 'raids/2026-W50', 'battles/b1', 'redemptions/r1', 'mastery/bed_kid1', 'adRewards/2026-12-09', 'devices/x', 'private/pin'];
+  const serverOnly = ['heroes/kid1', 'maps/kid1', 'ledger/e2', 'raids/2026-W50', 'battles/b1', 'redemptions/r1', 'mastery/bed_kid1', 'adRewards/2026-12-09', 'devices/x', 'private/pin'];
 
   it('no client writes, parent or device', async () => {
     for (const p of serverOnly) {

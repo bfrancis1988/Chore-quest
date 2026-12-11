@@ -1,6 +1,6 @@
 // startBattle / finishBattle. The server picks the seed and saves the HeroSnapshot; finishBattle replays the
 // client's actions with the engine against that snapshot and pays out once.
-import { BattleError, getMonster, localDayId } from '@chore-legends/engine';
+import { BattleError, STORY, getMonster, localDayId, stopFight, type MonsterDef } from '@chore-legends/engine';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
 import { randomInt } from 'node:crypto';
@@ -8,6 +8,7 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseFinishBattle, parseStartBattle } from '../inputs';
 import { applyXpGold, heroSnapshot, settleBattle, startBattleFor, type BattleSettlement, grantLoot } from '../logic/economy';
+import { mapBattleCheck, seaGate, settleMapWin } from '../logic/map';
 import { asData, parseBattle, premiumActive } from '../model';
 import {
   familyTimeZone,
@@ -16,27 +17,38 @@ import {
   loadFamily,
   readHeroTx,
   readKidTx,
+  readMapTx,
   subCol,
   subDoc,
   touchFamily,
   writeHero,
   writeLedger,
+  writeMap,
 } from '../store';
 
-/** startBattle { memberId, monsterId, patrol? } -> { battleId, seed, monster, hero (HeroSnapshot), usesPatrol, courage } */
+/**
+ * startBattle { memberId, island, stop, patrol? } (3.0 map) or { memberId, monsterId, patrol? } (free play)
+ * -> { battleId, seed, monster, hero (HeroSnapshot), usesPatrol, courage }
+ */
 export const startBattle = onCall({ region: REGION }, async (req) => {
   const caller = requireFamily(req);
   const input = parseStartBattle(req.data);
-  const monster = getMonster(input.monsterId);
-  if (!monster) throw new HttpsError('not-found', 'unknown monster', { reason: 'no-monster' });
   const [family, config] = await Promise.all([loadFamily(caller.fid), loadAppConfig()]);
   const now = Date.now();
-  if (monster.chapter > config.currentChapter) {
-    throw new HttpsError('failed-precondition', 'this chapter is not out yet', { reason: 'chapter-locked' });
+  const premium = premiumActive(family.premium, now);
+  let monster: MonsterDef | undefined;
+  if (input.stop) {
+    // The stop decides the monster; access is checked again in the transaction below.
+    monster = stopFight(STORY, input.stop.island, input.stop.stop) ?? undefined;
+    if (!monster) throw new HttpsError('not-found', 'no fight at this stop', { reason: 'no-fight' });
+  } else {
+    monster = input.monsterId ? getMonster(input.monsterId) : undefined;
+    if (!monster) throw new HttpsError('not-found', 'unknown monster', { reason: 'no-monster' });
   }
-  if (monster.chapter > 1 && !premiumActive(family.premium, now)) {
-    throw new HttpsError('failed-precondition', 'Family Pass unlocks this chapter', { reason: 'family-pass-required' });
-  }
+  const gate = seaGate(monster.chapter, config.currentChapter, premium);
+  if (gate === 'sea-not-out') throw new HttpsError('failed-precondition', 'this chapter is not out yet', { reason: 'chapter-locked' });
+  if (gate === 'family-pass-required') throw new HttpsError('failed-precondition', 'Family Pass unlocks this chapter', { reason: 'family-pass-required' });
+  const fight = monster;
   const today = localDayId(now, familyTimeZone(family));
   const battleRef = subCol(caller.fid, 'battles').doc();
   const seed = randomInt(0, 2 ** 32);
@@ -44,6 +56,10 @@ export const startBattle = onCall({ region: REGION }, async (req) => {
   const result = await db().runTransaction(async (tx) => {
     const kid = await readKidTx(tx, caller.fid, input.memberId);
     const heroRead = await readHeroTx(tx, caller.fid, input.memberId);
+    if (input.stop) {
+      const check = mapBattleCheck(STORY, await readMapTx(tx, caller.fid, input.memberId), input.stop.island, input.stop.stop);
+      if (!check.ok) throw new HttpsError('failed-precondition', 'this stop is not open yet', { reason: `map-${check.reason}` });
+    }
     const start = startBattleFor(heroRead.hero, today, input.patrol);
     if (!start.ok) {
       const msg = start.reason === 'patrol-used-today' ? "today's patrol is done" : 'not enough Courage';
@@ -53,7 +69,8 @@ export const startBattle = onCall({ region: REGION }, async (req) => {
     writeHero(tx, caller.fid, input.memberId, heroRead, start.hero);
     tx.create(battleRef, {
       memberId: input.memberId,
-      monsterId: monster.id,
+      monsterId: fight.id,
+      stop: input.stop ? { ...input.stop } : null,
       seed,
       status: 'open',
       actions: [],
@@ -62,15 +79,15 @@ export const startBattle = onCall({ region: REGION }, async (req) => {
       createdAt: FieldValue.serverTimestamp(),
     });
     if (start.delta.courage !== 0) {
-      writeLedger(tx, caller.fid, `battle_start_${battleRef.id}`, ledgerData(input.memberId, 'battle', start.delta, battleRef.id, { monsterId: monster.id }));
+      writeLedger(tx, caller.fid, `battle_start_${battleRef.id}`, ledgerData(input.memberId, 'battle', start.delta, battleRef.id, { monsterId: fight.id }));
     }
     return { snapshot, usesPatrol: start.usesPatrol, courage: start.hero.courage };
   });
   await touchFamily(caller.fid);
-  return { battleId: battleRef.id, seed, monster, hero: result.snapshot, usesPatrol: result.usesPatrol, courage: result.courage };
+  return { battleId: battleRef.id, seed, monster: fight, hero: result.snapshot, usesPatrol: result.usesPatrol, courage: result.courage };
 });
 
-/** finishBattle { battleId, actions[] } -> { won, status, rewards: { xp, gold }, level, alreadyFinished } */
+/** finishBattle { battleId, actions[] } -> { won, status, rewards: { xp, gold, shards }, drop, level, firstClear, alreadyFinished } */
 export const finishBattle = onCall({ region: REGION }, async (req) => {
   const caller = requireFamily(req);
   const input = parseFinishBattle(req.data);
@@ -80,9 +97,9 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
     if (!snap.exists) throw new HttpsError('not-found', 'battle not found', { reason: 'no-battle' });
     const b = parseBattle(asData(snap.data()));
     if (b.status !== 'open') {
-      return { won: b.status === 'won', status: b.status, rewards: b.rewards ?? { xp: 0, gold: 0, shards: 0 }, drop: b.drop, level: null, alreadyFinished: true };
+      return { won: b.status === 'won', status: b.status, rewards: b.rewards ?? { xp: 0, gold: 0, shards: 0 }, drop: b.drop, level: null, firstClear: false, alreadyFinished: true };
     }
-    const monster = getMonster(b.monsterId);
+    const monster = b.stop ? (stopFight(STORY, b.stop.island, b.stop.stop) ?? undefined) : getMonster(b.monsterId);
     if (!monster || !b.hero) throw new HttpsError('failed-precondition', 'battle data is damaged', { reason: 'bad-battle' });
     let settled: BattleSettlement;
     try {
@@ -92,8 +109,13 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
       throw err;
     }
     const heroRead = await readHeroTx(tx, caller.fid, b.memberId);
-    const hero = grantLoot(applyXpGold(heroRead.hero, settled.rewards.xp, settled.rewards.gold), settled.rewards.shards, settled.drop);
+    const mapBefore = b.stop && settled.won ? await readMapTx(tx, caller.fid, b.memberId) : null;
+    const mapWin = b.stop && mapBefore ? settleMapWin(STORY, mapBefore, b.stop.island, b.stop.stop) : null;
+    const bonusShards = mapWin?.bonusShards ?? 0;
+    const rewards = { ...settled.rewards, shards: settled.rewards.shards + bonusShards };
+    const hero = grantLoot(applyXpGold(heroRead.hero, rewards.xp, rewards.gold), rewards.shards, settled.drop);
     writeHero(tx, caller.fid, b.memberId, heroRead, hero);
+    if (mapWin?.firstClear) writeMap(tx, caller.fid, b.memberId, mapWin.progress);
     writeLedger(
       tx,
       caller.fid,
@@ -101,19 +123,20 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
       ledgerData(b.memberId, 'battle', { xp: settled.rewards.xp, gold: settled.rewards.gold, stars: 0, courage: 0 }, input.battleId, {
         won: settled.won,
         monsterId: b.monsterId,
-        shards: settled.rewards.shards,
+        shards: rewards.shards,
         drop: settled.drop ? { ...settled.drop } : null,
+        ...(b.stop ? { stop: { ...b.stop }, firstClear: mapWin?.firstClear ?? false } : {}),
       }),
     );
     tx.update(ref, {
       status: settled.status,
       actions: [...input.actions],
       turns: settled.turns,
-      rewards: { ...settled.rewards },
+      rewards: { ...rewards },
       drop: settled.drop ? { ...settled.drop } : null,
       finishedAt: FieldValue.serverTimestamp(),
     });
-    return { won: settled.won, status: settled.status, rewards: settled.rewards, drop: settled.drop, level: hero.level, alreadyFinished: false };
+    return { won: settled.won, status: settled.status, rewards, drop: settled.drop, level: hero.level, firstClear: mapWin?.firstClear ?? false, alreadyFinished: false };
   });
   await touchFamily(caller.fid);
   return result;

@@ -12,6 +12,7 @@ import type {
   HeroSnapshot,
   ItemDrop,
   ItemTier,
+  MapProgress,
   MonsterDef,
   PlayableHeroClass,
 } from '@chore-legends/engine';
@@ -77,11 +78,10 @@ export interface DecideCompletionsOutput {
   readonly decided?: readonly string[];
 }
 
-export interface StartBattleInput {
-  readonly memberId: string;
-  readonly monsterId: string;
-  readonly patrol?: boolean;
-}
+/** A battle at an island-map stop (3.0), or free play against a monster. */
+export type StartBattleInput =
+  | { readonly memberId: string; readonly island: string; readonly stop: string; readonly patrol?: boolean }
+  | { readonly memberId: string; readonly monsterId: string; readonly patrol?: boolean };
 export interface StartBattleOutput {
   readonly battleId: string;
   readonly seed: number;
@@ -97,6 +97,16 @@ export interface FinishBattleOutput {
   readonly won: boolean;
   readonly rewards?: { readonly xp: number; readonly gold: number; readonly shards?: number };
   readonly drop?: ItemDrop | null;
+  /** True the first time this map stop was won (bonus shards are included in rewards). */
+  readonly firstClear?: boolean;
+}
+
+/** Island map moves: read a story stop (the arrival card) or set sail. */
+export type MapActionInput =
+  | { readonly memberId: string; readonly action: 'read'; readonly island: string; readonly stop: string }
+  | { readonly memberId: string; readonly action: 'sail' };
+export interface MapActionOutput {
+  readonly map: MapProgress;
 }
 
 /** One gear change: buy a Common item, equip, combine 3 into 1, level up a slot, salvage spares. */
@@ -179,6 +189,7 @@ export const api = {
   decideCompletions: callable<DecideCompletionsInput, DecideCompletionsOutput>('decideCompletions'),
   startBattle: callable<StartBattleInput, StartBattleOutput>('startBattle'),
   finishBattle: callable<FinishBattleInput, FinishBattleOutput>('finishBattle'),
+  mapAction: callable<MapActionInput, MapActionOutput>('mapAction'),
   gearAction: callable<GearActionInput, GearActionOutput>('gearAction'),
   requestReward: callable<RequestRewardInput, RequestRewardOutput>('requestReward'),
   decideRedemption: callable<DecideRedemptionInput, OkOutput>('decideRedemption'),

@@ -1,6 +1,6 @@
 // decideCompletions and the autoApproveCompletion trigger. One Firestore transaction per completion;
 // the ledger entry id `completion_{id}` makes approval idempotent.
-import { isoWeekId, type PetStage } from '@chore-legends/engine';
+import { STORY, addWind, isoWeekId, type PetStage } from '@chore-legends/engine';
 import { FieldValue } from 'firebase-admin/firestore';
 import { onDocumentCreated } from 'firebase-functions/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
@@ -19,11 +19,13 @@ import {
   loadFamily,
   readHeroTx,
   readKidTx,
+  readMapTx,
   readRaidTx,
   subDoc,
   touchFamily,
   writeHero,
   writeLedger,
+  writeMap,
   writeRaid,
 } from '../store';
 
@@ -84,8 +86,9 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       }
       const chore = choreSnap?.exists ? parseChore(asData(choreSnap.data())) : null;
       if (!chore) return { id, outcome: 'error', reason: 'chore-missing' };
-      await readKidTx(tx, fid, c.memberId);
+      const kid = await readKidTx(tx, fid, c.memberId);
       const heroRead = await readHeroTx(tx, fid, c.memberId);
+      const mapBefore = await readMapTx(tx, fid, c.memberId);
       const weekId = isoWeekId(Date.now(), ctx.timeZone);
       const raidRead = await readRaidTx(tx, fid, weekId, ctx.raidPlan, c.memberId);
       const mRef = subDoc(fid, 'mastery', masteryId(c.choreId, c.memberId));
@@ -101,8 +104,12 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
         fallbackWeekId: weekId,
       });
 
+      // Every approved chore (or workout) puffs the ship's sail once the island boss is beaten.
+      const mapAfter = addWind(STORY, mapBefore, kid.ageBand);
+
       // Writes (all reads are done).
       writeHero(tx, fid, c.memberId, heroRead, out.hero);
+      if (mapAfter !== mapBefore) writeMap(tx, fid, c.memberId, mapAfter);
       if (out.raid && (raidRead.dirty || out.raid.applied > 0)) writeRaid(tx, raidRead, out.raid.raid, out.raid.defeatedNow);
       if (out.mastery) {
         tx.set(mRef, { choreId: c.choreId, memberId: c.memberId, mastered: out.mastery.mastered, weeks: out.mastery.weeks, updatedAt: FieldValue.serverTimestamp() });

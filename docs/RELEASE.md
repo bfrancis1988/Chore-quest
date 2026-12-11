@@ -88,3 +88,10 @@ who are already past a new stop see it as a bonus stop, so nobody's progress is 
 optional `message` (one line for kids), optional `raidBossId` (a boss id from monsters.json) and optional
 `storyId` (an event branch id from story.json, to open that branch on the map). Kids see
 the banner within a minute. Delete the field to end it early.
+
+## 3.0 island map deploy (Dec 10, 2026)
+
+Deploy functions and rules together: `firebase deploy --only functions,firestore:rules`. This adds the
+`mapAction` callable and read access to `maps/{memberId}`. Kids start on Hearthhaven the first time they
+open the Adventure tab. Set `config/app.currentChapter` to the last sea that should be open (2 for a
+Seas 1-2 launch).

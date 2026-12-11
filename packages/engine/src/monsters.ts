@@ -14,6 +14,8 @@ export interface MonsterDef {
   /** Difficulty tier 1-5, equal to the chapter number. */
   readonly tier: MonsterTier;
   readonly boss: boolean;
+  /** Island-map mini boss: tougher than a regular monster, easier than a boss. */
+  readonly miniBoss?: boolean;
 }
 
 /** Monster battle stats for a specific hero level. */
@@ -77,9 +79,9 @@ export const MONSTER_SCALING = {
   /** Monster defense as a fraction of the reference hero's attack: base + perTier x (tier - 1). */
   defenseFraction: { base: 0.15, perTier: 0.01 },
   /** Reference-hero strikes (no crits) needed to defeat the monster. */
-  hitsToDefeat: { regular: { base: 5, perTier: 0.1 }, boss: { base: 9.3, perTier: 0.1 } },
+  hitsToDefeat: { regular: { base: 5, perTier: 0.1 }, mini: { base: 7.2, perTier: 0.1 }, boss: { base: 9.3, perTier: 0.1 } },
   /** Damage per monster hit as a fraction of the reference hero's max HP. */
-  hitFraction: { regular: { base: 0.07, perTier: 0.0075 }, boss: { base: 0.075, perTier: 0.0075 } },
+  hitFraction: { regular: { base: 0.07, perTier: 0.0075 }, mini: { base: 0.072, perTier: 0.0075 }, boss: { base: 0.075, perTier: 0.0075 } },
 } as const;
 
 /**
@@ -99,7 +101,7 @@ export function scaleMonster(monster: MonsterDef, heroLevel: number): ScaledMons
   const refAttack = 6 + 3 * L + gearBonus('weapon', g);
   const refDefense = 2 + L + gearBonus('shield', g);
   const refHp = 60 + 12 * L + gearBonus('chest', g) + gearBonus('helmet', g);
-  const kind = monster.boss ? 'boss' : 'regular';
+  const kind = monster.boss ? 'boss' : monster.miniBoss ? 'mini' : 'regular';
   const s = MONSTER_SCALING;
 
   const defenseExact = refAttack * (s.defenseFraction.base + s.defenseFraction.perTier * (t - 1));
@@ -131,6 +133,9 @@ export const BATTLE_REWARDS = {
   /** Bosses pay this multiple of a regular monster's xp and gold. */
   bossMultiplier: 3,
   bossShards: 3,
+  /** Island-map mini bosses pay this multiple of a regular monster. */
+  miniMultiplier: 2,
+  miniShards: 2,
   /** Share paid on a loss (no shards). */
   lossGoldShare: 0.5,
   lossXpShare: 0.25,
@@ -140,13 +145,13 @@ export const BATTLE_REWARDS = {
  * Battle reward. A win pays full xp/gold/shards. A loss pays 50% gold, 25% xp and no shards
  * (rounded down). Depends only on the monster (its tier and boss flag), not on hero level.
  */
-export function battleRewards(monster: Pick<MonsterDef, 'tier' | 'boss'>, won: boolean): BattleReward {
+export function battleRewards(monster: Pick<MonsterDef, 'tier' | 'boss' | 'miniBoss'>, won: boolean): BattleReward {
   const r = BATTLE_REWARDS;
   const t = monster.tier;
-  const mult = monster.boss ? r.bossMultiplier : 1;
+  const mult = monster.boss ? r.bossMultiplier : monster.miniBoss ? r.miniMultiplier : 1;
   const xp = (r.regular.xp.base + r.regular.xp.perTier * (t - 1)) * mult;
   const gold = (r.regular.gold.base + r.regular.gold.perTier * (t - 1)) * mult;
-  const shards = monster.boss ? r.bossShards : r.regular.shards;
+  const shards = monster.boss ? r.bossShards : monster.miniBoss ? r.miniShards : r.regular.shards;
   if (won) return { xp, gold, shards };
   return { xp: Math.floor(xp * r.lossXpShare), gold: Math.floor(gold * r.lossGoldShare), shards: 0 };
 }

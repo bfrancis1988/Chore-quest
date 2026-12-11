@@ -3,6 +3,7 @@
 // limited to what the security rules allow (chores, rewards, kid profile fields, family
 // name/settings, and pending completions) and live in src/lib/data.ts.
 
+import { parseMapProgress, type MapProgress } from '@chore-legends/engine';
 import { getApp } from '@react-native-firebase/app';
 import { getAuth } from '@react-native-firebase/auth';
 import {
@@ -78,6 +79,17 @@ export const converters = {
   appConfig: appConfigConverter(),
 };
 
+function mapConverter(): FirestoreDataConverter<MapProgress, DocumentData> {
+  return {
+    toFirestore(model: object): DocumentData {
+      return { ...model };
+    },
+    fromFirestore(snapshot: QueryDocumentSnapshot<DocumentData, DocumentData>): MapProgress {
+      return parseMapProgress(snapshot.data());
+    },
+  };
+}
+
 function appConfigConverter(): FirestoreDataConverter<AppConfig, DocumentData> {
   return {
     toFirestore(model: object): DocumentData {
@@ -107,6 +119,7 @@ export const redemptionsCol = (fid: string) => sub(fid, 'redemptions').withConve
 export const raidRef = (fid: string, weekId: string) => doc(sub(fid, 'raids'), weekId).withConverter(converters.raid);
 export const ledgerCol = (fid: string) => sub(fid, 'ledger').withConverter(converters.ledger);
 export const appConfigRef = () => doc(db(), 'config', 'app').withConverter(converters.appConfig);
+export const mapRef = (fid: string, mid: string) => doc(sub(fid, 'maps'), mid).withConverter(mapConverter());
 
 /** Untyped references for writes (see data.ts). */
 export const raw = {

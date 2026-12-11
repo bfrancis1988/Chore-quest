@@ -152,17 +152,38 @@ export function parseDecideCompletions(data: unknown): DecideCompletionsInput {
 
 export interface StartBattleInput {
   readonly memberId: string;
-  readonly monsterId: string;
+  /** Free-play monster (pre-3.0 apps). Ignored when the battle names a map stop. */
+  readonly monsterId: string | null;
+  /** 3.0 island map: the stop being fought; the server picks its monster. */
+  readonly stop: { readonly island: string; readonly stop: string } | null;
   readonly patrol: boolean;
 }
 
+const SLUG_OPTS = { min: 1, max: 64, pattern: /^[a-z0-9-]+$/ };
+
 export function parseStartBattle(data: unknown): StartBattleInput {
   const o = asObject(data);
+  const island = optString(o, 'island', SLUG_OPTS);
+  const stopId = optString(o, 'stop', SLUG_OPTS);
+  const stop = island !== undefined && stopId !== undefined ? { island, stop: stopId } : null;
   return {
     memberId: reqString(o, 'memberId', ID_OPTS),
-    monsterId: reqString(o, 'monsterId', { min: 1, max: 64, pattern: /^[a-z0-9-]+$/ }),
+    monsterId: stop ? null : reqString(o, 'monsterId', SLUG_OPTS),
+    stop,
     patrol: optBool(o, 'patrol') ?? false,
   };
+}
+
+export type MapActionInput =
+  | { readonly memberId: string; readonly action: 'read'; readonly island: string; readonly stop: string }
+  | { readonly memberId: string; readonly action: 'sail' };
+
+export function parseMapAction(data: unknown): MapActionInput {
+  const o = asObject(data);
+  const memberId = reqString(o, 'memberId', ID_OPTS);
+  const action = reqEnum(o, 'action', ['read', 'sail'] as const);
+  if (action === 'sail') return { memberId, action };
+  return { memberId, action, island: reqString(o, 'island', SLUG_OPTS), stop: reqString(o, 'stop', SLUG_OPTS) };
 }
 
 export interface FinishBattleInput {

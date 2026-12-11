@@ -103,7 +103,7 @@ describe('pairing, pin, decisions', () => {
 
 describe('battle and shop inputs', () => {
   it('startBattle', () => {
-    expect(parseStartBattle({ memberId: 'k1', monsterId: 'dust-bunny' })).toEqual({ memberId: 'k1', monsterId: 'dust-bunny', patrol: false });
+    expect(parseStartBattle({ memberId: 'k1', monsterId: 'dust-bunny' })).toEqual({ memberId: 'k1', monsterId: 'dust-bunny', stop: null, patrol: false });
     expect(parseStartBattle({ memberId: 'k1', monsterId: 'dust-bunny', patrol: true }).patrol).toBe(true);
     invalidArg(() => parseStartBattle({ memberId: 'k1', monsterId: 'Dust Bunny' }));
     invalidArg(() => parseStartBattle({ memberId: 'k1', monsterId: 'x', patrol: 'yes' }));

@@ -20,6 +20,8 @@ export interface StoryStop {
   readonly kind: StopKind;
   /** Short label on the map, e.g. "The Harbor". */
   readonly name: string;
+  /** Optional face for the map stop (mini bosses and bosses), until painted art exists. */
+  readonly emoji?: string;
   /** Read-aloud story card, about 10 seconds. */
   readonly card: string;
   /** Optional monster id from the pack for this stop's fight. */
@@ -100,6 +102,7 @@ export function validateStory(story: StoryPack, monsterIds: ReadonlySet<string>)
       seen.add(s.id);
       text(`${label} stop ${s.id} name`, s.name, 32);
       text(`${label} stop ${s.id} card`, s.card, 320);
+      if (s.emoji !== undefined && s.emoji.trim().length === 0) errors.push(`${label} stop ${s.id}: empty emoji`);
       if (s.monster !== undefined && !monsterIds.has(s.monster)) errors.push(`${label} stop ${s.id}: unknown monster ${s.monster}`);
       const last = stops.length - 1;
       const want: StopKind | null = i === 0 ? 'arrive' : i === last ? 'farewell' : i === last - 1 ? 'boss' : null;

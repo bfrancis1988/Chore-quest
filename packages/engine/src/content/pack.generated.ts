@@ -1072,6 +1072,7 @@ export const CORE_PACK: ContentPack = {
             "id": "dust-devil",
             "kind": "mini-boss",
             "name": "Dust Devil",
+            "emoji": "🌪️",
             "card": "A Dust Devil is spinning through town! Stop it before it blows dust in every window."
           },
           {
@@ -1090,6 +1091,7 @@ export const CORE_PACK: ContentPack = {
             "id": "grand-dust-bunny",
             "kind": "mini-boss",
             "name": "Grand Dust Bunny",
+            "emoji": "🐰",
             "card": "The Grand Dust Bunny is the biggest fluff ball ever. Hop to it, hero!"
           },
           {
@@ -1102,6 +1104,7 @@ export const CORE_PACK: ContentPack = {
             "id": "dust-witch",
             "kind": "boss",
             "name": "The Dust Witch",
+            "emoji": "🧹",
             "card": "The Dust Witch sweeps dust into houses. Swoosh! Show her how a broom is really used."
           },
           {
@@ -1141,6 +1144,7 @@ export const CORE_PACK: ContentPack = {
             "id": "sock-thief",
             "kind": "mini-boss",
             "name": "Sock Thief",
+            "emoji": "🧦",
             "card": "The Sock Thief took one sock from every pair. Get them back, hero!"
           },
           {
@@ -1159,6 +1163,7 @@ export const CORE_PACK: ContentPack = {
             "id": "lint-lord",
             "kind": "mini-boss",
             "name": "Lint Lord",
+            "emoji": "🌀",
             "card": "The Lint Lord is made of fuzzy lint. Brush him away!"
           },
           {
@@ -1171,6 +1176,7 @@ export const CORE_PACK: ContentPack = {
             "id": "laundry-monster",
             "kind": "boss",
             "name": "The Laundry Monster",
+            "emoji": "🧺",
             "card": "A giant pile of dirty clothes is walking around! It is the Laundry Monster. Sort it out!"
           },
           {
@@ -1210,6 +1216,7 @@ export const CORE_PACK: ContentPack = {
             "id": "canteen-mimic",
             "kind": "mini-boss",
             "name": "Canteen Mimic",
+            "emoji": "🫙",
             "card": "That canteen has teeth! It is a Canteen Mimic. Careful, hero!"
           },
           {
@@ -1228,6 +1235,7 @@ export const CORE_PACK: ContentPack = {
             "id": "gull-gang-boss",
             "kind": "mini-boss",
             "name": "Gull Gang Boss",
+            "emoji": "🐦",
             "card": "The Gull Gang Boss and his seagulls steal snacks. Squawk! Shoo them away!"
           },
           {
@@ -1240,6 +1248,7 @@ export const CORE_PACK: ContentPack = {
             "id": "captain-crumbbeard",
             "kind": "boss",
             "name": "Captain Crumbbeard",
+            "emoji": "🦀",
             "card": "Captain Crumbbeard is a crab pirate who leaves crumbs everywhere. Clean up this cove!"
           },
           {
@@ -1279,6 +1288,7 @@ export const CORE_PACK: ContentPack = {
             "id": "heat-wraith",
             "kind": "mini-boss",
             "name": "Heat Wraith",
+            "emoji": "🔥",
             "card": "A Heat Wraith makes everything too hot. Cool it down, hero!"
           },
           {
@@ -1297,6 +1307,7 @@ export const CORE_PACK: ContentPack = {
             "id": "sandstorm-sprite",
             "kind": "mini-boss",
             "name": "Sandstorm Sprite",
+            "emoji": "🏜️",
             "card": "The Sandstorm Sprite blows sand around. Whoosh! Catch that little sprite!"
           },
           {
@@ -1309,6 +1320,7 @@ export const CORE_PACK: ContentPack = {
             "id": "scorpion-king",
             "kind": "boss",
             "name": "The Scorpion King",
+            "emoji": "🦂",
             "card": "The Scorpion King hides sand in every shoe. Shake, shake! Stop his sandy tricks!"
           },
           {
@@ -1348,6 +1360,7 @@ export const CORE_PACK: ContentPack = {
             "id": "fire-bat",
             "kind": "mini-boss",
             "name": "Fire Bat",
+            "emoji": "🦇",
             "card": "A Fire Bat is flapping around the kitchen. Flap, flap! Shoo it out!"
           },
           {
@@ -1366,6 +1379,7 @@ export const CORE_PACK: ContentPack = {
             "id": "cinder-worm",
             "kind": "mini-boss",
             "name": "Cinder Worm",
+            "emoji": "🐛",
             "card": "The Cinder Worm wiggles through the warm ashes. Wiggle it away!"
           },
           {
@@ -1378,6 +1392,7 @@ export const CORE_PACK: ContentPack = {
             "id": "burnt-toast-djinn",
             "kind": "boss",
             "name": "The Burnt-Toast Djinn",
+            "emoji": "🍞",
             "card": "Poof! The Burnt-Toast Djinn burns every breakfast. No more black toast!"
           },
           {
@@ -1417,6 +1432,7 @@ export const CORE_PACK: ContentPack = {
             "id": "glass-golem",
             "kind": "mini-boss",
             "name": "Glass Golem",
+            "emoji": "🪟",
             "card": "The Glass Golem is made of dirty windows. Make it shine!"
           },
           {
@@ -1435,6 +1451,7 @@ export const CORE_PACK: ContentPack = {
             "id": "shimmer-snake",
             "kind": "mini-boss",
             "name": "Shimmer Snake",
+            "emoji": "🐍",
             "card": "The Shimmer Snake leaves sticky trails on the glass. Hiss! Wipe them clean!"
           },
           {
@@ -1447,6 +1464,7 @@ export const CORE_PACK: ContentPack = {
             "id": "mirror-mimic",
             "kind": "boss",
             "name": "The Mirror Mimic",
+            "emoji": "🪞",
             "card": "The Mirror Mimic copies everything you do, and it smudges every mirror. Can you outsmart it?"
           },
           {
@@ -1486,6 +1504,7 @@ export const CORE_PACK: ContentPack = {
             "id": "snow-golem",
             "kind": "mini-boss",
             "name": "Snow Golem",
+            "emoji": "⛄",
             "card": "A Snow Golem guards the castle door. Knock, knock, hero!"
           },
           {
@@ -1504,6 +1523,7 @@ export const CORE_PACK: ContentPack = {
             "id": "hail-stone",
             "kind": "mini-boss",
             "name": "Hail Stone",
+            "emoji": "🌨️",
             "card": "Hail Stone bounces everywhere. Boing, boing! Catch it!"
           },
           {
@@ -1516,6 +1536,7 @@ export const CORE_PACK: ContentPack = {
             "id": "frost-giant",
             "kind": "boss",
             "name": "The Frost Giant",
+            "emoji": "🏔️",
             "card": "The Frost Giant freezes every dirty dish. Melt the ice and wash them up!"
           },
           {
@@ -1555,6 +1576,7 @@ export const CORE_PACK: ContentPack = {
             "id": "ice-imp",
             "kind": "mini-boss",
             "name": "Ice Imp",
+            "emoji": "🧊",
             "card": "A giggly Ice Imp is sliding on the clothes piles. Wheee! Catch him!"
           },
           {
@@ -1573,6 +1595,7 @@ export const CORE_PACK: ContentPack = {
             "id": "frost-biter",
             "kind": "mini-boss",
             "name": "Frost Biter",
+            "emoji": "❄️",
             "card": "The Frost Biter nips at toes. Ouch! Put on your warm socks, hero."
           },
           {
@@ -1585,6 +1608,7 @@ export const CORE_PACK: ContentPack = {
             "id": "laundry-yeti",
             "kind": "boss",
             "name": "The Laundry Yeti",
+            "emoji": "🦍",
             "card": "The big fuzzy Laundry Yeti piles clothes everywhere. Help put them away!"
           },
           {
@@ -1624,6 +1648,7 @@ export const CORE_PACK: ContentPack = {
             "id": "shadow-crow",
             "kind": "mini-boss",
             "name": "Shadow Crow",
+            "emoji": "🐦‍⬛",
             "card": "The Shadow Crow caws all night long. Caw, caw! Shh, little crow."
           },
           {
@@ -1642,6 +1667,7 @@ export const CORE_PACK: ContentPack = {
             "id": "spore-bat",
             "kind": "mini-boss",
             "name": "Spore Bat",
+            "emoji": "🦇",
             "card": "The Spore Bat keeps flapping by the windows. Flap, flap! Time for bed, bat."
           },
           {
@@ -1654,6 +1680,7 @@ export const CORE_PACK: ContentPack = {
             "id": "night-stalker",
             "kind": "boss",
             "name": "The Night Stalker",
+            "emoji": "🌑",
             "card": "The Night Stalker stole bedtime! Get it back so everyone can rest."
           },
           {
@@ -1693,6 +1720,7 @@ export const CORE_PACK: ContentPack = {
             "id": "toad-king",
             "kind": "mini-boss",
             "name": "Toad King",
+            "emoji": "🐸",
             "card": "The Toad King hops through the mud. Ribbit! Catch that toad!"
           },
           {
@@ -1711,6 +1739,7 @@ export const CORE_PACK: ContentPack = {
             "id": "bog-creeper",
             "kind": "mini-boss",
             "name": "Bog Creeper",
+            "emoji": "🦎",
             "card": "The Bog Creeper is a slimy vine. Squish! Pull it out of the hut!"
           },
           {
@@ -1723,6 +1752,7 @@ export const CORE_PACK: ContentPack = {
             "id": "swamp-hag",
             "kind": "boss",
             "name": "The Swamp Hag",
+            "emoji": "🧙",
             "card": "The Swamp Hag tracks mud everywhere she goes. Wipe your feet, Swamp Hag!"
           },
           {
@@ -1762,6 +1792,7 @@ export const CORE_PACK: ContentPack = {
             "id": "coral-golem",
             "kind": "mini-boss",
             "name": "Coral Golem",
+            "emoji": "🪸",
             "card": "The Coral Golem is a pile of pink coral. Help it stand up straight!"
           },
           {
@@ -1780,6 +1811,7 @@ export const CORE_PACK: ContentPack = {
             "id": "kelp-horror",
             "kind": "mini-boss",
             "name": "Kelp Horror",
+            "emoji": "🌿",
             "card": "The Kelp Horror is a big tangle of seaweed. Untangle it, hero!"
           },
           {
@@ -1792,6 +1824,7 @@ export const CORE_PACK: ContentPack = {
             "id": "kraken-lord",
             "kind": "boss",
             "name": "The Kraken Lord",
+            "emoji": "🦑",
             "card": "Splash! The Kraken Lord fills every bathtub until it spills over. Pull the plug!"
           },
           {
@@ -1831,6 +1864,7 @@ export const CORE_PACK: ContentPack = {
             "id": "briar-wolf",
             "kind": "mini-boss",
             "name": "Briar Wolf",
+            "emoji": "🐺",
             "card": "The Briar Wolf howls in the thorns. Awooo! Calm him down, hero."
           },
           {
@@ -1849,6 +1883,7 @@ export const CORE_PACK: ContentPack = {
             "id": "gnarled-treant",
             "kind": "mini-boss",
             "name": "Gnarled Treant",
+            "emoji": "🌳",
             "card": "The Gnarled Treant is a cranky old tree. Creak! Help him smile again."
           },
           {
@@ -1861,6 +1896,7 @@ export const CORE_PACK: ContentPack = {
             "id": "briar-queen",
             "kind": "boss",
             "name": "The Briar Queen",
+            "emoji": "🌹",
             "card": "The Briar Queen tangles every toy in thorny vines. Free the toys!"
           },
           {
@@ -1900,6 +1936,7 @@ export const CORE_PACK: ContentPack = {
             "id": "magma-crab",
             "kind": "mini-boss",
             "name": "Magma Crab",
+            "emoji": "🦀",
             "card": "The Magma Crab clicks its hot claws. Click, click! Cool it off!"
           },
           {
@@ -1918,6 +1955,7 @@ export const CORE_PACK: ContentPack = {
             "id": "ash-elemental",
             "kind": "mini-boss",
             "name": "Ash Elemental",
+            "emoji": "🌋",
             "card": "The Ash Elemental is a cloud of sooty ash. Puff! Sweep it up!"
           },
           {
@@ -1930,6 +1968,7 @@ export const CORE_PACK: ContentPack = {
             "id": "magma-overlord",
             "kind": "boss",
             "name": "The Magma Overlord",
+            "emoji": "😈",
             "card": "The Magma Overlord scorches every pot and pan. Scrub, scrub! Make them shine!"
           },
           {
@@ -1969,6 +2008,7 @@ export const CORE_PACK: ContentPack = {
             "id": "storm-griffin",
             "kind": "mini-boss",
             "name": "Storm Griffin",
+            "emoji": "🦅",
             "card": "The Storm Griffin flaps up a big wind. Whoosh! Hold on tight!"
           },
           {
@@ -1987,6 +2027,7 @@ export const CORE_PACK: ContentPack = {
             "id": "cloud-wraith",
             "kind": "mini-boss",
             "name": "Cloud Wraith",
+            "emoji": "☁️",
             "card": "The Cloud Wraith hides in the fog. Peekaboo! Find it, hero."
           },
           {
@@ -1999,6 +2040,7 @@ export const CORE_PACK: ContentPack = {
             "id": "high-aeromancer",
             "kind": "boss",
             "name": "The High Aeromancer",
+            "emoji": "⚡",
             "card": "The High Aeromancer blows clean laundry off every line. Catch the shirts!"
           },
           {
@@ -2038,6 +2080,7 @@ export const CORE_PACK: ContentPack = {
             "id": "great-crimson",
             "kind": "mini-boss",
             "name": "The Great Crimson",
+            "emoji": "🔴",
             "card": "The Great Crimson is a big red dragon guarding a pile of junk. Rawr! Show it how to tidy up."
           },
           {
@@ -2056,6 +2099,7 @@ export const CORE_PACK: ContentPack = {
             "id": "null-knight",
             "kind": "mini-boss",
             "name": "Null Knight",
+            "emoji": "⚫",
             "card": "The Null Knight guards the castle gate. Clank, clank! Be brave!"
           },
           {
@@ -2068,6 +2112,7 @@ export const CORE_PACK: ContentPack = {
             "id": "lord-clutterbane",
             "kind": "boss",
             "name": "Lord Clutterbane",
+            "emoji": "👑",
             "card": "Lord Clutterbane made all the messes! But you did every job, hero. Clean up his castle!"
           },
           {

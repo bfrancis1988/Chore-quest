@@ -211,3 +211,22 @@ progress are not built yet; this is the data and the rules they will use.
   touches the trunk.
 - **Checks.** `validateStory` runs with the pack: trail order, unique ids, every island in exactly one sea and every
   sea in exactly one arc, text lengths (cards up to 320 characters), and optional `monster` ids on stops.
+
+## Island map notes (Dec 10, 2026)
+
+The Adventure tab is now the island map (`app/src/app/(kid)/(play)/adventure.tsx`), on the story tree above.
+
+- **Progress doc** `families/{fid}/maps/{memberId}` = `{ island, cleared[], wind }` (engine `MapProgress`,
+  `parseMapProgress`). Server-written, family-readable. A kid without one starts on the first island.
+- **Rules** (engine `map.ts`): islands up to the ship's are open; within an island the trail rule applies
+  (`stopAccess`). Level stops fight a regular monster of the island's tier (the sea number, capped at 5);
+  mini bosses and bosses are the stop's own villain (`stopFight`, `miniBoss` scaling sits between regular and
+  boss). After the island boss, every approved chore adds one puff of wind up to `SAIL_SIZE` by age band
+  (5/7/10); a full sail lets the kid sail on (`setSail`), which clears the farewell stop.
+- **Callables**: `startBattle { memberId, island, stop, patrol? }` (the server picks the monster and checks
+  access; free play with `monsterId` still works for older apps). `finishBattle` clears the stop on a win; the
+  first clear adds 1 + tier bonus shards and returns `firstClear`. `mapAction { memberId, action: 'read',
+  island, stop }` clears the arrival card; `{ memberId, action: 'sail' }` sails. Chore approval adds wind.
+- **Sea gate**: `config/app.currentChapter` is the last sea that is out; seas after the first need the Family
+  Pass, the same switches chapters used.
+- **Art**: placeholder sea colours and emoji until the island paintings exist.

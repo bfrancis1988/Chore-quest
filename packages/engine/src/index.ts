@@ -20,3 +20,4 @@ export { CORE_PACK } from './content/pack.generated';
 export * from './content/story';
 export { STORY } from './content/storyTree';
 export { LEGACY_MONSTERS, LEGACY_REALM_NAMES, type LegacyMonster } from './content/legacyMonsters';
+export * from './map';

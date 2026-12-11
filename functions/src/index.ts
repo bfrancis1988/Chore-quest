@@ -4,6 +4,7 @@ import './globalOptions';
 export { createFamily, addKid, updateKid, createPairingCode, redeemPairingCode, verifyPin, setPin, claimLegacy, deleteFamily } from './callables/family';
 export { decideCompletions, autoApproveCompletion } from './callables/completions';
 export { startBattle, finishBattle } from './callables/battles';
+export { mapAction } from './callables/map';
 export { gearAction, requestReward, decideRedemption } from './callables/shop';
 export { revenuecatWebhook, admobSsv } from './http/webhooks';
 export { cleanupInactiveFamilies, rollWeek } from './scheduled';

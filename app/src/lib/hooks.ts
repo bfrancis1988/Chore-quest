@@ -1,6 +1,6 @@
 // React hooks over Firestore snapshot listeners, scoped to the signed-in family.
 
-import { isEventActive, isoWeekId, localDayId, type LiveEvent } from '@chore-legends/engine';
+import { isEventActive, isoWeekId, localDayId, startingMap, type LiveEvent, type MapProgress } from '@chore-legends/engine';
 import {
   onSnapshot,
   query,
@@ -18,6 +18,7 @@ import {
   completionsCol,
   familyRef,
   heroesCol,
+  mapRef,
   membersCol,
   raidRef,
   redemptionsCol,
@@ -131,6 +132,13 @@ export function useHeroes(): Live<Hero[]> {
 export function useHero(mid: string | null): Hero | null {
   const heroes = useHeroes();
   return useMemo(() => heroes.data.find((h) => h.id === mid) ?? null, [heroes.data, mid]);
+}
+
+/** A kid's island map progress; a kid with no map doc yet starts on the first island. */
+export function useMap(mid: string | null): MapProgress {
+  const fid = useFid();
+  const live = useDocSnapshot<MapProgress>(fid && mid ? () => mapRef(fid, mid) : null, `map:${fid ?? ''}:${mid ?? ''}`, null);
+  return useMemo(() => live.data ?? startingMap(), [live.data]);
 }
 
 export function useChores(): Live<Chore[]> {

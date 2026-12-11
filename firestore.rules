@@ -167,6 +167,9 @@ service cloud.firestore {
       match /heroes/{mid} {
         allow read: if inFamily(fid);
       }
+      match /maps/{mid} {
+        allow read: if inFamily(fid);
+      }
       match /ledger/{entryId} {
         allow read: if inFamily(fid);
       }

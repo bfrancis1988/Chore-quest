@@ -43,6 +43,8 @@ export const CHEST_SHARDS = 2;
 
 /** Chance a regular monster drops an item on a win. Bosses always drop one. */
 export const REGULAR_DROP_CHANCE = 0.3;
+/** Island-map mini bosses drop a Common item this often. */
+export const MINI_BOSS_DROP_CHANCE = 0.6;
 
 export const STARTER_PIECE: GearPiece = { tier: 0, level: 1 };
 export const STARTER_GEAR: HeroGear = {
@@ -208,15 +210,19 @@ export const BOSS_DROP_TIER: Readonly<Record<1 | 2 | 3 | 4 | 5, ItemTier>> = { 1
 
 /**
  * Item dropped by a won battle, from the battle seed: bosses always drop (tier by chapter), regular
- * monsters drop a Common item 30% of the time. Losses drop nothing.
+ * monsters drop a Common item 30% of the time and mini bosses 60%. Losses drop nothing.
  */
-export function battleDrop(seed: number, monster: { readonly boss: boolean; readonly tier: 1 | 2 | 3 | 4 | 5 }, won: boolean): ItemDrop | null {
+export function battleDrop(
+  seed: number,
+  monster: { readonly boss: boolean; readonly miniBoss?: boolean; readonly tier: 1 | 2 | 3 | 4 | 5 },
+  won: boolean,
+): ItemDrop | null {
   if (!won) return null;
   const rng = mulberry32((seed ^ 0x5eed_d201) >>> 0);
   const roll = rng();
   const slot = GEAR_SLOTS[Math.floor(rng() * GEAR_SLOTS.length)] ?? 'weapon';
   if (monster.boss) return { slot, tier: BOSS_DROP_TIER[monster.tier] };
-  return roll < REGULAR_DROP_CHANCE ? { slot, tier: 1 } : null;
+  return roll < (monster.miniBoss ? MINI_BOSS_DROP_CHANCE : REGULAR_DROP_CHANCE) ? { slot, tier: 1 } : null;
 }
 
 /** Small stable string hash (FNV-1a) for picking a chest's slot. */
