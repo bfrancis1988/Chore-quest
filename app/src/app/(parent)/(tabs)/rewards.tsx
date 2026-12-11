@@ -16,6 +16,7 @@ import { REWARD_KINDS, type RewardKind } from '@/lib/models';
 import { pinForCallable } from '@/lib/policy';
 import { useSession } from '@/lib/session';
 import { colors, font, radius, space, touch } from '@/theme/theme';
+import { isPurchasesAvailable } from '@/lib/purchases';
 
 const KIND_LABEL: Record<RewardKind, string> = {
   treat: 'Treat',
@@ -211,7 +212,9 @@ export default function Rewards() {
       ) : (
         <Card>
           <Body>The free plan has up to {FREE_TIER.maxRewards} rewards. Family Pass unlocks unlimited rewards plus screen-time and allowance tracking.</Body>
-          <BigButton label="See Family Pass" icon="👑" tone="gold" onPress={() => router.push('/paywall')} />
+          {isPurchasesAvailable() ? (
+            <BigButton label="See Family Pass" icon="👑" tone="gold" onPress={() => router.push('/paywall')} />
+          ) : null}
         </Card>
       )}
     </Scene>

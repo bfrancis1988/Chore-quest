@@ -1,6 +1,6 @@
 // Free tier vs Family Pass (CONTRACT "Paywall"). Pure, unit-tested.
-// Free: Chapter 1, up to 5 rewards, unlimited kids.
-// Pass: Chapter 2+, Family Raid, unlimited rewards, screen-time/allowance tracking, co-parents.
+// Free: Sea 1 (seas reuse the chapter numbers), up to 5 rewards, unlimited kids.
+// Pass: Sea 2+, Family Raid, unlimited rewards, screen-time/allowance tracking, co-parents.
 
 import type { Premium, RewardKind } from './models';
 

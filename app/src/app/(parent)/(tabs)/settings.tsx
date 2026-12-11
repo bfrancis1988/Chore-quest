@@ -49,7 +49,7 @@ export default function Settings() {
 
   const premiumText = (() => {
     const p = family.data?.premium;
-    if (!premium || !p) return 'Free plan: Chapter 1 and up to 5 rewards. Unlimited kids.';
+    if (!premium || !p) return 'Free plan: Sea 1 and up to 5 rewards. Unlimited kids.';
     if (p.plan === 'lifetime') return 'Family Pass: lifetime. Thank you!';
     const until = p.expiresAt ? new Date(p.expiresAt).toLocaleDateString() : '';
     return `Family Pass (${p.plan ?? 'active'})${until ? ` until ${until}` : ''}. Thank you!`;
@@ -64,7 +64,7 @@ export default function Settings() {
       <Card>
         <SectionTitle>Family Pass</SectionTitle>
         <Body>{premiumText}</Body>
-        {!premium ? (
+        {!premium && isPurchasesAvailable() ? (
           <BigButton label="See Family Pass" icon="👑" tone="gold" onPress={() => router.push('/paywall')} />
         ) : null}
         {isPurchasesAvailable() && fid ? (

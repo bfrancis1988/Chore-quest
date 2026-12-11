@@ -13,7 +13,7 @@ import { buyPackage, getDefaultOffering, isPurchasesAvailable, restorePurchases 
 import { colors, font, radius, space, touch } from '@/theme/theme';
 
 const PERKS = [
-  '🗺️ Chapters 2-5 of the adventure',
+  '🗺️ Seas 2 to 5 of the island adventure',
   '🐉 Weekly Family Raid boss',
   '🎁 Unlimited rewards',
   '📺 Screen-time and allowance tracking',
@@ -102,7 +102,7 @@ export default function Paywall() {
         {PERKS.map((p) => (
           <Body key={p}>{p}</Body>
         ))}
-        <Body>The free plan keeps Chapter 1, up to 5 rewards and unlimited kids, forever.</Body>
+        <Body>The free plan keeps Sea 1, up to 5 rewards and unlimited kids, forever.</Body>
       </Card>
       {premium ? <Notice tone="ok">Your family already has the Pass. Thank you!</Notice> : null}
       {error ? <Notice tone="warn">{error}</Notice> : null}
