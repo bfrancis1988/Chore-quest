@@ -54,8 +54,10 @@ describe('chapters', () => {
 
   it('uses all 50 1.x monsters with unique ids; all 10 realms named', () => {
     expect(LEGACY_MONSTERS).toHaveLength(50);
-    expect(MONSTERS).toHaveLength(50);
-    expect(new Set(MONSTERS.map((m) => m.id)).size).toBe(50);
+    expect(MONSTERS.filter((m) => !m.islandOnly)).toHaveLength(50);
+    // Plus 30 island-only monsters from the island rosters (story.json), never in a chapter list.
+    expect(MONSTERS.filter((m) => m.islandOnly)).toHaveLength(30);
+    expect(new Set(MONSTERS.map((m) => m.id)).size).toBe(80);
     expect(CHAPTERS.flatMap((c) => c.monsters)).toHaveLength(50);
     for (const m of MONSTERS) expect(m.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     for (let r = 1; r <= 10; r += 1) expect(REALM_NAMES[r]).toBeTruthy();

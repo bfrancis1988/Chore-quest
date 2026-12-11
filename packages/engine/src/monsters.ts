@@ -16,6 +16,8 @@ export interface MonsterDef {
   readonly boss: boolean;
   /** Island-map mini boss: tougher than a regular monster, easier than a boss. */
   readonly miniBoss?: boolean;
+  /** Belongs to an island roster only, never to a chapter's monster list. */
+  readonly islandOnly?: boolean;
 }
 
 /** Monster battle stats for a specific hero level. */

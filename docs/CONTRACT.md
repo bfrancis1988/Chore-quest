@@ -230,3 +230,11 @@ The Adventure tab is now the island map (`app/src/app/(kid)/(play)/adventure.tsx
 - **Sea gate**: `config/app.currentChapter` is the last sea that is out; seas after the first need the Family
   Pass, the same switches chapters used.
 - **Art**: placeholder sea colours and emoji until the island paintings exist.
+
+## Island monster rosters (Dec 11, 2026)
+
+- Each island lists its own regular monsters in `story.json` (`"monsters": [ids]`, 1 to 6, no bosses, no repeats; events may too). Its level stops take them in turn: first level the first monster, and so on, scaled to the island's sea tier. An island without a list falls back to a regular monster of its tier picked from the stop key.
+- The roster Brad approved Dec 11: 3 per island, 15 kept monsters and 30 new ones (doc "Island monster roster"). New monsters carry `"islandOnly": true` in `monsters.json`: they are in `MONSTERS` (so battles and `getMonster` find them) but never in a chapter's list, so raids, the economy simulation and the fallback pool still see only the original 50. Their `realm` (2 x sea - 1) only sets their chapter.
+- Mini-boss Kelp Horror (Sunken Ruins) renamed Kelp Grump; its stop id is unchanged.
+- The server's `stopFight` must match the app's: redeploy functions whenever a roster changes.
+

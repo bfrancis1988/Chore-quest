@@ -38,6 +38,11 @@ export interface StoryIsland {
   readonly place: string;
   /** One-line summary of the island's story (the branch). */
   readonly branch: string;
+  /**
+   * The island's own regular monsters (pack ids, not bosses). Its level stops take them in turn.
+   * Optional: an island without a list fights regular monsters of its sea's tier.
+   */
+  readonly monsters?: readonly string[];
   /** The trail, in play order: arrive, levels and mini bosses, boss, farewell. */
   readonly stops: readonly StoryStop[];
 }
@@ -67,6 +72,8 @@ export interface StoryEvent {
   readonly name: string;
   readonly place: string;
   readonly branch: string;
+  /** The event's own regular monsters, as on islands. */
+  readonly monsters?: readonly string[];
   /** Island whose boss must be beaten before this event shows; null = open to everyone. */
   readonly opensAfter: string | null;
   readonly stops: readonly StoryStop[];
@@ -82,8 +89,14 @@ export interface StoryPack {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const MAX_TRAIL_STOPS = 30;
 
-/** Checks the story tree. Returns problems (empty = valid). monsterIds = the pack's monster ids. */
-export function validateStory(story: StoryPack, monsterIds: ReadonlySet<string>): string[] {
+/** Most regular monsters one island or event may list. */
+export const MAX_BRANCH_MONSTERS = 6;
+
+/**
+ * Checks the story tree. Returns problems (empty = valid). monsterIds = the pack's monster ids;
+ * bossIds = the pack's boss ids (a branch's regular-monster list may not hold a boss).
+ */
+export function validateStory(story: StoryPack, monsterIds: ReadonlySet<string>, bossIds: ReadonlySet<string> = new Set()): string[] {
   const errors: string[] = [];
   const text = (label: string, v: string, max: number): void => {
     if (v.trim().length === 0) errors.push(`${label}: empty text`);
@@ -110,6 +123,18 @@ export function validateStory(story: StoryPack, monsterIds: ReadonlySet<string>)
       if (want === null && s.kind !== 'level' && s.kind !== 'mini-boss') errors.push(`${label}: stop ${s.id} must be a level or mini boss`);
     });
     if (!stops.some((s) => s.kind === 'level')) errors.push(`${label}: trail needs at least one level`);
+  };
+
+  const roster = (label: string, monsters: readonly string[] | undefined): void => {
+    if (monsters === undefined) return;
+    if (monsters.length === 0 || monsters.length > MAX_BRANCH_MONSTERS) errors.push(`${label}: monsters needs 1 to ${MAX_BRANCH_MONSTERS} ids`);
+    const seen = new Set<string>();
+    for (const m of monsters) {
+      if (!monsterIds.has(m)) errors.push(`${label}: unknown monster ${m}`);
+      if (bossIds.has(m)) errors.push(`${label}: monster ${m} is a boss`);
+      if (seen.has(m)) errors.push(`${label}: monster ${m} listed twice`);
+      seen.add(m);
+    }
   };
 
   // Ids are shared across islands and events because both key saved progress.
@@ -164,6 +189,7 @@ export function validateStory(story: StoryPack, monsterIds: ReadonlySet<string>)
     text(`island ${isl.id} branch`, isl.branch, 200);
     if (islandInSea.get(isl.id) !== isl.sea) errors.push(`island ${isl.id}: its sea ${isl.sea} does not list it`);
     trail(`island ${isl.id}`, isl.stops);
+    roster(`island ${isl.id}`, isl.monsters);
   }
 
   for (const ev of story.events) {
@@ -173,6 +199,7 @@ export function validateStory(story: StoryPack, monsterIds: ReadonlySet<string>)
     text(`event ${ev.id} branch`, ev.branch, 200);
     if (ev.opensAfter !== null && !islandIds.has(ev.opensAfter)) errors.push(`event ${ev.id}: opensAfter unknown island ${ev.opensAfter}`);
     trail(`event ${ev.id}`, ev.stops);
+    roster(`event ${ev.id}`, ev.monsters);
   }
   return errors;
 }

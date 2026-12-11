@@ -50,12 +50,12 @@ const CHAPTER_OF_REALM: ReadonlyMap<number, number> = new Map(CORE_PACK.chapters
 export const MONSTERS: readonly MonsterDef[] = CORE_PACK.monsters.map((m) => {
   const chapter = CHAPTER_OF_REALM.get(m.realm);
   if (chapter === undefined) throw new Error(`monster ${m.id}: realm ${m.realm} is in no chapter`);
-  return { id: m.id, name: m.name, emoji: m.emoji, realm: m.realm, chapter, tier: toTier(chapter), boss: m.boss };
+  return { id: m.id, name: m.name, emoji: m.emoji, realm: m.realm, chapter, tier: toTier(chapter), boss: m.boss, ...(m.islandOnly ? { islandOnly: true } : {}) };
 });
 
 export const CHAPTERS: readonly Chapter[] = CORE_PACK.chapters.map((c) => {
   const tier = toTier(c.id);
-  const monsters = MONSTERS.filter((m) => m.chapter === c.id);
+  const monsters = MONSTERS.filter((m) => m.chapter === c.id && !m.islandOnly);
   const raidBoss = monsters.filter((m) => m.boss).at(-1);
   if (!raidBoss) throw new Error(`chapter ${c.id} needs a boss`);
   return {

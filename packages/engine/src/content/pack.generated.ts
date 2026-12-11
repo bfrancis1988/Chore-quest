@@ -444,6 +444,246 @@ export const CORE_PACK: ContentPack = {
       "emoji": "💀",
       "realm": 10,
       "boss": true
+    },
+    {
+      "id": "puddle-pup",
+      "name": "Puddle Pup",
+      "emoji": "🐶",
+      "realm": 1,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "leaf-pile-gremlin",
+      "name": "Leaf Pile Gremlin",
+      "emoji": "🍂",
+      "realm": 1,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "muddy-boot-beetle",
+      "name": "Muddy Boot Beetle",
+      "emoji": "🪲",
+      "realm": 1,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "crumb-gull",
+      "name": "Crumb Gull",
+      "emoji": "🐦",
+      "realm": 1,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "sticky-barnacle",
+      "name": "Sticky Barnacle",
+      "emoji": "🐚",
+      "realm": 1,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "tp-mummy",
+      "name": "TP Mummy",
+      "emoji": "🧻",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "scatter-scarab",
+      "name": "Scatter Scarab",
+      "emoji": "🐞",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "tumble-tangle",
+      "name": "Tumble Tangle",
+      "emoji": "🌾",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "steam-sprite",
+      "name": "Steam Sprite",
+      "emoji": "♨️",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "toast-imp",
+      "name": "Toast Imp",
+      "emoji": "🍞",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "hot-pan-salamander",
+      "name": "Hot Pan Salamander",
+      "emoji": "🦎",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "smudge-specter",
+      "name": "Smudge Specter",
+      "emoji": "🫥",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "prism-moth",
+      "name": "Prism Moth",
+      "emoji": "🦋",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "mirror-mite",
+      "name": "Mirror Mite",
+      "emoji": "🪞",
+      "realm": 3,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "icicle-knight",
+      "name": "Icicle Knight",
+      "emoji": "🧊",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "snowball-gremlin",
+      "name": "Snowball Gremlin",
+      "emoji": "❄️",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "mitten-moth",
+      "name": "Mitten Moth",
+      "emoji": "🧤",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "slush-slime",
+      "name": "Slush Slime",
+      "emoji": "💧",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "penguin-pilferer",
+      "name": "Penguin Pilferer",
+      "emoji": "🐧",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "glow-wisp",
+      "name": "Glow Wisp",
+      "emoji": "✨",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "static-sock",
+      "name": "Static Sock",
+      "emoji": "🧦",
+      "realm": 5,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "grime-gator",
+      "name": "Grime Gator",
+      "emoji": "🐊",
+      "realm": 7,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "bubble-jelly",
+      "name": "Bubble Jelly",
+      "emoji": "🪼",
+      "realm": 7,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "burr-hog",
+      "name": "Burr Hog",
+      "emoji": "🦔",
+      "realm": 7,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "cord-snarl",
+      "name": "Cord Snarl",
+      "emoji": "🔌",
+      "realm": 7,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "moss-goblin",
+      "name": "Moss Goblin",
+      "emoji": "🍄",
+      "realm": 7,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "soot-sprite",
+      "name": "Soot Sprite",
+      "emoji": "🌫️",
+      "realm": 9,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "lava-lizard",
+      "name": "Lava Lizard",
+      "emoji": "🌋",
+      "realm": 9,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "duster-harpy",
+      "name": "Duster Harpy",
+      "emoji": "🪶",
+      "realm": 9,
+      "boss": false,
+      "islandOnly": true
+    },
+    {
+      "id": "clutter-golem",
+      "name": "Clutter Golem",
+      "emoji": "🧸",
+      "realm": 9,
+      "boss": false,
+      "islandOnly": true
     }
   ],
   "gear": {
@@ -1049,6 +1289,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "hearth-sea",
         "place": "Harbor town, home of the guild hall",
         "branch": "The Dust Witch was the town's kind helper until the Great Muddle. Climb from the harbor to the guild hall and free her.",
+        "monsters": [
+          "dust-bunny",
+          "dish-ghost",
+          "puddle-pup"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1121,6 +1366,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "hearth-sea",
         "place": "Forest village of treehouses",
         "branch": "The Laundry Monster was the glen's tidy washing spirit. Climb the treehouse paths and sort it out.",
+        "monsters": [
+          "laundry-lint",
+          "leaf-pile-gremlin",
+          "muddy-boot-beetle"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1193,6 +1443,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "hearth-sea",
         "place": "Beach caves and a pirate dock",
         "branch": "Captain Crumbbeard once kept the cove shipshape. Follow the beach up to the pirate dock and clean up his crumbs.",
+        "monsters": [
+          "sand-skitter",
+          "crumb-gull",
+          "sticky-barnacle"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1265,6 +1520,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "sunscorch-sea",
         "place": "Desert of pyramids and oases",
         "branch": "The Scorpion King once guarded the cool oases. Cross the hot dunes and stop his sandy tricks.",
+        "monsters": [
+          "tp-mummy",
+          "scatter-scarab",
+          "tumble-tangle"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1337,6 +1597,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "sunscorch-sea",
         "place": "Hot springs and fire palms",
         "branch": "The Burnt-Toast Djinn was the island's happy cook. Climb past the warm springs and save breakfast.",
+        "monsters": [
+          "steam-sprite",
+          "toast-imp",
+          "hot-pan-salamander"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1409,6 +1674,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "sunscorch-sea",
         "place": "Glass tower in the sand",
         "branch": "The Mirror Mimic once kept the glass tower sparkling. Climb the tower and make every window shine.",
+        "monsters": [
+          "smudge-specter",
+          "prism-moth",
+          "mirror-mite"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1481,6 +1751,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "frostbite-sea",
         "place": "Mountain fortress in the snow",
         "branch": "The Frost Giant ran the castle kitchen. Climb the snowy mountain and melt the frozen dish towers.",
+        "monsters": [
+          "frost-drake",
+          "icicle-knight",
+          "snowball-gremlin"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1553,6 +1828,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "frostbite-sea",
         "place": "Igloo village in a valley",
         "branch": "The Laundry Yeti was the valley's cozy helper. Cross the snowy hollow and put every piece of clothing away.",
+        "monsters": [
+          "mitten-moth",
+          "slush-slime",
+          "penguin-pilferer"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1625,6 +1905,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "frostbite-sea",
         "place": "Northern lights over ice cliffs",
         "branch": "The Night Stalker was the island's keeper of bedtime. Climb the ice cliffs and bring bedtime back.",
+        "monsters": [
+          "shadow-soul",
+          "glow-wisp",
+          "static-sock"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1697,6 +1982,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "murkwater-sea",
         "place": "Stilt huts over a misty bog",
         "branch": "The Swamp Hag once kept every stilt hut clean. Hop across the bog and wipe away the mud.",
+        "monsters": [
+          "mire-leech",
+          "mud-lurker",
+          "grime-gator"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1769,6 +2059,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "murkwater-sea",
         "place": "Half-drowned temple and coral halls",
         "branch": "The Kraken Lord guarded the temple baths. Climb through the sunken ruins and stop the floods.",
+        "monsters": [
+          "drowned-guard",
+          "abyssal-eel",
+          "bubble-jelly"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1810,9 +2105,9 @@ export const CORE_PACK: ContentPack = {
           {
             "id": "kelp-horror",
             "kind": "mini-boss",
-            "name": "Kelp Horror",
+            "name": "Kelp Grump",
             "emoji": "🌿",
-            "card": "The Kelp Horror is a big tangle of seaweed. Untangle it, hero!"
+            "card": "The Kelp Grump is a big, grumpy tangle of seaweed. Untangle it, hero!"
           },
           {
             "id": "great-bath",
@@ -1841,6 +2136,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "murkwater-sea",
         "place": "Giant thorny forest",
         "branch": "The Briar Queen tended the forest and its toys. Find a way through the thorns and set the toys free.",
+        "monsters": [
+          "burr-hog",
+          "cord-snarl",
+          "moss-goblin"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1913,6 +2213,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "stormcrown-sea",
         "place": "Lava rivers and forges",
         "branch": "The Magma Overlord was the island's great cook. Cross the lava rivers and scrub every pot and pan.",
+        "monsters": [
+          "flame-talon",
+          "soot-sprite",
+          "lava-lizard"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -1985,6 +2290,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "stormcrown-sea",
         "place": "Castle on the clouds",
         "branch": "The High Aeromancer kept the castle's breezes gentle. Climb into the clouds and catch the flying laundry.",
+        "monsters": [
+          "gale-hawk",
+          "sky-sentry",
+          "duster-harpy"
+        ],
         "stops": [
           {
             "id": "arrive",
@@ -2057,6 +2367,11 @@ export const CORE_PACK: ContentPack = {
         "sea": "stormcrown-sea",
         "place": "Dragon peak and the villain's castle",
         "branch": "Lord Clutterbane made every mess in the story. Climb the dragon mountain, free him, and bring the kingdom home.",
+        "monsters": [
+          "scale-guard",
+          "spire-wyvern",
+          "clutter-golem"
+        ],
         "stops": [
           {
             "id": "arrive",

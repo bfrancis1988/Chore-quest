@@ -67,7 +67,9 @@ function hash(s: string): number {
 
 /**
  * The fight at a stop, or null for story-only stops (arrive, farewell) and unknown stops.
- * Levels fight a regular monster of the island's tier (picked from the stop key, so it never changes).
+ * Levels fight the island's own monsters in turn (first level the first monster, and so on), scaled
+ * to the island's tier. An island without its own list fights a regular monster of its tier, picked
+ * from the stop key so it never changes.
  * Mini bosses and bosses are the stop's own villain, scaled as a mini boss or boss of that tier.
  */
 export function stopFight(story: StoryPack, islandId: string, stopId: string): MonsterDef | null {
@@ -75,10 +77,17 @@ export function stopFight(story: StoryPack, islandId: string, stopId: string): M
   const stop = isl?.stops.find((s) => s.id === stopId);
   if (!isl || !stop || stop.kind === 'arrive' || stop.kind === 'farewell') return null;
   const tier = 'sea' in isl ? islandTier(story, isl.id) : 1;
-  const regulars = MONSTERS.filter((m) => !m.boss);
-  const pool = regulars.filter((m) => m.chapter === tier);
-  const from = pool.length > 0 ? pool : regulars;
-  const base = from.at(hash(stopKey(isl.id, stop.id)) % from.length);
+  const own = (isl.monsters ?? []).map((id) => MONSTERS.find((m) => m.id === id && !m.boss)).filter((m): m is MonsterDef => m !== undefined);
+  let base: MonsterDef | undefined;
+  if (own.length > 0) {
+    const levelNo = isl.stops.filter((s) => s.kind === 'level').findIndex((s) => s.id === stop.id);
+    base = own.at((levelNo >= 0 ? levelNo : hash(stopKey(isl.id, stop.id))) % own.length);
+  } else {
+    const regulars = MONSTERS.filter((m) => !m.boss && !m.islandOnly);
+    const pool = regulars.filter((m) => m.chapter === tier);
+    const from = pool.length > 0 ? pool : regulars;
+    base = from.at(hash(stopKey(isl.id, stop.id)) % from.length);
+  }
   if (!base) return null;
   if (stop.kind === 'level') return { ...base, chapter: tier, tier, boss: false };
   return {

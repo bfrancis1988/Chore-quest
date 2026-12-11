@@ -61,6 +61,30 @@ describe('stop fights', () => {
     }
   });
 
+  it("levels fight the island's own monsters in turn, so every listed monster shows up", () => {
+    for (const isl of islands) {
+      const own = isl.monsters ?? [];
+      expect(own.length, isl.id).toBe(3);
+      const met = isl.stops.filter((s) => s.kind === 'level').map((s) => stopFight(STORY, isl.id, s.id)!.id);
+      expect(met.slice(0, own.length)).toEqual(own);
+      expect(new Set(met)).toEqual(new Set(own));
+    }
+  });
+
+  it('no monster is shared between two islands', () => {
+    const all = islands.flatMap((i) => i.monsters ?? []);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('an island without its own list still fights regular monsters of its tier', () => {
+    const bare: StoryIsland = { ...first, monsters: undefined };
+    const story = { ...STORY, islands: STORY.islands.map((i) => (i.id === first.id ? bare : i)) };
+    const lvl = first.stops.find((s) => s.kind === 'level')!;
+    const f = stopFight(story, first.id, lvl.id)!;
+    expect(f.boss).toBe(false);
+    expect(f.tier).toBe(1);
+  });
+
   it('the same stop always fights the same monster', () => {
     expect(stopFight(STORY, 'hearthhaven', 'harbor')).toEqual(stopFight(STORY, 'hearthhaven', 'harbor'));
   });

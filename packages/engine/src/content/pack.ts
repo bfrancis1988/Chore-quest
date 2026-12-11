@@ -26,6 +26,11 @@ export interface PackMonster {
   readonly emoji: string;
   readonly realm: number;
   readonly boss: boolean;
+  /**
+   * Made for an island's own roster (story.json "monsters"). Kept out of the chapter lists, so raids,
+   * the economy simulation and islands without a roster see only the original 50. realm sets its tier.
+   */
+  readonly islandOnly?: boolean;
 }
 
 export interface PackGearItem {
@@ -108,6 +113,7 @@ export function validatePack(pack: ContentPack): string[] {
     text(`monster ${m.id} name`, m.name, 32);
     if (m.emoji.length === 0) errors.push(`monster ${m.id}: missing emoji`);
     if (!realmIds.has(m.realm)) errors.push(`monster ${m.id}: unknown realm ${m.realm}`);
+    if (m.islandOnly && m.boss) errors.push(`monster ${m.id}: an island-only monster cannot be a boss`);
   }
   for (const r of pack.realms) {
     const inRealm = pack.monsters.filter((m) => m.realm === r.id);
@@ -127,6 +133,6 @@ export function validatePack(pack: ContentPack): string[] {
     text(`pet stage ${p.stage} name`, p.name, 20);
   });
   for (const c of pack.starterChores) text(`starter chore "${c.title}"`, c.title, 40);
-  errors.push(...validateStory(pack.story, new Set(pack.monsters.map((m) => m.id))));
+  errors.push(...validateStory(pack.story, new Set(pack.monsters.map((m) => m.id)), new Set(pack.monsters.filter((m) => m.boss).map((m) => m.id))));
   return errors;
 }

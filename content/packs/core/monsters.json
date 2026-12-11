@@ -348,5 +348,245 @@
     "emoji": "💀",
     "realm": 10,
     "boss": true
+  },
+  {
+    "id": "puddle-pup",
+    "name": "Puddle Pup",
+    "emoji": "🐶",
+    "realm": 1,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "leaf-pile-gremlin",
+    "name": "Leaf Pile Gremlin",
+    "emoji": "🍂",
+    "realm": 1,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "muddy-boot-beetle",
+    "name": "Muddy Boot Beetle",
+    "emoji": "🪲",
+    "realm": 1,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "crumb-gull",
+    "name": "Crumb Gull",
+    "emoji": "🐦",
+    "realm": 1,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "sticky-barnacle",
+    "name": "Sticky Barnacle",
+    "emoji": "🐚",
+    "realm": 1,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "tp-mummy",
+    "name": "TP Mummy",
+    "emoji": "🧻",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "scatter-scarab",
+    "name": "Scatter Scarab",
+    "emoji": "🐞",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "tumble-tangle",
+    "name": "Tumble Tangle",
+    "emoji": "🌾",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "steam-sprite",
+    "name": "Steam Sprite",
+    "emoji": "♨️",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "toast-imp",
+    "name": "Toast Imp",
+    "emoji": "🍞",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "hot-pan-salamander",
+    "name": "Hot Pan Salamander",
+    "emoji": "🦎",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "smudge-specter",
+    "name": "Smudge Specter",
+    "emoji": "🫥",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "prism-moth",
+    "name": "Prism Moth",
+    "emoji": "🦋",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "mirror-mite",
+    "name": "Mirror Mite",
+    "emoji": "🪞",
+    "realm": 3,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "icicle-knight",
+    "name": "Icicle Knight",
+    "emoji": "🧊",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "snowball-gremlin",
+    "name": "Snowball Gremlin",
+    "emoji": "❄️",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "mitten-moth",
+    "name": "Mitten Moth",
+    "emoji": "🧤",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "slush-slime",
+    "name": "Slush Slime",
+    "emoji": "💧",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "penguin-pilferer",
+    "name": "Penguin Pilferer",
+    "emoji": "🐧",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "glow-wisp",
+    "name": "Glow Wisp",
+    "emoji": "✨",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "static-sock",
+    "name": "Static Sock",
+    "emoji": "🧦",
+    "realm": 5,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "grime-gator",
+    "name": "Grime Gator",
+    "emoji": "🐊",
+    "realm": 7,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "bubble-jelly",
+    "name": "Bubble Jelly",
+    "emoji": "🪼",
+    "realm": 7,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "burr-hog",
+    "name": "Burr Hog",
+    "emoji": "🦔",
+    "realm": 7,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "cord-snarl",
+    "name": "Cord Snarl",
+    "emoji": "🔌",
+    "realm": 7,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "moss-goblin",
+    "name": "Moss Goblin",
+    "emoji": "🍄",
+    "realm": 7,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "soot-sprite",
+    "name": "Soot Sprite",
+    "emoji": "🌫️",
+    "realm": 9,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "lava-lizard",
+    "name": "Lava Lizard",
+    "emoji": "🌋",
+    "realm": 9,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "duster-harpy",
+    "name": "Duster Harpy",
+    "emoji": "🪶",
+    "realm": 9,
+    "boss": false,
+    "islandOnly": true
+  },
+  {
+    "id": "clutter-golem",
+    "name": "Clutter Golem",
+    "emoji": "🧸",
+    "realm": 9,
+    "boss": false,
+    "islandOnly": true
   }
 ]

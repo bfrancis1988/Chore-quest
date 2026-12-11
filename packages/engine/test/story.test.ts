@@ -19,6 +19,7 @@ import {
 } from '../src';
 
 const monsterIds = new Set(MONSTERS.map((m) => m.id));
+const bossIds = new Set(MONSTERS.filter((m) => m.boss).map((m) => m.id));
 const hearthhaven = (): StoryIsland => STORY.islands.find((i) => i.id === 'hearthhaven')!;
 const clearUpTo = (isl: StoryIsland, stopId: string): Set<string> => {
   const out = new Set<string>();
@@ -32,7 +33,7 @@ const level = (id: string): StoryStop => ({ id, kind: 'level', name: 'New Level'
 
 describe('story tree content', () => {
   it('core story is valid: 1 arc, 5 seas, 15 islands, 10 cards per island', () => {
-    expect(validateStory(STORY, monsterIds)).toEqual([]);
+    expect(validateStory(STORY, monsterIds, bossIds)).toEqual([]);
     expect(STORY.arcs).toHaveLength(1);
     expect(STORY.seas).toHaveLength(5);
     expect(trunkIslands(STORY).map((i) => i.id)).toEqual(STORY.seas.flatMap((s) => s.islands));
@@ -173,5 +174,18 @@ describe('path states', () => {
   it('marks gaps behind progress as bonus', () => {
     const cleared = new Set(['a', 'c']);
     expect(pathStates(['a', 'b', 'c', 'd', 'e'], (id) => cleared.has(id))).toEqual(['cleared', 'bonus', 'cleared', 'current', 'locked']);
+  });
+});
+
+describe('island monster lists', () => {
+  it('reject unknown monsters, bosses, repeats and empty lists', () => {
+    const boss = MONSTERS.find((m) => m.boss)!.id;
+    const isl = hearthhaven();
+    const bad = (monsters: readonly string[]) =>
+      validateStory({ ...STORY, islands: STORY.islands.map((i) => (i.id === isl.id ? { ...isl, monsters } : i)) }, monsterIds, bossIds).join('\n');
+    expect(bad(['no-such-monster'])).toMatch(/unknown monster no-such-monster/);
+    expect(bad([boss])).toMatch(/is a boss/);
+    expect(bad(['dust-bunny', 'dust-bunny'])).toMatch(/listed twice/);
+    expect(bad([])).toMatch(/monsters needs 1 to/);
   });
 });
