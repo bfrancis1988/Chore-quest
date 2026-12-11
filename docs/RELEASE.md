@@ -61,6 +61,7 @@ Standing rule: run `git branch --show-current` before every EAS build.
 ## 6. Website, privacy and stores
 
 1. Landing page at a root domain (a cheap Chore Legends domain, or `bfrancis1988.github.io` user site) with: `/app-ads.txt`, `/privacy` (Termly, COPPA notice + retention policy), `/delete` (account deletion request form), waitlist.
+   **Done Dec 11, 2026:** the privacy policy (3.0 text) and a Delete your data page are live on Brad's Google Site: https://sites.google.com/view/chore-legends-privacy-policy/home and /delete-your-data (use the second for Play's account-deletion URL). `eas.json` sets `EXPO_PUBLIC_PRIVACY_POLICY_URL` to the first. The policy has no mailing address yet; Brad will add a business address (not his home) before submission. The Feb 21, 2026 text is saved in Drive.
 2. Play Console: Store settings → category **Parenting**; Data safety (no data shared; account info, app activity, crash logs collected); target age groups; ads declaration matches `adsEnabled`.
 3. App Store Connect: privacy label, age rating questionnaire, Productivity + Lifestyle, new screenshots.
 4. Closed testing: Play closed track + TestFlight with 25-40 beta families. Gate 1 numbers decide the public launch.

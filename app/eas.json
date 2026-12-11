@@ -14,7 +14,8 @@
         "simulator": false
       },
       "env": {
-        "APP_VARIANT": "development"
+        "APP_VARIANT": "development",
+        "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://sites.google.com/view/chore-legends-privacy-policy/home"
       },
       "channel": "development"
     },
@@ -24,7 +25,8 @@
         "buildType": "apk"
       },
       "env": {
-        "APP_VARIANT": "preview"
+        "APP_VARIANT": "preview",
+        "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://sites.google.com/view/chore-legends-privacy-policy/home"
       },
       "channel": "preview"
     },
@@ -34,7 +36,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "APP_VARIANT": "production"
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://sites.google.com/view/chore-legends-privacy-policy/home"
       },
       "channel": "production"
     }
