@@ -38,3 +38,58 @@ export const MINI_BOSS_IMAGES: Readonly<Record<string, ImageSourcePropType>> = {
   'mossbrook-glen:lint-lord': require('../../assets/monsters/mini_mossbrook-glen_lint-lord.webp'),
   'mossbrook-glen:sock-thief': require('../../assets/monsters/mini_mossbrook-glen_sock-thief.webp'),
 };
+
+/** Transparent battle sprites (cut out of the portraits), by monster id. */
+export const MONSTER_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {
+  'crumb-gull': require('../../assets/sprites/monster_crumb-gull.webp'),
+  'dish-ghost': require('../../assets/sprites/monster_dish-ghost.webp'),
+  'dust-bunny': require('../../assets/sprites/monster_dust-bunny.webp'),
+  'hot-pan-salamander': require('../../assets/sprites/monster_hot-pan-salamander.webp'),
+  'laundry-lint': require('../../assets/sprites/monster_laundry-lint.webp'),
+  'mirror-mite': require('../../assets/sprites/monster_mirror-mite.webp'),
+  'muddy-boot-beetle': require('../../assets/sprites/monster_muddy-boot-beetle.webp'),
+  'prism-moth': require('../../assets/sprites/monster_prism-moth.webp'),
+  'puddle-pup': require('../../assets/sprites/monster_puddle-pup.webp'),
+  'sand-skitter': require('../../assets/sprites/monster_sand-skitter.webp'),
+  'scatter-scarab': require('../../assets/sprites/monster_scatter-scarab.webp'),
+  'smudge-specter': require('../../assets/sprites/monster_smudge-specter.webp'),
+  'steam-sprite': require('../../assets/sprites/monster_steam-sprite.webp'),
+  'sticky-barnacle': require('../../assets/sprites/monster_sticky-barnacle.webp'),
+  'toast-imp': require('../../assets/sprites/monster_toast-imp.webp'),
+  'tp-mummy': require('../../assets/sprites/monster_tp-mummy.webp'),
+  'tumble-tangle': require('../../assets/sprites/monster_tumble-tangle.webp'),
+};
+
+/** Mini boss battle sprites by `${islandId}:${stopId}`. */
+export const MINI_BOSS_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {
+  'crumbcove:canteen-mimic': require('../../assets/sprites/mini_crumbcove_canteen-mimic.webp'),
+  'crumbcove:gull-gang-boss': require('../../assets/sprites/mini_crumbcove_gull-gang-boss.webp'),
+  'dune-wastes:heat-wraith': require('../../assets/sprites/mini_dune-wastes_heat-wraith.webp'),
+  'dune-wastes:sandstorm-sprite': require('../../assets/sprites/mini_dune-wastes_sandstorm-sprite.webp'),
+  'ember-oasis:cinder-worm': require('../../assets/sprites/mini_ember-oasis_cinder-worm.webp'),
+  'ember-oasis:fire-bat': require('../../assets/sprites/mini_ember-oasis_fire-bat.webp'),
+  'hearthhaven:dust-devil': require('../../assets/sprites/mini_hearthhaven_dust-devil.webp'),
+  'hearthhaven:grand-dust-bunny': require('../../assets/sprites/mini_hearthhaven_grand-dust-bunny.webp'),
+  'mirage-spire:glass-golem': require('../../assets/sprites/mini_mirage-spire_glass-golem.webp'),
+  'mirage-spire:shimmer-snake': require('../../assets/sprites/mini_mirage-spire_shimmer-snake.webp'),
+  'mossbrook-glen:lint-lord': require('../../assets/sprites/mini_mossbrook-glen_lint-lord.webp'),
+  'mossbrook-glen:sock-thief': require('../../assets/sprites/mini_mossbrook-glen_sock-thief.webp'),
+};
+
+/** Island boss battle sprites by island id. */
+export const BOSS_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {
+  'aurora-reach': require('../../assets/sprites/boss_aurora-reach.webp'),
+  'crumbcove': require('../../assets/sprites/boss_crumbcove.webp'),
+  'dragonspire': require('../../assets/sprites/boss_dragonspire.webp'),
+  'dune-wastes': require('../../assets/sprites/boss_dune-wastes.webp'),
+  'ember-oasis': require('../../assets/sprites/boss_ember-oasis.webp'),
+  'frostpeak-hold': require('../../assets/sprites/boss_frostpeak-hold.webp'),
+  'hearthhaven': require('../../assets/sprites/boss_hearthhaven.webp'),
+  'mirage-spire': require('../../assets/sprites/boss_mirage-spire.webp'),
+  'mossbrook-glen': require('../../assets/sprites/boss_mossbrook-glen.webp'),
+  'shadow-swamp': require('../../assets/sprites/boss_shadow-swamp.webp'),
+  'snowdrift-hollow': require('../../assets/sprites/boss_snowdrift-hollow.webp'),
+  'sunken-ruins': require('../../assets/sprites/boss_sunken-ruins.webp'),
+  'tangled-wood': require('../../assets/sprites/boss_tangled-wood.webp'),
+  'volcanic-rift': require('../../assets/sprites/boss_volcanic-rift.webp'),
+};

@@ -7,36 +7,34 @@ import {
   createBattle,
   gearName,
   type BattleAction,
-  type BattleLogEntry,
   type BattleState,
 } from '@chore-legends/engine';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { BigButton } from '@/components/BigButton';
+import { GearIcon } from '@/components/GearIcon';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Scene } from '@/components/Scene';
+import { BossBanner, Burst, DamagePop, LootReveal, Shake } from '@/components/battle/Effects';
+import { Fighter, type FighterEnding } from '@/components/battle/Fighter';
 import { Card, Notice, Title } from '@/components/ui';
 import { api } from '@/lib/api';
+import { heroSprite, islandOfMonster, monsterSprite } from '@/lib/battleArt';
+import { MONSTER_FX, VICTORY_FX, battleTiming, moveFx, type MoveFx } from '@/lib/battleFx';
 import { useBattleStore, type ActiveBattle } from '@/lib/battleStore';
 import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
-import { useKids } from '@/lib/hooks';
-import { readAloud } from '@/lib/speech';
-import { GearIcon } from '@/components/GearIcon';
 import { TIER_COLOR } from '@/lib/heroArt';
+import { useKids } from '@/lib/hooks';
+import { ISLAND_IMAGES } from '@/lib/mapArt';
 import { monsterPortrait } from '@/lib/monsterPortrait';
-import { colors, font, space } from '@/theme/theme';
+import { readAloud } from '@/lib/speech';
+import { colors, font, radius, space } from '@/theme/theme';
 
 const ACTION_UI: Record<BattleAction, { label: string; icon: string; tone: 'gold' | 'royal' | 'leaf' }> = {
   strike: { label: 'Strike', icon: '⚔️', tone: 'gold' },
@@ -44,58 +42,63 @@ const ACTION_UI: Record<BattleAction, { label: string; icon: string; tone: 'gold
   companion: { label: 'Companion', icon: '🐾', tone: 'leaf' },
 };
 
-function useShake() {
-  const x = useSharedValue(0);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-  const shake = useCallback(() => {
-    x.value = withSequence(
-      withTiming(-12, { duration: 50 }),
-      withRepeat(withTiming(12, { duration: 90 }), 3, true),
-      withTiming(0, { duration: 50 }),
-    );
-  }, [x]);
-  return { style, shake };
+type Target = 'hero' | 'monster';
+interface FxItem {
+  readonly key: number;
+  readonly target: Target;
+  readonly fx: MoveFx;
 }
-
-function useFloat() {
-  const y = useSharedValue(0);
-  const opacity = useSharedValue(0);
-  const style = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ translateY: y.value }] }));
-  const pop = useCallback(() => {
-    y.value = 0;
-    opacity.value = 1;
-    y.value = withTiming(-40, { duration: 650 });
-    opacity.value = withSequence(withTiming(1, { duration: 400 }), withTiming(0, { duration: 250 }));
-  }, [y, opacity]);
-  return { style, pop };
+interface PopItem {
+  readonly key: number;
+  readonly target: Target;
+  readonly value: number;
+  readonly crit: boolean;
 }
 
 type FinishState = { status: 'idle' } | { status: 'sending' } | { status: 'done' } | { status: 'error'; message: string };
 
+const STAGE_HEIGHT = 420;
+
 function Battle({ active }: { active: ActiveBattle }) {
   const kids = useKids();
   const kid = kids.data.find((k) => k.id === active.memberId) ?? null;
-  const initial = useMemo(
-    () => createBattle({ seed: active.seed, hero: active.hero, monster: active.monster }),
-    [active],
-  );
+  const reduceMotion = useReducedMotion();
+  const timing = battleTiming(reduceMotion);
+  const initial = useMemo(() => createBattle({ seed: active.seed, hero: active.hero, monster: active.monster }), [active]);
+
+  // `state` is the engine's truth; the bars show `shown` so a hit lands when its animation does.
   const [state, setState] = useState<BattleState>(initial);
+  const [shown, setShown] = useState({ heroHp: initial.heroHp, monsterHp: initial.monsterHp });
   const actionsRef = useRef<BattleAction[]>([]);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const seq = useRef(0);
   const [animating, setAnimating] = useState(false);
-  const [lastHero, setLastHero] = useState<BattleLogEntry | null>(null);
-  const [lastMonster, setLastMonster] = useState<BattleLogEntry | null>(null);
+  const [ticks, setTicks] = useState({ heroAtk: 0, heroHit: 0, monAtk: 0, monHit: 0, shake: 0 });
+  const [crits, setCrits] = useState({ hero: false, monster: false });
+  const [fx, setFx] = useState<FxItem[]>([]);
+  const [pops, setPops] = useState<PopItem[]>([]);
+  const [monsterEnding, setMonsterEnding] = useState<FighterEnding>('none');
+  const [resultReady, setResultReady] = useState(false);
   const [finish, setFinish] = useState<FinishState>({ status: 'idle' });
-  const portrait = monsterPortrait(active.monster.id);
-  const monsterShake = useShake();
-  const heroShake = useShake();
-  const monsterFloat = useFloat();
-  const heroFloat = useFloat();
 
   const over = state.status !== 'open';
   const won = state.status === 'won';
   const rewards = battleRewards(active.monster, won);
   // Same seed-based drop the server records, so it can show right away.
   const drop = over ? battleDrop(active.seed, active.monster, won) : null;
+
+  const islandId = active.islandId ?? islandOfMonster(active.monster.id);
+  const backdrop = islandId ? ISLAND_IMAGES[islandId] : undefined;
+  const monsterSize = active.monster.boss ? 200 : active.monster.miniBoss ? 185 : 170;
+  const banner = active.monster.boss ? 'BOSS BATTLE' : active.monster.miniBoss ? 'MINI-BOSS' : null;
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const later = (ms: number, fn: () => void) => {
+    timers.current.push(setTimeout(fn, ms));
+  };
+  const addFx = (target: Target, f: MoveFx) => setFx((list) => [...list.slice(-4), { key: ++seq.current, target, fx: f }]);
+  const addPop = (target: Target, value: number, crit: boolean) =>
+    setPops((list) => [...list.slice(-3), { key: ++seq.current, target, value, crit }]);
 
   const sendFinish = useCallback(async () => {
     setFinish({ status: 'sending' });
@@ -108,15 +111,22 @@ function Battle({ active }: { active: ActiveBattle }) {
     }
   }, [active.battleId]);
 
+  // Save as soon as the engine says the battle is over; the result card waits for the ending animation.
   useEffect(() => {
     if (!over || finish.status !== 'idle') return;
     sendFinish().catch(() => undefined);
+  }, [over, finish.status, sendFinish]);
+
+  useEffect(() => {
+    if (!resultReady) return;
     readAloud(
       won
         ? `Victory! You beat ${active.monster.name}!${drop ? ` You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}!` : ''}`
         : `${active.monster.name} ran away this time. You still found ${rewards.gold} gold!`,
     );
-  }, [over, finish.status, sendFinish, won, active.monster.name, rewards.gold, drop]);
+    // Read once, when the result appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultReady]);
 
   const act = (action: BattleAction) => {
     if (over || animating) return;
@@ -132,78 +142,165 @@ function Battle({ active }: { active: ActiveBattle }) {
     const entries = next.log.slice(state.log.length);
     const heroEntry = entries.find((e) => e.actor === 'hero') ?? null;
     const monsterEntry = entries.find((e) => e.actor === 'monster') ?? null;
+    const heroClass = kid?.heroClass ?? 'knight';
+    setState(next);
     setAnimating(true);
-    setLastHero(heroEntry);
-    setLastMonster(null);
-    monsterShake.shake();
-    monsterFloat.pop();
-    Haptics.impactAsync(heroEntry?.crit ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(
-      () => undefined,
-    );
-    // Show the hero's hit first, then the monster's answer.
-    setState(monsterEntry ? { ...next, heroHp: state.heroHp, status: 'open' } : next);
-    setTimeout(() => {
-      if (monsterEntry) {
-        setLastMonster(monsterEntry);
-        heroShake.shake();
-        heroFloat.pop();
-      }
-      setState(next);
-      setAnimating(false);
-    }, monsterEntry ? 550 : 150);
+
+    // 1. The hero dashes in and the move lands.
+    setTicks((t) => ({ ...t, heroAtk: t.heroAtk + 1 }));
+    Haptics.selectionAsync().catch(() => undefined);
+    later(timing.impactAtMs, () => {
+      const crit = heroEntry?.crit ?? false;
+      setCrits((c) => ({ ...c, monster: crit }));
+      setTicks((t) => ({ ...t, monHit: t.monHit + 1, shake: crit ? t.shake + 1 : t.shake }));
+      addFx('monster', moveFx(action, heroClass));
+      if (heroEntry) addPop('monster', heroEntry.damage, crit);
+      setShown((s) => ({ ...s, monsterHp: next.monsterHp }));
+      Haptics.impactAsync(crit ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+    });
+
+    // 2a. Beaten: the monster poofs into stars, then the result.
+    if (next.status === 'won') {
+      later(timing.impactAtMs + 320, () => {
+        setMonsterEnding('defeated');
+        addFx('monster', VICTORY_FX);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      });
+      later(timing.impactAtMs + 320 + timing.resultAtMs, () => {
+        setResultReady(true);
+        setAnimating(false);
+      });
+      return;
+    }
+    if (!monsterEntry) {
+      later(timing.impactAtMs + 250, () => setAnimating(false));
+      return;
+    }
+
+    // 2b. The monster answers.
+    later(timing.monsterTurnAtMs, () => setTicks((t) => ({ ...t, monAtk: t.monAtk + 1 })));
+    later(timing.monsterTurnAtMs + timing.impactAtMs, () => {
+      setCrits((c) => ({ ...c, hero: monsterEntry.crit }));
+      setTicks((t) => ({ ...t, heroHit: t.heroHit + 1 }));
+      addFx('hero', MONSTER_FX);
+      addPop('hero', monsterEntry.damage, monsterEntry.crit);
+      setShown((s) => ({ ...s, heroHp: next.heroHp }));
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    });
+    const after = timing.monsterTurnAtMs + timing.impactAtMs;
+    if (next.status === 'lost') {
+      // Kid-friendly loss: the monster hops away rather than the hero falling.
+      later(after + 320, () => setMonsterEnding('fled'));
+      later(after + 320 + timing.resultAtMs, () => {
+        setResultReady(true);
+        setAnimating(false);
+      });
+    } else {
+      later(after + 250, () => setAnimating(false));
+    }
   };
 
   const actions = availableActions(state);
-  const hp = state.heroStats.maxHp;
+  const heroMax = state.heroStats.maxHp;
+  const sprite = monsterSprite(active.monster.id);
+  const portrait = monsterPortrait(active.monster.id);
+  const hSprite = kid ? heroSprite(kid.heroClass, kid.gender, active.hero.level) : undefined;
 
-  return (
-    <Scene variant="kid" scroll>
-      <Card style={styles.side}>
-        <Animated.View style={[styles.center, monsterShake.style]}>
-          {portrait ? (
-            <Image source={portrait} style={styles.portrait} accessibilityLabel={active.monster.name} accessibilityIgnoresInvertColors />
-          ) : (
-            <Text style={styles.monster} accessibilityLabel={active.monster.name}>
-              {active.monster.emoji}
-            </Text>
-          )}
-          <Animated.Text style={[styles.float, monsterFloat.style]}>
-            {lastHero ? `-${lastHero.damage}${lastHero.crit ? ' CRIT!' : ''}` : ''}
-          </Animated.Text>
-        </Animated.View>
-        <Text style={styles.name}>
+  const overlay = (target: Target) => (
+    <>
+      {fx
+        .filter((f) => f.target === target)
+        .map((f) => (
+          <Burst key={f.key} fx={f.fx} timing={timing} />
+        ))}
+      {pops
+        .filter((p) => p.target === target)
+        .map((p) => (
+          <DamagePop key={p.key} value={p.value} crit={p.crit} tone={target === 'monster' ? 'hit' : 'hurt'} timing={timing} />
+        ))}
+    </>
+  );
+
+  const stageInner = (
+    <>
+      <View style={styles.vignette} pointerEvents="none" />
+      <View style={[styles.plate, styles.monsterPlate]}>
+        <Text style={styles.plateName} numberOfLines={1}>
           {state.monster.boss ? '👑 ' : ''}
           {state.monster.name}
         </Text>
         <ProgressBar
-          value={state.monsterHp}
+          value={shown.monsterHp}
           max={state.monster.maxHp}
-          caption={`${state.monsterHp} / ${state.monster.maxHp}`}
+          caption={`${shown.monsterHp} / ${state.monster.maxHp}`}
           color={colors.berry}
+          height={16}
           accessibilityLabel={`${state.monster.name} health`}
         />
-      </Card>
-
-      <Card style={styles.side}>
-        <Animated.View style={[styles.center, heroShake.style]}>
-          {kid ? (
-            <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={active.hero.level} size={110} accessibilityLabel="Your hero" />
-          ) : null}
-          <Animated.Text style={[styles.float, heroFloat.style]}>{lastMonster ? `-${lastMonster.damage}` : ''}</Animated.Text>
-        </Animated.View>
+      </View>
+      <View style={[styles.zone, styles.monsterZone]}>
+        <Fighter
+          side="monster"
+          size={monsterSize}
+          sprite={sprite}
+          portrait={portrait}
+          emoji={active.monster.emoji}
+          attackTick={ticks.monAtk}
+          hitTick={ticks.monHit}
+          crit={crits.monster}
+          ending={monsterEnding}
+          timing={timing}
+          accessibilityLabel={active.monster.name}
+        />
+        {overlay('monster')}
+      </View>
+      <View style={[styles.zone, styles.heroZone]}>
+        <Fighter
+          side="hero"
+          size={150}
+          sprite={hSprite}
+          fallback={kid ? <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={active.hero.level} size={116} /> : undefined}
+          emoji="🛡️"
+          attackTick={ticks.heroAtk}
+          hitTick={ticks.heroHit}
+          crit={crits.hero}
+          ending="none"
+          timing={timing}
+          accessibilityLabel="Your hero"
+        />
+        {overlay('hero')}
+      </View>
+      <View style={[styles.plate, styles.heroPlate]}>
+        <Text style={styles.plateName}>Your hero</Text>
         <ProgressBar
-          value={state.heroHp}
-          max={hp}
-          caption={`${state.heroHp} / ${hp}`}
+          value={shown.heroHp}
+          max={heroMax}
+          caption={`${shown.heroHp} / ${heroMax}`}
           color={colors.leaf}
+          height={16}
           accessibilityLabel="Your hero's health"
         />
-      </Card>
+      </View>
+      {banner ? <BossBanner title={banner} name={active.monster.name} timing={timing} /> : null}
+    </>
+  );
 
-      {!over ? (
+  return (
+    <Scene variant="kid" scroll>
+      <Shake tick={ticks.shake} px={timing.shakePx}>
+        {backdrop ? (
+          <ImageBackground source={backdrop} resizeMode="cover" blurRadius={2} style={styles.stage} imageStyle={styles.stageImage}>
+            {stageInner}
+          </ImageBackground>
+        ) : (
+          <View style={[styles.stage, styles.stagePlain]}>{stageInner}</View>
+        )}
+      </Shake>
+
+      {!resultReady ? (
         <View style={styles.actions}>
           {(['strike', 'skill', 'companion'] as const).map((a) => {
-            const allowed = actions.includes(a);
+            const allowed = actions.includes(a) && !over;
             const ui = ACTION_UI[a];
             const hint =
               a === 'skill' && !allowed
@@ -233,8 +330,10 @@ function Battle({ active }: { active: ActiveBattle }) {
             +{rewards.xp} XP   +{rewards.gold} 🪙{rewards.shards > 0 ? `   +${rewards.shards} 💠` : ''}
           </Text>
           {drop ? (
-            <View accessible accessibilityLabel={`You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}`}>
-              <GearIcon slot={drop.slot} tier={drop.tier} size={120} />
+            <View style={styles.center} accessible accessibilityLabel={`You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}`}>
+              <LootReveal color={TIER_COLOR[drop.tier]}>
+                <GearIcon slot={drop.slot} tier={drop.tier} size={120} />
+              </LootReveal>
               <Text style={[styles.reward, { color: TIER_COLOR[drop.tier] }]}>
                 🎁 {gearName(drop.slot, drop.tier)} ({TIER_NAMES[drop.tier]})
               </Text>
@@ -281,19 +380,40 @@ export default function BattleScreen() {
 }
 
 const styles = StyleSheet.create({
-  side: { gap: space.sm },
-  center: { alignItems: 'center' },
-  monster: { fontSize: 96 },
-  portrait: { width: 168, height: 168, borderRadius: 84, borderWidth: 4, borderColor: colors.gold },
-  name: { fontSize: font.title, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  float: {
+  stage: {
+    height: STAGE_HEIGHT,
+    borderRadius: radius.xl,
+    borderWidth: 4,
+    borderColor: colors.parchmentEdge,
+    overflow: 'hidden',
+  },
+  stageImage: { borderRadius: radius.xl - 4 },
+  stagePlain: { backgroundColor: colors.sky },
+  vignette: {
     position: 'absolute',
     top: 0,
-    fontSize: font.title,
-    fontWeight: '900',
-    color: colors.berry,
-    backgroundColor: 'transparent',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(20, 16, 40, 0.18)',
   },
+  zone: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  monsterZone: { right: 6, top: 70 },
+  heroZone: { left: 6, bottom: 14 },
+  plate: {
+    position: 'absolute',
+    width: '50%',
+    gap: 4,
+    padding: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: 'rgba(255, 244, 214, 0.92)',
+    borderWidth: 2,
+    borderColor: colors.parchmentEdge,
+  },
+  monsterPlate: { left: 10, top: 10 },
+  heroPlate: { right: 10, bottom: 12 },
+  plateName: { fontSize: font.large, fontWeight: '900', color: colors.ink },
+  center: { alignItems: 'center' },
   actions: { gap: space.md },
   reward: { fontSize: font.title, fontWeight: '900', color: colors.royalDark },
   note: { fontSize: font.large, fontWeight: '700', color: colors.ink, textAlign: 'center' },

@@ -9,6 +9,8 @@ export interface ActiveBattle {
   readonly seed: number;
   readonly monster: MonsterDef;
   readonly hero: HeroSnapshot;
+  /** Island the fight is on (map battles): its painting is the battle backdrop. */
+  readonly islandId?: string;
 }
 
 interface BattleStore {

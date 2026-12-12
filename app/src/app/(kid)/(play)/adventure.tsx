@@ -197,7 +197,7 @@ function StopCard({
   const battle = (usePatrol: boolean) =>
     run(usePatrol ? 'patrol' : 'courage', async () => {
       const out = await api.startBattle({ memberId: kid.id, island: island.id, stop: stop.id, patrol: usePatrol });
-      useBattleStore.getState().setActive({ battleId: out.battleId, memberId: kid.id, seed: out.seed, monster: fight ?? out.monster, hero: out.hero });
+      useBattleStore.getState().setActive({ battleId: out.battleId, memberId: kid.id, seed: out.seed, monster: fight ?? out.monster, hero: out.hero, islandId: island.id });
       onClose();
       router.push('/battle');
     });

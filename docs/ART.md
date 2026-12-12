@@ -95,3 +95,20 @@ were the first (Dec 11). Originals live in Drive `Chore legends/Monster art/`, n
 picks the picture for a battle monster id (boss portraits come from the map art); the trail, stop cards and the
 battle screen show it, and anything without a portrait keeps its emoji.
 
+## Battle sprites (Dec 12, 2026)
+
+Battles use transparent cutouts of the portraits so fighters can move. `tools/art/make_sprites.py` cuts the
+monster, mini boss and boss portraits out of their painted scenes with rembg (free, local; model
+`isnet-general-use`), trims them and sets them on a square with the feet at the bottom. Originals live in Drive
+`Chore legends/Monster sprites/` and `Chore legends/Hero sprites/` (the 30 class portraits, same cutter).
+Build: `python3 tools/art/build_monster_art.py "<Monster art>" "<Monster sprites>"` (adds MONSTER_SPRITES,
+MINI_BOSS_SPRITES and BOSS_SPRITES to monsterArt.ts) and `python3 tools/art/build_hero_sprites.py "<Hero sprites>"`
+(heroSprites.ts). Check every cutout by eye: a bad one is simply left out of the sprites folder and that fighter
+keeps its framed portrait in battle. Left out Dec 12: the Leaf Pile Gremlin (its leaves broke up) and the Sky
+Citadel boss (castle bits stayed on); redo them with a plainer background in Canva if wanted.
+
+The battle screen (`app/src/app/(kid)/battle.tsx`) fights on the island's blurred painting, with
+`components/battle/Fighter.tsx` (idle bob, lunge, white hit flash, knockback, crit zoom, defeat poof or hop-away)
+and `components/battle/Effects.tsx` (particle bursts per move, damage numbers, crit shake, boss banner, loot
+reveal). Timing lives in `lib/battleFx.ts`; the phone's Reduce Motion setting removes all travel and zooms.
+

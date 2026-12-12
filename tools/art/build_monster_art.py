@@ -7,7 +7,10 @@ Source: G:/My Drive/AI_Products/Apps/Chore legends/Monster art
 Output: app/assets/monsters/*.webp and the generated app/src/lib/monsterArt.ts.
 Monsters and mini bosses without art keep their emoji in the app. Boss portraits live in the map art.
 
-Usage: python3 tools/art/build_monster_art.py "<Monster art folder>"
+Optional second folder: transparent battle sprites from make_sprites.py (Drive "Monster sprites"),
+named like the portraits plus boss_{islandId}.png. They go to app/assets/sprites/*.webp.
+
+Usage: python3 tools/art/build_monster_art.py "<Monster art folder>" ["<Monster sprites folder>"]
 """
 import json
 import sys
@@ -33,6 +36,34 @@ def save(src: Path, dest: Path) -> int:
     left, top = (im.width - side) // 2, (im.height - side) // 2
     im.crop((left, top, left + side, top + side)).resize((SIZE, SIZE), Image.LANCZOS).save(dest, "WEBP", quality=80, method=4)
     return dest.stat().st_size
+
+
+def save_sprite(src: Path, dest: Path) -> int:
+    im = Image.open(src).convert("RGBA").resize((SPRITE_SIZE, SPRITE_SIZE), Image.LANCZOS)
+    im.save(dest, "WEBP", quality=82, method=4)
+    return dest.stat().st_size
+
+
+SPRITE_SIZE = 384
+ISLANDS = {i for (i, _s) in MINIS}
+
+
+def sprites(folder: Path) -> tuple[list[str], list[str], list[str], int]:
+    out = ROOT / "app" / "assets" / "sprites"
+    out.mkdir(parents=True, exist_ok=True)
+    mons, minis, bosses, total = [], [], [], 0
+    for f in sorted(folder.glob("*.png")):
+        stem = f.stem
+        if stem.startswith("monster_") and stem[len("monster_"):] in MONSTER_IDS:
+            total += save_sprite(f, out / f"{stem}.webp")
+            mons.append(stem[len("monster_"):])
+        elif stem.startswith("mini_") and any(stem == f"mini_{i}_{s}" for (i, s) in MINIS):
+            total += save_sprite(f, out / f"{stem}.webp")
+            minis.append(stem[len("mini_"):])
+        elif stem.startswith("boss_") and stem[len("boss_"):] in ISLANDS:
+            total += save_sprite(f, out / f"{stem}.webp")
+            bosses.append(stem[len("boss_"):])
+    return mons, minis, bosses, total
 
 
 def main() -> None:
@@ -72,6 +103,34 @@ def main() -> None:
         "};",
         "",
     ]
+    if len(sys.argv) > 2:
+        mons, mini_sprites, bosses, sprite_bytes = sprites(Path(sys.argv[2]))
+        key = lambda stem: "{}:{}".format(*[(i, s) for (i, s) in MINIS if f"{i}_{s}" == stem][0])
+        lines += [
+            "/** Transparent battle sprites (cut out of the portraits), by monster id. */",
+            "export const MONSTER_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {",
+            *[f"  '{m}': require('../../assets/sprites/monster_{m}.webp')," for m in mons],
+            "};",
+            "",
+            "/** Mini boss battle sprites by `${islandId}:${stopId}`. */",
+            "export const MINI_BOSS_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {",
+            *[f"  '{key(m)}': require('../../assets/sprites/mini_{m}.webp')," for m in mini_sprites],
+            "};",
+            "",
+            "/** Island boss battle sprites by island id. */",
+            "export const BOSS_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {",
+            *[f"  '{b}': require('../../assets/sprites/boss_{b}.webp')," for b in bosses],
+            "};",
+            "",
+        ]
+        print(f"sprites: {len(mons)} monsters, {len(mini_sprites)} mini bosses, {len(bosses)} bosses, {sprite_bytes / 1024:.0f} KB")
+    else:
+        lines += [
+            "export const MONSTER_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {};",
+            "export const MINI_BOSS_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {};",
+            "export const BOSS_SPRITES: Readonly<Record<string, ImageSourcePropType>> = {};",
+            "",
+        ]
     (ROOT / "app" / "src" / "lib" / "monsterArt.ts").write_text("\n".join(lines))
     print(f"{len(monsters)} monsters, {len(minis)} mini bosses, {total / 1024:.0f} KB")
     if unknown:
