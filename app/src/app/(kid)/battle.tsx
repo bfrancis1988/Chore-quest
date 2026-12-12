@@ -33,6 +33,7 @@ import { TIER_COLOR } from '@/lib/heroArt';
 import { useKids } from '@/lib/hooks';
 import { ISLAND_IMAGES } from '@/lib/mapArt';
 import { monsterPortrait } from '@/lib/monsterPortrait';
+import { playSfx, releaseBattleSounds, warmBattleSounds } from '@/lib/sound';
 import { readAloud } from '@/lib/speech';
 import { colors, font, radius, space } from '@/theme/theme';
 
@@ -93,6 +94,13 @@ function Battle({ active }: { active: ActiveBattle }) {
   const banner = active.monster.boss ? 'BOSS BATTLE' : active.monster.miniBoss ? 'MINI-BOSS' : null;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    warmBattleSounds();
+    if (banner) playSfx('boss');
+    return releaseBattleSounds;
+    // Once per battle.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const later = (ms: number, fn: () => void) => {
     timers.current.push(setTimeout(fn, ms));
   };
@@ -119,6 +127,8 @@ function Battle({ active }: { active: ActiveBattle }) {
 
   useEffect(() => {
     if (!resultReady) return;
+    playSfx(won ? 'victory' : 'fled');
+    if (drop) later(900, () => playSfx('coin'));
     readAloud(
       won
         ? `Victory! You beat ${active.monster.name}!${drop ? ` You found a ${TIER_NAMES[drop.tier]} ${gearName(drop.slot, drop.tier)}!` : ''}`
@@ -148,6 +158,7 @@ function Battle({ active }: { active: ActiveBattle }) {
 
     // 1. The hero dashes in and the move lands.
     setTicks((t) => ({ ...t, heroAtk: t.heroAtk + 1 }));
+    playSfx(action === 'companion' ? 'pet' : 'swish');
     Haptics.selectionAsync().catch(() => undefined);
     later(timing.impactAtMs, () => {
       const crit = heroEntry?.crit ?? false;
@@ -156,6 +167,7 @@ function Battle({ active }: { active: ActiveBattle }) {
       addFx('monster', moveFx(action, heroClass));
       if (heroEntry) addPop('monster', heroEntry.damage, crit);
       setShown((s) => ({ ...s, monsterHp: next.monsterHp }));
+      if (heroEntry && heroEntry.damage > 0) playSfx(crit ? 'crit' : 'hit');
       Haptics.impactAsync(crit ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
     });
 
@@ -178,13 +190,17 @@ function Battle({ active }: { active: ActiveBattle }) {
     }
 
     // 2b. The monster answers.
-    later(timing.monsterTurnAtMs, () => setTicks((t) => ({ ...t, monAtk: t.monAtk + 1 })));
+    later(timing.monsterTurnAtMs, () => {
+      setTicks((t) => ({ ...t, monAtk: t.monAtk + 1 }));
+      playSfx('monster');
+    });
     later(timing.monsterTurnAtMs + timing.impactAtMs, () => {
       setCrits((c) => ({ ...c, hero: monsterEntry.crit }));
       setTicks((t) => ({ ...t, heroHit: t.heroHit + 1 }));
       addFx('hero', MONSTER_FX);
       addPop('hero', monsterEntry.damage, monsterEntry.crit);
       setShown((s) => ({ ...s, heroHp: next.heroHp }));
+      if (monsterEntry.damage > 0) playSfx('hurt');
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
     });
     const after = timing.monsterTurnAtMs + timing.impactAtMs;

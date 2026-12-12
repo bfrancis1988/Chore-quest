@@ -112,3 +112,18 @@ The battle screen (`app/src/app/(kid)/battle.tsx`) fights on the island's blurre
 and `components/battle/Effects.tsx` (particle bursts per move, damage numbers, crit shake, boss banner, loot
 reveal). Timing lives in `lib/battleFx.ts`; the phone's Reduce Motion setting removes all travel and zooms.
 
+
+## Battle sounds
+
+Eleven short effects live in `app/assets/sfx/` (about 60 KB in all): swish, hit, crit, hurt,
+monster, pet, coin, victory, fled, boss and tap. They are made from plain waveforms by
+`tools/audio/make_sfx.py`, so there is nothing to license or credit. To change one, edit its
+function there and run `python3 tools/audio/make_sfx.py app/assets/sfx` (needs numpy and ffmpeg).
+
+- Played through `app/src/lib/sound.ts` (expo-audio) at 60% volume, mixing with other audio.
+- A grown-up can turn them off under Settings → Sound. That choice is saved on the device only.
+- The expo-audio plugin is set to ask for no microphone and no background audio, so Android
+  adds only `MODIFY_AUDIO_SETTINGS`, which never shows a prompt.
+- Where each sound plays: swish (or pet chirp) when the hero moves, hit or crit when it lands,
+  monster growl and hurt on the monster's turn, boss sting when a boss or mini-boss battle opens,
+  then victory or fled with the result, and coin when loot is shown.

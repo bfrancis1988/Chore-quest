@@ -6,7 +6,7 @@ import { BigButton } from '@/components/BigButton';
 import { ParentHeader, ParentPhoneOnly } from '@/components/ParentHeader';
 import { Scene } from '@/components/Scene';
 import { SupportAdButton } from '@/components/SupportAdButton';
-import { Body, Card, Field, Notice, SectionTitle, TextLink } from '@/components/ui';
+import { Body, Card, Field, Notice, SectionTitle, TextLink, Toggle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { deleteOwnAccount, signOut } from '@/lib/auth';
 import { recordError } from '@/lib/crash';
@@ -15,11 +15,14 @@ import { useAppConfig, useFamily, usePremium } from '@/lib/hooks';
 import { isValidPin } from '@/lib/policy';
 import { isPurchasesAvailable, restorePurchases } from '@/lib/purchases';
 import { useSession } from '@/lib/session';
+import { playSfx, useSoundSettings } from '@/lib/sound';
 
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL;
 
 /** Settings: Family Pass, PIN, support video (Android, if enabled), privacy, sign out, delete family. */
 export default function Settings() {
+  const soundOn = useSoundSettings((s) => s.enabled);
+  const setSoundOn = useSoundSettings((s) => s.setEnabled);
   const role = useSession((s) => s.role);
   const family = useFamily();
   const premium = usePremium();
@@ -81,6 +84,19 @@ export default function Settings() {
       </Card>
 
       <SupportAdButton />
+
+      <Card>
+        <SectionTitle>Sound</SectionTitle>
+        <Body>Short, quiet sound effects in battles. This setting is for this device only.</Body>
+        <Toggle
+          label="Battle sounds"
+          value={soundOn}
+          onValueChange={(on) => {
+            setSoundOn(on);
+            if (on) playSfx('coin');
+          }}
+        />
+      </Card>
 
       <Card>
         <SectionTitle>Ads</SectionTitle>

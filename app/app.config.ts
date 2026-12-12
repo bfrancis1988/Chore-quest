@@ -50,11 +50,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     // Google Play Families policy: kid-directed apps must not request the advertising ID.
-    blockedPermissions: ['com.google.android.gms.permission.AD_ID'],
+    blockedPermissions: ['com.google.android.gms.permission.AD_ID', 'android.permission.RECORD_AUDIO'],
     predictiveBackGestureEnabled: false,
   },
   plugins: [
     'expo-router',
+    // Sound effects only: no microphone and no background audio (keeps Play's foreground-service form away).
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     [
       'expo-splash-screen',
       {
