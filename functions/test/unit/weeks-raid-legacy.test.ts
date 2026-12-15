@@ -111,7 +111,8 @@ describe('document parsers', () => {
     expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 5)).toBe(true);
     expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 11)).toBe(false);
     expect(premiumActive({ active: true, plan: 'lifetime', expiresAtMs: null, lastEventId: null, lastEventAtMs: null }, 11)).toBe(true);
-    expect(parseAppConfig({})).toEqual({ adsEnabled: false, minVersion: null, currentChapter: CHAPTERS.length, event: null });
+    expect(parseAppConfig({})).toEqual({ adsEnabled: false, minVersion: null, currentChapter: CHAPTERS.length, event: null, eventLoops: { daily: false, weekly: false } });
+    expect(parseAppConfig({ eventLoops: { daily: true, weekly: true } }).eventLoops).toEqual({ daily: true, weekly: true });
     expect(parseAppConfig({ adsEnabled: 'true', currentChapter: 9 })).toMatchObject({ adsEnabled: false, currentChapter: CHAPTERS.length });
   });
 });

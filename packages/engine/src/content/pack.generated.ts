@@ -2440,5 +2440,165 @@ export const CORE_PACK: ContentPack = {
       }
     ],
     "events": []
+  },
+  "loops": {
+    "daily": [
+      {
+        "id": "monday-kickoff",
+        "weekday": 1,
+        "name": "Monday Kickoff",
+        "goal": {
+          "kind": "chores",
+          "target": 2
+        },
+        "bonus": {
+          "gold": 25
+        }
+      },
+      {
+        "id": "tidy-up-tuesday",
+        "weekday": 2,
+        "name": "Tidy-Up Tuesday",
+        "goal": {
+          "kind": "chores",
+          "target": 1,
+          "minDifficulty": 3
+        },
+        "bonus": {
+          "gold": 30
+        }
+      },
+      {
+        "id": "monster-wednesday",
+        "weekday": 3,
+        "name": "Monster Wednesday",
+        "goal": {
+          "kind": "battles",
+          "target": 1
+        },
+        "bonus": {
+          "gold": 20
+        }
+      },
+      {
+        "id": "thunder-thursday",
+        "weekday": 4,
+        "name": "Thunder Thursday",
+        "goal": {
+          "kind": "chores",
+          "target": 3
+        },
+        "bonus": {
+          "gold": 35
+        }
+      },
+      {
+        "id": "star-friday",
+        "weekday": 5,
+        "name": "Star Friday",
+        "goal": {
+          "kind": "stars",
+          "target": 6
+        },
+        "bonus": {
+          "gold": 30
+        }
+      },
+      {
+        "id": "super-saturday",
+        "weekday": 6,
+        "name": "Super Saturday",
+        "goal": {
+          "kind": "chores",
+          "target": 1,
+          "minDifficulty": 4
+        },
+        "bonus": {
+          "gold": 40
+        }
+      },
+      {
+        "id": "sunday-helper",
+        "weekday": 0,
+        "name": "Sunday Helper",
+        "goal": {
+          "kind": "chores",
+          "target": 1
+        },
+        "bonus": {
+          "gold": 20
+        }
+      }
+    ],
+    "weekly": [
+      {
+        "id": "big-job-week",
+        "name": "Big Job Week",
+        "goal": {
+          "kind": "chores",
+          "target": 4,
+          "minDifficulty": 4
+        },
+        "bonus": {
+          "gold": 150,
+          "chest": 1
+        }
+      },
+      {
+        "id": "star-hunt",
+        "name": "Star Hunt",
+        "goal": {
+          "kind": "stars",
+          "target": 40
+        },
+        "bonus": {
+          "gold": 120,
+          "shards": 10
+        }
+      },
+      {
+        "id": "every-day-hero",
+        "name": "Every Day Hero",
+        "goal": {
+          "kind": "days",
+          "target": 6
+        },
+        "bonus": {
+          "gold": 120,
+          "shards": 10
+        }
+      },
+      {
+        "id": "monster-hunter",
+        "name": "Monster Hunter",
+        "goal": {
+          "kind": "battles",
+          "target": 5
+        },
+        "bonus": {
+          "gold": 150,
+          "chest": 1
+        }
+      }
+    ],
+    "season": {
+      "needed": 3,
+      "chestTier": 2,
+      "chestShards": 5,
+      "titles": [
+        {
+          "badges": 3,
+          "title": "Steady Hero"
+        },
+        {
+          "badges": 6,
+          "title": "Season Veteran"
+        },
+        {
+          "badges": 13,
+          "title": "Legend of the Year"
+        }
+      ]
+    }
   }
 };

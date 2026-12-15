@@ -36,6 +36,9 @@ export type Sub =
   | 'devices'
   | 'adRewards'
   | 'maps'
+  | 'eventProgress'
+  | 'familyGoals'
+  | 'goalBars'
   | 'private';
 
 export function familyRef(fid: string): DocumentReference {
@@ -103,7 +106,7 @@ export async function touchFamily(fid: string): Promise<void> {
 // Ledger
 // ---------------------------------------------------------------------------
 
-export type LedgerReason = 'chore' | 'battle' | 'gear' | 'redeem' | 'raid' | 'ad' | 'legacy' | 'adjust';
+export type LedgerReason = 'chore' | 'battle' | 'gear' | 'redeem' | 'raid' | 'ad' | 'legacy' | 'adjust' | 'event';
 
 export function ledgerData(memberId: string, reason: LedgerReason, delta: WalletDelta, refId: string, extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {

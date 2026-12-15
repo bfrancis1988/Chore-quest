@@ -1,6 +1,6 @@
 // startBattle / finishBattle. The server picks the seed and saves the HeroSnapshot; finishBattle replays the
 // client's actions with the engine against that snapshot and pays out once.
-import { BattleError, STORY, getMonster, localDayId, stopFight, type MonsterDef } from '@chore-legends/engine';
+import { BattleError, STORY, getMonster, localDayId, loopDayAt, stopFight, type MonsterDef } from '@chore-legends/engine';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
 import { randomInt } from 'node:crypto';
@@ -8,6 +8,7 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseFinishBattle, parseStartBattle } from '../inputs';
 import { applyXpGold, heroSnapshot, settleBattle, startBattleFor, type BattleSettlement, grantLoot } from '../logic/economy';
+import { countLoopActivity, readLoopsTx, writeLoopsTx } from '../logic/loops';
 import { mapBattleCheck, seaGate, settleMapWin } from '../logic/map';
 import { asData, parseBattle, premiumActive } from '../model';
 import {
@@ -92,6 +93,9 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
   const caller = requireFamily(req);
   const input = parseFinishBattle(req.data);
   const ref = subDoc(caller.fid, 'battles', input.battleId);
+  const [family, config] = await Promise.all([loadFamily(caller.fid), loadAppConfig()]);
+  const timeZone = familyTimeZone(family);
+  const loopSwitches = config.eventLoops;
   const result = await db().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError('not-found', 'battle not found', { reason: 'no-battle' });
@@ -111,10 +115,17 @@ export const finishBattle = onCall({ region: REGION }, async (req) => {
     const heroRead = await readHeroTx(tx, caller.fid, b.memberId);
     const mapBefore = b.stop && settled.won ? await readMapTx(tx, caller.fid, b.memberId) : null;
     const mapWin = b.stop && mapBefore ? settleMapWin(STORY, mapBefore, b.stop.island, b.stop.stop) : null;
+    const loopsOn = settled.won && (loopSwitches.daily || loopSwitches.weekly);
+    const loopRead = loopsOn ? await readLoopsTx(tx, caller.fid, b.memberId, await readKidTx(tx, caller.fid, b.memberId)) : null;
     const bonusShards = mapWin?.bonusShards ?? 0;
     const rewards = { ...settled.rewards, shards: settled.rewards.shards + bonusShards };
-    const hero = grantLoot(applyXpGold(heroRead.hero, rewards.xp, rewards.gold), rewards.shards, settled.drop);
+    const looted = grantLoot(applyXpGold(heroRead.hero, rewards.xp, rewards.gold), rewards.shards, settled.drop);
+    // A win counts toward battle events (Monster Wednesday, Monster Hunter).
+    const today = loopDayAt(Date.now(), timeZone);
+    const loops = loopRead ? countLoopActivity(looted, loopRead, loopSwitches, b.memberId, { day: today, battleWon: true }, today) : null;
+    const hero = loops ? loops.hero : looted;
     writeHero(tx, caller.fid, b.memberId, heroRead, hero);
+    if (loops) writeLoopsTx(tx, caller.fid, b.memberId, loops, input.battleId);
     if (mapWin?.firstClear) writeMap(tx, caller.fid, b.memberId, mapWin.progress);
     writeLedger(
       tx,

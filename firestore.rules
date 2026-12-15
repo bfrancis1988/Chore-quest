@@ -191,6 +191,19 @@ service cloud.firestore {
       match /devices/{uid} {
         allow read: if isParent(fid);
       }
+      // Event loop progress (daily, weekly, season badges): server-written, family-readable.
+      match /eventProgress/{mid} {
+        allow read: if inFamily(fid);
+      }
+      // Family goals hold the parent's own text: parents only. On a shared kid device, parents reach
+      // them through PIN-checked callables, never a direct read.
+      match /familyGoals/{gid} {
+        allow read: if isParent(fid);
+      }
+      // A goal's "Mystery goal" bar for kids: numbers only, none of the parent's text.
+      match /goalBars/{gid} {
+        allow read: if inFamily(fid);
+      }
       // families/{fid}/private/* (PIN hash, lockout counters): no client access.
     }
 

@@ -251,6 +251,11 @@ export function choreChest(memberId: string, lifetimeChores: number): ChoreChest
   return { item: { slot, tier: 1 }, shards: CHEST_SHARDS };
 }
 
+/** Gear slot for a chest identified by `key` (an event bonus, say): the same key always picks the same slot. */
+export function chestSlot(key: string): GearSlot {
+  return GEAR_SLOTS[hashString(key) % GEAR_SLOTS.length] ?? 'weapon';
+}
+
 // ---------------------------------------------------------------------------
 // Reading saved data (Firestore). Tolerant: anything malformed becomes starter gear or an empty count.
 // ---------------------------------------------------------------------------

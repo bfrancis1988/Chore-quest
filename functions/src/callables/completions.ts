@@ -1,6 +1,6 @@
 // decideCompletions and the autoApproveCompletion trigger. One Firestore transaction per completion;
 // the ledger entry id `completion_{id}` makes approval idempotent.
-import { STORY, addWind, isoWeekId, type PetStage } from '@chore-legends/engine';
+import { STORY, addWind, isoWeekId, loopDayAt, loopDayForCompletion, type LoopSwitches, type PetStage } from '@chore-legends/engine';
 import { FieldValue } from 'firebase-admin/firestore';
 import { onDocumentCreated } from 'firebase-functions/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
@@ -9,6 +9,7 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseDecideCompletions, type CompletionDecision } from '../inputs';
 import { applyChoreApproval, masteryId, parseMastery, type WalletDelta } from '../logic/approval';
+import { countLoopActivity, readLoopsTx, writeLoopsTx } from '../logic/loops';
 import { raidPlan, type RaidPlan } from '../logic/raid';
 import { asData, parseChore, parseCompletion, type CompletionStatus } from '../model';
 import { requireParentOrPin } from '../pinStore';
@@ -35,6 +36,8 @@ export interface DecideContext {
   readonly raidPlan: RaidPlan;
   /** uid of the deciding parent/device, or 'auto' for auto-approve. */
   readonly decidedBy: string;
+  /** Daily and weekly event loops switched on in config/app. */
+  readonly loops: LoopSwitches;
 }
 
 export type DecideResult =
@@ -93,6 +96,8 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       const raidRead = await readRaidTx(tx, fid, weekId, ctx.raidPlan, c.memberId);
       const mRef = subDoc(fid, 'mastery', masteryId(c.choreId, c.memberId));
       const mSnap = await tx.get(mRef);
+      const loopsOn = ctx.loops.daily || ctx.loops.weekly;
+      const loopRead = loopsOn ? await readLoopsTx(tx, fid, c.memberId, kid) : null;
 
       const out = applyChoreApproval({
         hero: heroRead.hero,
@@ -107,8 +112,23 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       // Every approved chore (or workout) puffs the ship's sail once the island boss is beaten.
       const mapAfter = addWind(STORY, mapBefore, kid.ageBand);
 
+      // Daily and weekly events: the chore counts on the day the kid did it.
+      const now = Date.now();
+      const loops = loopRead
+        ? countLoopActivity(
+            out.hero,
+            loopRead,
+            ctx.loops,
+            c.memberId,
+            { day: loopDayForCompletion(c.period, c.submittedAtMs ?? now, ctx.timeZone), chore: { difficulty: chore.difficulty, stars: out.reward.stars } },
+            loopDayAt(now, ctx.timeZone),
+          )
+        : null;
+      const heroAfter = loops ? loops.hero : out.hero;
+
       // Writes (all reads are done).
-      writeHero(tx, fid, c.memberId, heroRead, out.hero);
+      writeHero(tx, fid, c.memberId, heroRead, heroAfter);
+      if (loops) writeLoopsTx(tx, fid, c.memberId, loops, id);
       if (mapAfter !== mapBefore) writeMap(tx, fid, c.memberId, mapAfter);
       if (out.raid && (raidRead.dirty || out.raid.applied > 0)) writeRaid(tx, raidRead, out.raid.raid, out.raid.defeatedNow);
       if (out.mastery) {
@@ -141,9 +161,9 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
         reward: out.delta,
         raidDamage,
         raidDefeated: out.raid?.defeatedNow ?? false,
-        level: out.hero.level,
+        level: heroAfter.level,
         levelUp: out.leveledUp,
-        petStage: out.hero.petStage,
+        petStage: heroAfter.petStage,
         petStageUp: out.petStageUp,
         newTitle: out.titleAdded,
       };
@@ -156,7 +176,7 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
 
 async function contextFor(fid: string, decidedBy: string): Promise<DecideContext> {
   const [family, config] = await Promise.all([loadFamily(fid), loadAppConfig()]);
-  return { fid, timeZone: familyTimeZone(family), raidPlan: raidPlan(config, Date.now()), decidedBy };
+  return { fid, timeZone: familyTimeZone(family), raidPlan: raidPlan(config, Date.now()), decidedBy, loops: config.eventLoops };
 }
 
 /** decideCompletions { ids[], decision: 'approve' | 'reject', pin? } -> { results: DecideResult[] } */

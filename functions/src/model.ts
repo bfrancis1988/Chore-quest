@@ -18,6 +18,8 @@ import {
   type Weekday,
   parseLiveEvent,
   type LiveEvent,
+  parseLoopSwitches,
+  type LoopSwitches,
   EMPTY_BAG,
   bagFields,
   gearFields,
@@ -285,6 +287,8 @@ export interface CompletionDoc {
   readonly memberId: string;
   readonly period: string;
   readonly status: CompletionStatus;
+  /** When the kid marked it done (ms), or null if unknown. */
+  readonly submittedAtMs: number | null;
 }
 
 export function parseCompletion(data: Data): CompletionDoc {
@@ -294,6 +298,7 @@ export function parseCompletion(data: Data): CompletionDoc {
     memberId: str(data['memberId']),
     period: str(data['period']),
     status: s === 'approved' || s === 'rejected' ? s : 'pending',
+    submittedAtMs: millis(data['submittedAt']),
   };
 }
 
@@ -366,6 +371,8 @@ export interface AppConfig {
   readonly currentChapter: number;
   /** Seasonal event switched on from the console (null = none or malformed). */
   readonly event: LiveEvent | null;
+  /** Daily and weekly event loops (events.json); both off unless switched on. */
+  readonly eventLoops: LoopSwitches;
 }
 
 export function parseAppConfig(data: Data): AppConfig {
@@ -376,6 +383,7 @@ export function parseAppConfig(data: Data): AppConfig {
     minVersion: strOrNull(data['minVersion']),
     currentChapter: typeof c === 'number' && Number.isInteger(c) ? Math.min(max, Math.max(1, c)) : max,
     event: parseLiveEvent(data['event']),
+    eventLoops: parseLoopSwitches(data['eventLoops']),
   };
 }
 

@@ -117,6 +117,18 @@ describe('family isolation', () => {
     await assertFails(getDoc(doc(parent(), 'legacyImports/a@b.com')));
   });
 
+  it('family goals are parent-only; event progress and goal bars are family-readable; none are client-writable', async () => {
+    await assertSucceeds(getDoc(doc(parent(), `families/${FID}/familyGoals/g1`)));
+    await assertFails(getDoc(doc(device(), `families/${FID}/familyGoals/g1`)));
+    await assertFails(getDoc(doc(parent(OTHER), `families/${FID}/familyGoals/g1`)));
+    await assertSucceeds(getDoc(doc(device(), `families/${FID}/goalBars/g1`)));
+    await assertSucceeds(getDoc(doc(device(), `families/${FID}/eventProgress/kid1`)));
+    await assertFails(getDoc(doc(device(OTHER), `families/${FID}/eventProgress/kid1`)));
+    await assertFails(setDoc(doc(parent(), `families/${FID}/familyGoals/g1`), { title: 'Console' }));
+    await assertFails(setDoc(doc(device(), `families/${FID}/eventProgress/kid1`), { badges: 99 }));
+    await assertFails(setDoc(doc(parent(), `families/${FID}/goalBars/g1`), { current: 99 }));
+  });
+
   it('device list is parent-only', async () => {
     await assertSucceeds(getDoc(doc(parent(), `families/${FID}/devices/device1`)));
     await assertFails(getDoc(doc(device(), `families/${FID}/devices/device1`)));
