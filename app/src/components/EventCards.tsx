@@ -1,7 +1,7 @@
 // Kid-facing event loops: today's daily event, this week's event and the season boxes.
 // Bonuses are paid by the server when the chore that finishes a goal is approved.
 
-import type { LoopBonus, LoopCard, LoopStatus } from '@chore-legends/engine';
+import type { GoalBar, LoopBonus, LoopCard, LoopStatus } from '@chore-legends/engine';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ProgressBar } from '@/components/ProgressBar';
@@ -109,6 +109,34 @@ export function TrophyShelf({ status }: { status: LoopStatus | null }) {
       ) : (
         <Text style={styles.seasonCaption}>Every season title earned. Legend!</Text>
       )}
+    </View>
+  );
+}
+
+/** "Mystery goal" bars: a grown-up's goal shown as progress only, never its words. */
+export function MysteryGoals({ bars }: { bars: readonly (GoalBar & { readonly id: string })[] }) {
+  if (bars.length === 0) return null;
+  return (
+    <View style={styles.wrap}>
+      {bars.map((b) => {
+        const pct = Math.round((Math.min(b.progress, b.target) / Math.max(1, b.target)) * 100);
+        return (
+          <View key={b.id} style={[styles.card, { borderColor: colors.goldDark }]}>
+            <View style={styles.row}>
+              <Text style={[styles.kind, { backgroundColor: colors.goldDark }]}>MYSTERY GOAL</Text>
+              <Text style={styles.name}>{b.status === 'reached' ? 'You did it!' : '🎁 Keep going!'}</Text>
+            </View>
+            <ProgressBar
+              value={b.progress}
+              max={b.target}
+              color={colors.gold}
+              height={16}
+              caption={b.status === 'reached' ? 'Ask a grown-up about your surprise!' : `${pct}% of the way to a surprise`}
+              accessibilityLabel={`Mystery goal: ${pct} percent`}
+            />
+          </View>
+        );
+      })}
     </View>
   );
 }

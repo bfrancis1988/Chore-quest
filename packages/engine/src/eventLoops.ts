@@ -153,12 +153,14 @@ export interface LoopDay {
 
 /** Loop day of a calendar date. */
 export function loopDayOf(year: number, month: number, day: number): LoopDay {
-  const utc = Date.UTC(year, month - 1, day);
-  const weekday = new Date(utc).getUTCDay() as Weekday;
+  // Date.UTC rolls over (Jan 35 = Feb 4), so the day id is built from the normalized date.
+  const t = new Date(Date.UTC(year, month - 1, day));
+  const utc = t.getTime();
+  const weekday = t.getUTCDay() as Weekday;
   const mondayOffset = (weekday + 6) % 7;
   const weekIndex = Math.floor((utc - mondayOffset * 86_400_000 - LOOP_EPOCH_UTC) / (7 * 86_400_000));
   const pad = (n: number, w: number) => String(n).padStart(w, '0');
-  return { dayId: `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}`, weekday, weekIndex };
+  return { dayId: `${pad(t.getUTCFullYear(), 4)}-${pad(t.getUTCMonth() + 1, 2)}-${pad(t.getUTCDate(), 2)}`, weekday, weekIndex };
 }
 
 /** Loop day of an instant in a time zone. */

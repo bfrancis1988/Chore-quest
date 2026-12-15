@@ -92,9 +92,26 @@ optional `message` (one line for kids), optional `raidBossId` (a boss id from mo
 `storyId` (an event branch id from story.json, to open that branch on the map). Kids see
 the banner within a minute. Delete the field to end it early.
 
+**Turn on the daily and weekly events.** In `config/app`, add a map field `eventLoops` with
+`daily: true` and `weekly: true` (either can be off on its own). Kids see today's event and this
+week's event on the quest board within a minute; set a field to false to stop that loop. To change
+an event, its goal or its bonus, edit `content/packs/core/events.json`, run `npm run content:build`,
+`npm test`, then deploy functions (the server pays bonuses) and ship an app update (the app shows them).
+
 ## 3.0 island map deploy (Dec 10, 2026)
 
 Deploy functions and rules together: `firebase deploy --only functions,firestore:rules`. This adds the
 `mapAction` callable and read access to `maps/{memberId}`. Kids start on Hearthhaven the first time they
 open the Adventure tab. Set `config/app.currentChapter` to the last sea that should be open (2 for a
 Seas 1-2 launch).
+
+## Events and family goals deploy (Dec 14, 2026)
+
+Deploy functions and rules together (`bash tools/deploy/deploy.sh` from Cloud Shell). This adds five
+family goal callables, event counting on approvals and battle wins, and read rules for
+`eventProgress`, `familyGoals` (parents only) and `goalBars`. The event loops stay off until
+`config/app.eventLoops` is set (above), so nothing changes for families until you switch them on.
+Family goals show up for parents with the next app build.
+
+Before launch: the privacy policy needs one line saying families can store their own goal text,
+seen only by grown-ups in the family and deleted with the family's data.

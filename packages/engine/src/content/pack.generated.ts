@@ -2452,7 +2452,7 @@ export const CORE_PACK: ContentPack = {
           "target": 2
         },
         "bonus": {
-          "gold": 25
+          "gold": 10
         }
       },
       {
@@ -2465,7 +2465,7 @@ export const CORE_PACK: ContentPack = {
           "minDifficulty": 3
         },
         "bonus": {
-          "gold": 30
+          "gold": 15
         }
       },
       {
@@ -2477,7 +2477,7 @@ export const CORE_PACK: ContentPack = {
           "target": 1
         },
         "bonus": {
-          "gold": 20
+          "gold": 10
         }
       },
       {
@@ -2489,7 +2489,7 @@ export const CORE_PACK: ContentPack = {
           "target": 3
         },
         "bonus": {
-          "gold": 35
+          "gold": 15
         }
       },
       {
@@ -2501,7 +2501,7 @@ export const CORE_PACK: ContentPack = {
           "target": 6
         },
         "bonus": {
-          "gold": 30
+          "gold": 10
         }
       },
       {
@@ -2514,7 +2514,7 @@ export const CORE_PACK: ContentPack = {
           "minDifficulty": 4
         },
         "bonus": {
-          "gold": 40
+          "gold": 15
         }
       },
       {
@@ -2526,7 +2526,7 @@ export const CORE_PACK: ContentPack = {
           "target": 1
         },
         "bonus": {
-          "gold": 20
+          "gold": 10
         }
       }
     ],
@@ -2540,8 +2540,8 @@ export const CORE_PACK: ContentPack = {
           "minDifficulty": 4
         },
         "bonus": {
-          "gold": 150,
-          "chest": 1
+          "gold": 100,
+          "shards": 10
         }
       },
       {
@@ -2552,8 +2552,8 @@ export const CORE_PACK: ContentPack = {
           "target": 40
         },
         "bonus": {
-          "gold": 120,
-          "shards": 10
+          "gold": 80,
+          "shards": 5
         }
       },
       {
@@ -2564,8 +2564,8 @@ export const CORE_PACK: ContentPack = {
           "target": 6
         },
         "bonus": {
-          "gold": 120,
-          "shards": 10
+          "gold": 80,
+          "shards": 5
         }
       },
       {
@@ -2576,8 +2576,8 @@ export const CORE_PACK: ContentPack = {
           "target": 5
         },
         "bonus": {
-          "gold": 150,
-          "chest": 1
+          "gold": 100,
+          "shards": 10
         }
       }
     ],

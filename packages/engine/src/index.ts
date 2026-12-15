@@ -22,3 +22,4 @@ export { EVENT_LOOPS, STORY } from './content/storyTree';
 export { LEGACY_MONSTERS, LEGACY_REALM_NAMES, type LegacyMonster } from './content/legacyMonsters';
 export * from './map';
 export * from './eventLoops';
+export * from './familyGoals';

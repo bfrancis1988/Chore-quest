@@ -6,6 +6,7 @@ export { decideCompletions, autoApproveCompletion } from './callables/completion
 export { startBattle, finishBattle } from './callables/battles';
 export { mapAction } from './callables/map';
 export { gearAction, requestReward, decideRedemption } from './callables/shop';
+export { saveFamilyGoal, adjustFamilyGoal, setFamilyGoalGiven, deleteFamilyGoal, listFamilyGoals } from './callables/goals';
 export { admobSsv } from './http/webhooks';
 // revenuecatWebhook (./http/revenuecat) comes back when the Family Pass is wired; see that file.
 export { cleanupInactiveFamilies, rollWeek } from './scheduled';

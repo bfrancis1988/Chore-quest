@@ -131,6 +131,7 @@ export const raidRef = (fid: string, weekId: string) => doc(sub(fid, 'raids'), w
 export const ledgerCol = (fid: string) => sub(fid, 'ledger').withConverter(converters.ledger);
 export const appConfigRef = () => doc(db(), 'config', 'app').withConverter(converters.appConfig);
 export const mapRef = (fid: string, mid: string) => doc(sub(fid, 'maps'), mid).withConverter(mapConverter());
+export const goalBarsCol = (fid: string) => sub(fid, 'goalBars');
 export const loopProgressRef = (fid: string, mid: string) => doc(sub(fid, 'eventProgress'), mid).withConverter(loopConverter());
 
 /** Untyped references for writes (see data.ts). */

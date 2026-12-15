@@ -95,6 +95,12 @@ export default function Rewards() {
       <ParentHeader title="Rewards" />
       {error ? <Notice tone="warn">{error}</Notice> : null}
 
+      <Card>
+        <SectionTitle>Family goals</SectionTitle>
+        <Body>Big goals in your own words, like a game console after 100 big chores. Only grown-ups see them.</Body>
+        <BigButton label="Family goals" icon="🎯" tone="royal" onPress={() => router.push('/goals')} />
+      </Card>
+
       <SectionTitle>Requests ({requests.length})</SectionTitle>
       {requests.length === 0 ? <Body>No requests right now.</Body> : null}
       {requests.map((r) => {

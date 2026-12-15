@@ -12,6 +12,11 @@ import {
   type GearSlot,
   type ItemTier,
   type PlayableHeroClass,
+  GOAL_COUNTS,
+  GOAL_LIMITS,
+  validateGoalSettings,
+  type Difficulty,
+  type FamilyGoalSettings,
 } from '@chore-legends/engine';
 import {
   FAMILY_NAME_OPTS,
@@ -276,4 +281,80 @@ export function parseDeleteFamily(data: unknown): DeleteFamilyInput {
 /** deleteFamily confirmation: the family name, ignoring case and surrounding spaces. */
 export function confirmMatches(confirm: string, familyName: string): boolean {
   return confirm.trim().toLocaleLowerCase('en-US') === familyName.trim().toLocaleLowerCase('en-US');
+}
+
+// ---------- family goals (parent or PIN) ----------
+
+const GOAL_ID_OPTS = ID_OPTS;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export interface GoalRefInput {
+  readonly goalId: string;
+  readonly pin?: string;
+}
+
+export interface SaveFamilyGoalInput {
+  /** Omit to create a new goal. */
+  readonly goalId?: string;
+  readonly settings: FamilyGoalSettings;
+  readonly pin?: string;
+}
+
+export function parseSaveFamilyGoal(data: unknown): SaveFamilyGoalInput {
+  const o = asObject(data);
+  const pin = optString(o, 'pin', PIN_OPTS);
+  const goalId = optString(o, 'goalId', GOAL_ID_OPTS);
+  const counts = reqEnum(o, 'counts', GOAL_COUNTS);
+  const choreId = optString(o, 'choreId', ID_OPTS) ?? null;
+  const endsOn = optString(o, 'endsOn', { min: 10, max: 10, pattern: DAY_PATTERN }) ?? null;
+  const settings: FamilyGoalSettings = {
+    title: reqString(o, 'title', { min: 1, max: GOAL_LIMITS.title }),
+    note: optString(o, 'note', { min: 0, max: GOAL_LIMITS.note }) ?? '',
+    memberIds: reqStringArray(o, 'memberIds', { min: 1, max: GOAL_LIMITS.kids, item: ID_OPTS, unique: true }),
+    counts,
+    minDifficulty: (optInt(o, 'minDifficulty', { min: 1, max: 5 }) ?? 1) as Difficulty,
+    choreId,
+    daysMode: optEnum(o, 'daysMode', ['total', 'streak'] as const) ?? 'total',
+    missRule: optEnum(o, 'missRule', ['reset', 'forgiveOne'] as const) ?? 'reset',
+    target: reqInt(o, 'target', { min: 1, max: GOAL_LIMITS.target }),
+    endsOn,
+    showKid: optBool(o, 'showKid') ?? false,
+  };
+  const errors = validateGoalSettings(settings);
+  if (errors.length > 0) invalid(errors.join('; '));
+  return { ...(goalId !== undefined ? { goalId } : {}), settings, ...(pin !== undefined ? { pin } : {}) };
+}
+
+export function parseGoalRef(data: unknown): GoalRefInput {
+  const o = asObject(data);
+  const pin = optString(o, 'pin', PIN_OPTS);
+  return { goalId: reqString(o, 'goalId', GOAL_ID_OPTS), ...(pin !== undefined ? { pin } : {}) };
+}
+
+export interface AdjustFamilyGoalInput extends GoalRefInput {
+  readonly delta: number;
+}
+
+export function parseAdjustFamilyGoal(data: unknown): AdjustFamilyGoalInput {
+  const o = asObject(data);
+  const delta = reqInt(o, 'delta', { min: -GOAL_LIMITS.adjust, max: GOAL_LIMITS.adjust });
+  if (delta === 0) invalid('delta must not be 0');
+  return { ...parseGoalRef(data), delta };
+}
+
+export interface SetGoalGivenInput extends GoalRefInput {
+  readonly given: boolean;
+}
+
+export function parseSetGoalGiven(data: unknown): SetGoalGivenInput {
+  const o = asObject(data);
+  const given = optBool(o, 'given');
+  if (given === undefined) invalid('given is required');
+  return { ...parseGoalRef(data), given };
+}
+
+export function parsePinOnly(data: unknown): { readonly pin?: string } {
+  const o = asObject(data ?? {});
+  const pin = optString(o, 'pin', PIN_OPTS);
+  return pin !== undefined ? { pin } : {};
 }

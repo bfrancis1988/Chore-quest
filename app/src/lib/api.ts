@@ -5,6 +5,9 @@
 
 import type {
   AgeBand,
+  GoalCounts,
+  GoalDaysMode,
+  GoalMissRule,
   BattleAction,
   Gender,
   GearSlot,
@@ -153,6 +156,31 @@ export interface DeleteFamilyInput {
   readonly confirm: string;
 }
 
+// ---------- family goals (parent or PIN) ----------
+
+export interface SaveFamilyGoalInput {
+  readonly goalId?: string;
+  readonly title: string;
+  readonly note: string;
+  readonly memberIds: readonly string[];
+  readonly counts: GoalCounts;
+  readonly minDifficulty: number;
+  readonly choreId: string | null;
+  readonly daysMode: GoalDaysMode;
+  readonly missRule: GoalMissRule;
+  readonly target: number;
+  readonly endsOn: string | null;
+  readonly showKid: boolean;
+  readonly pin?: string;
+}
+export interface GoalRefInput {
+  readonly goalId: string;
+  readonly pin?: string;
+}
+export interface ListFamilyGoalsOutput {
+  readonly goals: readonly unknown[];
+}
+
 // ---------- plumbing ----------
 
 type TokenRefresher = () => Promise<void>;
@@ -196,6 +224,11 @@ export const api = {
   setPin: callable<SetPinInput, OkOutput>('setPin'),
   claimLegacy: callable<Record<string, never>, ClaimLegacyOutput>('claimLegacy'),
   deleteFamily: callable<DeleteFamilyInput, OkOutput>('deleteFamily'),
+  saveFamilyGoal: callable<SaveFamilyGoalInput, { readonly goalId: string }>('saveFamilyGoal'),
+  adjustFamilyGoal: callable<GoalRefInput & { readonly delta: number }, OkOutput>('adjustFamilyGoal'),
+  setFamilyGoalGiven: callable<GoalRefInput & { readonly given: boolean }, OkOutput>('setFamilyGoalGiven'),
+  deleteFamilyGoal: callable<GoalRefInput, OkOutput>('deleteFamilyGoal'),
+  listFamilyGoals: callable<{ readonly pin?: string }, ListFamilyGoalsOutput>('listFamilyGoals'),
 } as const;
 
 export type Api = typeof api;

@@ -40,6 +40,6 @@ describe('event loop bonuses on the server', () => {
     expect(first.grants).toHaveLength(0);
     const second = countLoopActivity(first.hero, { progress: first.progress, schedule }, on, 'kid1', { day: monday, chore: { difficulty: 3, stars: 3 } }, monday);
     expect(second.grants.map((g) => g.eventId)).toEqual(['monday-kickoff']);
-    expect(second.hero.gold).toBe(first.hero.gold + 25);
+    expect(second.hero.gold).toBe(first.hero.gold + 10);
   });
 });

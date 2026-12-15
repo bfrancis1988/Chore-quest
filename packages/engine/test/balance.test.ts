@@ -102,6 +102,19 @@ describe('pacing by chores per day (difficulty 2, 2 battles a day, a keen kid)',
     });
   }
 
+  it('event loops speed things up a little and stay inside the same bands', () => {
+    // Measured Dec 14, 2026 (events.json tuned): Rare 66/44/43/33, Legendary 260/216/178/154 with events on.
+    for (const [choresPerDay, , [rareMin, rareMax], [legMin, legMax]] of bands) {
+      const off = simulate({ days: 320, choresPerDay, avgDifficulty: 2, battlesPerDay: 2 });
+      const on = simulate({ days: 320, choresPerDay, avgDifficulty: 2, battlesPerDay: 2, events: true });
+      expect(on.gearSetDay[3]!, `${choresPerDay}/day Rare`).toBeGreaterThanOrEqual(rareMin);
+      expect(on.gearSetDay[3]!, `${choresPerDay}/day Rare`).toBeLessThanOrEqual(off.gearSetDay[3]!);
+      expect(on.gearSetDay[5]!, `${choresPerDay}/day Legendary`).toBeGreaterThanOrEqual(legMin);
+      expect(on.gearSetDay[5]!, `${choresPerDay}/day Legendary`).toBeLessThanOrEqual(Math.min(legMax, off.gearSetDay[5]!));
+      expect(on.days.at(-1)!.goldEarned).toBeGreaterThan(off.days.at(-1)!.goldEarned);
+    }
+  });
+
   it('more chores always means faster progress', () => {
     let prev = { l10: Infinity, rare: Infinity };
     for (const choresPerDay of [1, 2, 3, 4, 5, 6]) {

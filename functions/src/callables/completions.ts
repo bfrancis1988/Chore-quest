@@ -9,6 +9,7 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseDecideCompletions, type CompletionDecision } from '../inputs';
 import { applyChoreApproval, masteryId, parseMastery, type WalletDelta } from '../logic/approval';
+import { countGoals, readGoalsTx, writeGoalTx } from '../logic/goals';
 import { countLoopActivity, readLoopsTx, writeLoopsTx } from '../logic/loops';
 import { raidPlan, type RaidPlan } from '../logic/raid';
 import { asData, parseChore, parseCompletion, type CompletionStatus } from '../model';
@@ -98,6 +99,7 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       const mSnap = await tx.get(mRef);
       const loopsOn = ctx.loops.daily || ctx.loops.weekly;
       const loopRead = loopsOn ? await readLoopsTx(tx, fid, c.memberId, kid) : null;
+      const goalsRead = await readGoalsTx(tx, fid, c.memberId);
 
       const out = applyChoreApproval({
         hero: heroRead.hero,
@@ -112,16 +114,25 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       // Every approved chore (or workout) puffs the ship's sail once the island boss is beaten.
       const mapAfter = addWind(STORY, mapBefore, kid.ageBand);
 
-      // Daily and weekly events: the chore counts on the day the kid did it.
+      // Daily and weekly events and family goals: the chore counts on the day the kid did it.
       const now = Date.now();
+      const doneDay = loopDayForCompletion(c.period, c.submittedAtMs ?? now, ctx.timeZone);
+      const today = loopDayAt(now, ctx.timeZone);
+      const goals = countGoals(
+        goalsRead,
+        { memberId: c.memberId, choreId: c.choreId, difficulty: chore.difficulty, stars: out.reward.stars, dayId: doneDay.dayId },
+        chore.schedule,
+        today.dayId,
+        now,
+      );
       const loops = loopRead
         ? countLoopActivity(
             out.hero,
             loopRead,
             ctx.loops,
             c.memberId,
-            { day: loopDayForCompletion(c.period, c.submittedAtMs ?? now, ctx.timeZone), chore: { difficulty: chore.difficulty, stars: out.reward.stars } },
-            loopDayAt(now, ctx.timeZone),
+            { day: doneDay, chore: { difficulty: chore.difficulty, stars: out.reward.stars } },
+            today,
           )
         : null;
       const heroAfter = loops ? loops.hero : out.hero;
@@ -129,6 +140,7 @@ export async function decideCompletion(ctx: DecideContext, id: string, decision:
       // Writes (all reads are done).
       writeHero(tx, fid, c.memberId, heroRead, heroAfter);
       if (loops) writeLoopsTx(tx, fid, c.memberId, loops, id);
+      for (const g of goals) writeGoalTx(tx, fid, g.id, g.goal, false);
       if (mapAfter !== mapBefore) writeMap(tx, fid, c.memberId, mapAfter);
       if (out.raid && (raidRead.dirty || out.raid.applied > 0)) writeRaid(tx, raidRead, out.raid.raid, out.raid.defeatedNow);
       if (out.mastery) {

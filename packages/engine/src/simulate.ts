@@ -16,6 +16,8 @@ import {
   receiveItem,
   type GearState,
 } from './gear';
+import { EVENT_LOOPS } from './content/storyTree';
+import { EMPTY_LOOP_PROGRESS, applyLoopActivity, loopDayOf, type KidSchedule, type LoopDay, type LoopGrant, type LoopProgress } from './eventLoops';
 import { petStage } from './hero';
 import { battleRewards } from './monsters';
 import { addCourage, choreReward, levelForXp } from './rewards';
@@ -39,6 +41,8 @@ export interface SimulateOptions {
   readonly masteryMultiplier?: number;
   /** Starting courage (addKid starter wallet = 3). */
   readonly startingCourage?: number;
+  /** Daily and weekly event loops on (the kid's chores are its whole schedule, so goals fit it). Default off. */
+  readonly events?: boolean;
 }
 
 export interface SimDay {
@@ -169,11 +173,39 @@ export function simulate(opts: SimulateOptions): SimulateResult {
   let choreIndex = 0;
   let battleIndex = 0;
 
+  // Event loops: the sim starts on a Monday at the start of a season.
+  let loopProgress: LoopProgress = EMPTY_LOOP_PROGRESS;
+  let seasonOffset = 0;
+  while (loopDayOf(2027, 1, 4 + 7 * seasonOffset).weekIndex % EVENT_LOOPS.weekly.length !== 0) seasonOffset += 1;
+  const firstDay = loopDayOf(2027, 1, 4 + 7 * seasonOffset);
+  const perDay = Math.ceil(choresPerDay);
+  const schedule: KidSchedule = {
+    chores: Array.from({ length: perDay }, (_, i) => ({ difficulty: clampDifficulty(1 + spread(avgDifficulty - 1, i)), schedule: { type: 'daily' as const } })),
+    restDays: [],
+  };
+  const grant = (g: LoopGrant): void => {
+    gold += g.gold;
+    goldEarned += g.gold;
+    gearState = { ...gearState, shards: gearState.shards + g.shards };
+    for (const c of g.chests) {
+      gearState = { ...receiveItem(gearState, { slot: c.slot, tier: c.tier }), shards: gearState.shards + c.shards };
+      itemsFound += 1;
+    }
+  };
+  const countEvent = (day: LoopDay, activity: { chore?: { difficulty: Difficulty; stars: number }; battleWon?: boolean }): void => {
+    if (!opts.events) return;
+    const r = applyLoopActivity({ loops: EVENT_LOOPS, switches: { daily: true, weekly: true }, progress: loopProgress, activity: { day, ...activity }, schedule, memberId, today: day });
+    loopProgress = r.progress;
+    r.grants.forEach(grant);
+  };
+
   const out: SimDay[] = [];
   const levelReachedDay: Record<number, number> = { 1: 0 };
   const gearSetDay: Record<ItemTier, number | null> = { 1: null, 2: null, 3: null, 4: null, 5: null };
 
   for (let day = 1; day <= days; day += 1) {
+    const [fy, fm, fd] = firstDay.dayId.split('-').map(Number) as [number, number, number];
+    const loopDay = loopDayOf(fy, fm, fd + day - 1);
     // Chores
     const nChores = spread(choresPerDay, day - 1);
     for (let i = 0; i < nChores; i += 1) {
@@ -192,6 +224,7 @@ export function simulate(opts: SimulateOptions): SimulateResult {
         gearState = { ...receiveItem(gearState, chest.item), shards: gearState.shards + chest.shards };
         itemsFound += 1;
       }
+      countEvent(loopDay, { chore: { difficulty: d, stars: r.stars } });
     }
 
     // Battles
@@ -221,8 +254,10 @@ export function simulate(opts: SimulateOptions): SimulateResult {
         gearState = receiveItem(gearState, drop);
         itemsFound += 1;
       }
-      if (result.won) battlesWon += 1;
-      else battlesLost += 1;
+      if (result.won) {
+        battlesWon += 1;
+        countEvent(loopDay, { battleWon: true });
+      } else battlesLost += 1;
     }
 
     // Gear

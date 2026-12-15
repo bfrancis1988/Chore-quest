@@ -134,3 +134,22 @@ describe('deleteFamily confirmation', () => {
     expect(confirmMatches('Francis', 'The Francis Crew')).toBe(false);
   });
 });
+
+describe('family goal inputs', () => {
+  const good = { title: 'New game console', memberIds: ['kid1'], counts: 'chores', minDifficulty: 4, target: 100, showKid: true };
+
+  it('accepts a parent goal with defaults filled in', async () => {
+    const { parseSaveFamilyGoal } = await import('../../src/inputs.js');
+    expect(parseSaveFamilyGoal(good).settings).toMatchObject({ note: '', choreId: null, daysMode: 'total', missRule: 'reset', endsOn: null, showKid: true });
+  });
+
+  it('rejects goals that cannot count', async () => {
+    const { parseSaveFamilyGoal, parseAdjustFamilyGoal } = await import('../../src/inputs.js');
+    expect(() => parseSaveFamilyGoal({ ...good, counts: 'choreDays' })).toThrow();
+    expect(() => parseSaveFamilyGoal({ ...good, target: 0 })).toThrow();
+    expect(() => parseSaveFamilyGoal({ ...good, memberIds: [] })).toThrow();
+    expect(() => parseSaveFamilyGoal({ ...good, endsOn: 'soon' })).toThrow();
+    expect(() => parseAdjustFamilyGoal({ goalId: 'g1', delta: 0 })).toThrow();
+    expect(parseAdjustFamilyGoal({ goalId: 'g1', delta: -3, pin: '1234' })).toEqual({ goalId: 'g1', delta: -3, pin: '1234' });
+  });
+});

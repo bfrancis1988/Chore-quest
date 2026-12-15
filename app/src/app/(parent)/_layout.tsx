@@ -18,6 +18,7 @@ export default function ParentLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="chore-new" options={{ presentation: 'modal' }} />
       <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="goals" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }

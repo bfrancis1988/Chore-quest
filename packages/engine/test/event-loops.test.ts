@@ -137,7 +137,7 @@ describe('counting and bonuses', () => {
     r = run(p, mon, { difficulty: 3 });
     const daily = r.grants.filter((g) => g.source === 'daily');
     expect(daily).toHaveLength(1);
-    expect(daily[0]).toMatchObject({ key: 'daily_2026-12-14', gold: 25, eventId: 'monday-kickoff' });
+    expect(daily[0]).toMatchObject({ key: 'daily_2026-12-14', gold: 10, eventId: 'monday-kickoff' });
     p = r.progress;
     r = run(p, mon, { difficulty: 3 });
     expect(r.grants.filter((g) => g.source === 'daily')).toHaveLength(0);

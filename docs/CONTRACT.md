@@ -244,3 +244,50 @@ The Adventure tab is now the island map (`app/src/app/(kid)/(play)/adventure.tsx
 - `findRaidBoss(STORY, id)` names a raid boss from either kind of id, so raids that started before the change (old pack boss ids such as `scorpion-king`) still show. A live event's `raidBossId` may be either kind too; a mini boss or regular monster is rejected.
 - The old realms and chapters stay as internal data only (monster tiers, raid and drop tables, the economy simulation, 1.x import). No kid- or parent-facing text uses realm or chapter names; server messages say "sea".
 
+
+## Event loops (Dec 14, 2026)
+
+Seven daily events (one per weekday) and four weekly events that take turns, then repeat forever,
+plus a season goal. Content is `content/packs/core/events.json` (pack key `loops`, validated by
+`validateEventLoops`); rules are `packages/engine/src/eventLoops.ts`.
+
+- **Switch:** `config/app.eventLoops = { daily: true|false, weekly: true|false }`. Missing or
+  malformed = both off. The season runs with the weekly loop. No app update needed to turn on.
+- **Calendar:** family time zone. Loop weeks run Monday-Sunday and count from Monday 2024-01-01,
+  so the rotation doesn't reset at New Year. A season = one turn of the weekly loop (4 weeks).
+- **Goals fit each kid:** `dailyTarget` / `weeklyTarget` shrink a goal to what the kid's own
+  schedule can hold; a rest day rests the daily event (target 0); rest days count as met days for
+  Every Day Hero.
+- **Counting (server only):** an approved chore counts on the day the kid did it (completion
+  period, else `submittedAt`); a won battle counts on the day it was won. Progress lives in
+  `families/{fid}/eventProgress/{memberId}` (family-readable, server-written).
+- **Bonuses:** paid once, in the same transaction, when the goal is met: Gold, Shards, chests
+  (items auto-equip when better) and season titles. One ledger entry each:
+  `event_{memberId}_{daily_YYYY-MM-DD | weekly_w<index> | season_s<index>}`, reason `event`.
+  Never Stars (Stars buy the parents' real rewards).
+- **Season:** finish `season.needed` (3) of the 4 weekly events: a tier-2 chest plus a badge;
+  titles at 3, 6 and 13 badges.
+- **Balance:** `simulate({ events: true })`; the balance test keeps every band with events on.
+
+## Family goals (Dec 14, 2026)
+
+A parent's own long-term goal ("New game console") counted by the game. Rules are
+`packages/engine/src/familyGoals.ts`.
+
+- **Kinds:** `chores` (optionally level N+), `stars` (earned since the goal started),
+  `choreDays` (days of one chore, in total or in a row) and `choreTimes`. Several kids on one goal
+  add up together. Counting starts the day the goal is made and stops after `endsOn`.
+- **Days in a row:** daily chores step over due days, weekly chores week by week; rest days and
+  days the chore isn't due never break it. `missRule`: `reset`, or `forgiveOne` (one missed day
+  per Monday-Sunday week). `goalProgressNow` re-checks a run for days missed since.
+- **Parent control:** change target, wording, kids or what it counts (the number reached so far
+  is kept as a hand change); add or take away by hand (`adjustFamilyGoal`, never below 0; a hand
+  change on a days-in-a-row goal drops when the streak breaks after it); mark given or reopen.
+- **Privacy:** `families/{fid}/familyGoals/{gid}` is readable by parents only and written by the
+  server only. On a shared kid device parents use `listFamilyGoals` with the PIN.
+  `families/{fid}/goalBars/{gid}` (family-readable) holds numbers only and exists only while the
+  parent turns on "Mystery goal" for kids. Both go with `deleteFamily` (recursive delete).
+- **Callables (parent, or device + PIN):** `saveFamilyGoal`, `adjustFamilyGoal`,
+  `setFamilyGoalGiven`, `deleteFamilyGoal`, `listFamilyGoals`. At most 10 goals going at once;
+  title up to 60 characters, note up to 300 (one paragraph).
+- **Counting:** on chore approval, in the same transaction as the reward.

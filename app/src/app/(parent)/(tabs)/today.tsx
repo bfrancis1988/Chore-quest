@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BigButton } from '@/components/BigButton';
 import { HeroAvatar } from '@/components/HeroAvatar';
+import { GoalReachedCards } from '@/components/GoalReachedCards';
 import { ParentHeader } from '@/components/ParentHeader';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Scene } from '@/components/Scene';
@@ -57,6 +58,7 @@ export default function Today() {
     <Scene>
       <ParentHeader title="Today" />
       {error ? <Notice tone="warn">{error}</Notice> : null}
+      <GoalReachedCards />
 
       <SectionTitle>Waiting for you ({rows.length})</SectionTitle>
       {rows.length === 0 ? (

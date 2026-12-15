@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
 import { BigButton } from '@/components/BigButton';
-import { EventCards, eventSpeech } from '@/components/EventCards';
+import { EventCards, MysteryGoals, eventSpeech } from '@/components/EventCards';
 import { IconCard } from '@/components/IconCard';
 import { KidScreen } from '@/components/KidScreen';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
@@ -16,6 +16,7 @@ import { chorePeriod, completionId, isChoreDueToday } from '@/lib/completion';
 import { recordError } from '@/lib/crash';
 import { submitCompletion } from '@/lib/data';
 import { kidFriendlyError } from '@/lib/errors';
+import { useGoalBars } from '@/lib/familyGoals';
 import { useActiveEvent, useChores, useCompletionsForPeriods, useFid, useLoopStatus, useRedemptions, useRewards, useTimeZone, useToday } from '@/lib/hooks';
 import type { Chore, Completion, Hero, Member } from '@/lib/models';
 import { readAloud } from '@/lib/speech';
@@ -216,6 +217,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
 
   const event = useActiveEvent();
   const loops = useLoopStatus(kid.id);
+  const goalBars = useGoalBars(kid.id);
   const spoken = loops ? `${intro} ${eventSpeech(loops)}`.trim() : intro;
 
   return (
@@ -231,6 +233,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
         </Notice>
       ) : null}
       {loops ? <EventCards status={loops} /> : null}
+      <MysteryGoals bars={goalBars} />
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {visible.map((c) => (
         <QuestCard key={c.id} chore={c} state={stateOf(c)} chest={chestOf(c)} onDone={() => done(c)} />
