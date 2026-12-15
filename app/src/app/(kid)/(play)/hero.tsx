@@ -4,17 +4,20 @@ import { GearIcon } from '@/components/GearIcon';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { TrophyShelf } from '@/components/EventCards';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { KidScreen } from '@/components/KidScreen';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Card, Notice, Title } from '@/components/ui';
 import { CLASS_LABEL, SLOT_LABEL, TIER_COLOR } from '@/lib/heroArt';
+import { useLoopStatus } from '@/lib/hooks';
 import type { Hero, Member } from '@/lib/models';
 import { classPower, gearBonusLabel, petLine, pieceLine, statRows } from '@/lib/stats';
 import { colors, font, radius, space } from '@/theme/theme';
 
 function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
+  const loops = useLoopStatus(kid.id);
   if (!hero) return <Notice>Your hero is getting ready...</Notice>;
 
   const lvl = levelForXp(hero.xp);
@@ -113,6 +116,7 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
           ))
         )}
       </Card>
+      <TrophyShelf status={loops} />
     </>
   );
 }

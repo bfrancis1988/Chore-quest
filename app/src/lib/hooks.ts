@@ -1,6 +1,19 @@
 // React hooks over Firestore snapshot listeners, scoped to the signed-in family.
 
-import { isEventActive, isoWeekId, localDayId, startingMap, type LiveEvent, type MapProgress } from '@chore-legends/engine';
+import {
+  EMPTY_LOOP_PROGRESS,
+  EVENT_LOOPS,
+  isEventActive,
+  isoWeekId,
+  localDayId,
+  loopDayAt,
+  loopStatus,
+  startingMap,
+  type LiveEvent,
+  type LoopProgress,
+  type LoopStatus,
+  type MapProgress,
+} from '@chore-legends/engine';
 import {
   onSnapshot,
   query,
@@ -18,6 +31,7 @@ import {
   completionsCol,
   familyRef,
   heroesCol,
+  loopProgressRef,
   mapRef,
   membersCol,
   raidRef,
@@ -197,6 +211,31 @@ export function useAppConfig(): AppConfig {
   const uid = useSession((s) => s.uid);
   const live = useDocSnapshot<AppConfig>(uid ? appConfigRef : null, `config:${uid ?? ''}`, DEFAULT_APP_CONFIG);
   return live.data ?? DEFAULT_APP_CONFIG;
+}
+
+/** A kid's daily event, weekly event and season, or null while both loops are off. */
+export function useLoopStatus(mid: string | null): LoopStatus | null {
+  const fid = useFid();
+  const config = useAppConfig();
+  const kids = useKids();
+  const chores = useChores();
+  const tz = useTimeZone();
+  const { now } = useToday();
+  const on = config.eventLoops.daily || config.eventLoops.weekly;
+  const live = useDocSnapshot<LoopProgress>(
+    on && fid && mid ? () => loopProgressRef(fid, mid) : null,
+    `loops:${fid ?? ''}:${mid ?? ''}:${on ? 1 : 0}`,
+    null,
+  );
+  return useMemo(() => {
+    if (!on || !mid) return null;
+    const kid = kids.data.find((k) => k.id === mid);
+    const schedule = {
+      chores: chores.data.filter((c) => c.active && c.assignees.includes(mid)).map((c) => ({ difficulty: c.difficulty, schedule: c.schedule })),
+      restDays: kid?.restDays ?? [],
+    };
+    return loopStatus(EVENT_LOOPS, config.eventLoops, live.data ?? EMPTY_LOOP_PROGRESS, schedule, loopDayAt(now, tz));
+  }, [on, mid, kids.data, chores.data, config.eventLoops, live.data, now, tz]);
 }
 
 /** Today's local day id in the family time zone, refreshed every minute. */

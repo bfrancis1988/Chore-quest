@@ -3,7 +3,7 @@
 // limited to what the security rules allow (chores, rewards, kid profile fields, family
 // name/settings, and pending completions) and live in src/lib/data.ts.
 
-import { parseMapProgress, type MapProgress } from '@chore-legends/engine';
+import { parseLoopProgress, parseMapProgress, type LoopProgress, type MapProgress } from '@chore-legends/engine';
 import { getApp } from '@react-native-firebase/app';
 import { getAuth } from '@react-native-firebase/auth';
 import {
@@ -79,6 +79,17 @@ export const converters = {
   appConfig: appConfigConverter(),
 };
 
+function loopConverter(): FirestoreDataConverter<LoopProgress, DocumentData> {
+  return {
+    toFirestore(model: object): DocumentData {
+      return { ...model };
+    },
+    fromFirestore(snapshot: QueryDocumentSnapshot<DocumentData, DocumentData>): LoopProgress {
+      return parseLoopProgress(snapshot.data());
+    },
+  };
+}
+
 function mapConverter(): FirestoreDataConverter<MapProgress, DocumentData> {
   return {
     toFirestore(model: object): DocumentData {
@@ -120,6 +131,7 @@ export const raidRef = (fid: string, weekId: string) => doc(sub(fid, 'raids'), w
 export const ledgerCol = (fid: string) => sub(fid, 'ledger').withConverter(converters.ledger);
 export const appConfigRef = () => doc(db(), 'config', 'app').withConverter(converters.appConfig);
 export const mapRef = (fid: string, mid: string) => doc(sub(fid, 'maps'), mid).withConverter(mapConverter());
+export const loopProgressRef = (fid: string, mid: string) => doc(sub(fid, 'eventProgress'), mid).withConverter(loopConverter());
 
 /** Untyped references for writes (see data.ts). */
 export const raw = {

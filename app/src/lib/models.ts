@@ -9,6 +9,8 @@ import {
   parseGearBag,
   parseHeroGear,
   parseLiveEvent,
+  parseLoopSwitches,
+  type LoopSwitches,
   type AgeBand,
   type ChoreSchedule,
   type Difficulty,
@@ -153,6 +155,8 @@ export interface AppConfig {
   readonly currentChapter: number;
   /** Seasonal event switched on from the console (null = none or malformed). */
   readonly event: LiveEvent | null;
+  /** Daily and weekly event loops; both off unless switched on. */
+  readonly eventLoops: LoopSwitches;
 }
 
 export type DocData = Readonly<Record<string, unknown>>;
@@ -373,6 +377,7 @@ export function parseAppConfig(d: DocData | undefined): AppConfig {
     minVersion: typeof o.minVersion === 'string' ? o.minVersion : null,
     currentChapter: num(o.currentChapter, 1),
     event: parseLiveEvent(o.event),
+    eventLoops: parseLoopSwitches(o.eventLoops),
   };
 }
 
