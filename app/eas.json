@@ -8,10 +8,12 @@
       "developmentClient": true,
       "distribution": "internal",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       },
       "ios": {
-        "simulator": false
+        "simulator": false,
+        "image": "latest"
       },
       "env": {
         "APP_VARIANT": "development",
@@ -22,24 +24,32 @@
     "preview": {
       "distribution": "internal",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "image": "latest"
       },
       "env": {
         "APP_VARIANT": "preview",
         "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://sites.google.com/view/chore-legends-privacy-policy/home"
       },
-      "channel": "preview"
+      "channel": "preview",
+      "ios": {
+        "image": "latest"
+      }
     },
     "production": {
       "autoIncrement": true,
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "app-bundle",
+        "image": "latest"
       },
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_PRIVACY_POLICY_URL": "https://sites.google.com/view/chore-legends-privacy-policy/home"
       },
-      "channel": "production"
+      "channel": "production",
+      "ios": {
+        "image": "latest"
+      }
     }
   },
   "submit": {

@@ -9,7 +9,8 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "eas-build-post-install": "cd .. && npm run -w @chore-legends/engine build"
   },
   "dependencies": {
     "@chore-legends/engine": "*",
