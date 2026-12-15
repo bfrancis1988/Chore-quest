@@ -113,5 +113,6 @@ family goal callables, event counting on approvals and battle wins, and read rul
 `config/app.eventLoops` is set (above), so nothing changes for families until you switch them on.
 Family goals show up for parents with the next app build.
 
-Before launch: the privacy policy needs one line saying families can store their own goal text,
-seen only by grown-ups in the family and deleted with the family's data.
+Privacy policy: done Dec 14, 2026. The live Google Site has a "Family goals" paragraph under
+"1. What we collect" (goal text seen only by grown-ups; kids can be shown a progress bar with no
+words; deleted with the family's data), and its effective date is now December 14, 2026.
