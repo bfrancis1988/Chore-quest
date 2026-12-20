@@ -76,6 +76,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         // React Native Firebase 27 (Firebase Apple SDK 13+, SPM only) needs dynamic frameworks.
         // Static linkage fails pod install. See node_modules/@react-native-firebase/app/README.md.
         ios: { useFrameworks: 'dynamic' },
+        // Firebase Android SDK 25 (BoM 35.2 via React Native Firebase 27.2) is compiled with Kotlin 2.4;
+        // React Native 0.88 defaults to Kotlin 2.2, which can't read it ("incompatible version of Kotlin").
+        android: { kotlinVersion: '2.4.0' },
       },
     ],
     [
