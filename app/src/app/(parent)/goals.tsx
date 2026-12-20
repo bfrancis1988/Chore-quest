@@ -24,6 +24,7 @@ import { goalPin, useFamilyGoals, type FamilyGoalRow } from '@/lib/familyGoals';
 import { useChores, useKids, useToday } from '@/lib/hooks';
 import type { Chore, Member } from '@/lib/models';
 import { colors, font, fonts, space } from '@/theme/theme';
+import { EmptyState } from '@/components/EmptyState';
 
 const COUNTS: readonly { readonly id: GoalCounts; readonly label: string }[] = [
   { id: 'chores', label: 'Chores done' },
@@ -355,7 +356,9 @@ export default function FamilyGoals() {
       />
       {open.length >= GOAL_LIMITS.active ? <Body>{`You have ${GOAL_LIMITS.active} goals going. Finish or delete one to add another.`}</Body> : null}
       {loading ? <Body>Loading goals...</Body> : null}
-      {!loading && goals.length === 0 ? <Body>No goals yet.</Body> : null}
+      {!loading && goals.length === 0 ? (
+        <EmptyState art="🎯" title="Dream up a family goal" body="Something big to work toward together, like pizza night after 50 chores. Make one below." />
+      ) : null}
       {open.map((g) => (
         <GoalCard key={g.id} goal={g} kids={kids.data} chores={chores.data} today={dayId} onEdit={() => setEditing({ id: g.id, draft: draftOf(g) })} onChanged={refresh} />
       ))}

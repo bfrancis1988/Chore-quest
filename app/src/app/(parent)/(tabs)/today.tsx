@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { choreReward, countMetDays, WEEKLY_GOAL_DAYS, weeklyGoalMet } from '@chore-legends/engine';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -8,7 +9,7 @@ import { GoalReachedCards } from '@/components/GoalReachedCards';
 import { ParentHeader } from '@/components/ParentHeader';
 import { ProgressBar } from '@/components/ProgressBar';
 import { Scene } from '@/components/Scene';
-import { Body, Card, Notice, SectionTitle } from '@/components/ui';
+import { Card, Notice, SectionTitle } from '@/components/ui';
 import { api, type CompletionDecision } from '@/lib/api';
 import { daysThisWeekSoFar } from '@/lib/completion';
 import { recordError } from '@/lib/crash';
@@ -17,6 +18,7 @@ import { useChores, useCompletionsForPeriods, useKids, usePendingCompletions, us
 import { pinForCallable } from '@/lib/policy';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
+import { EmptyState } from '@/components/EmptyState';
 
 /** Today: pending approvals (Approve all in one tap) and a short daily summary. */
 export default function Today() {
@@ -112,7 +114,14 @@ export default function Today() {
       )}
 
       <SectionTitle>Daily summary</SectionTitle>
-      {kids.data.length === 0 ? <Body>Add kids under Family.</Body> : null}
+      {kids.data.length === 0 ? (
+        <EmptyState
+          art="🏰"
+          title="Let's add your heroes"
+          body="Add your kids and their quests show up here each day."
+          action={{ label: 'Add your kids', icon: '🛡️', onPress: () => router.push('/family') }}
+        />
+      ) : null}
       {kids.data.map((k) => {
         const approved = recent.data.filter((c) => c.memberId === k.id && c.status === 'approved');
         const today = approved.filter((c) => c.period === dayId).length;

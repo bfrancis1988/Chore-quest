@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { gearName, type ItemDrop } from '@chore-legends/engine';
 
 import { GearIcon } from '@/components/GearIcon';
@@ -5,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
+import { EmptyState } from '@/components/EmptyState';
 import { ApprovePinSheet } from '@/components/ApprovePinSheet';
 import { BigButton } from '@/components/BigButton';
 import { EventCards, MysteryGoals, eventSpeech } from '@/components/EventCards';
@@ -199,7 +201,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
   const todo = visible.filter((c) => { const s = stateOf(c); return s === 'todo' || s === 'rejected'; }).length;
   const intro =
     visible.length === 0
-      ? 'No quests today. Enjoy your adventure!'
+      ? 'No quests today. Time for an adventure!'
       : todo === 0
         ? 'All quests done! You are a legend!'
         : `You have ${todo} quest${todo === 1 ? '' : 's'} today.`;
@@ -241,6 +243,14 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
         <ReadAloudButton text={spoken} accessibilityLabel="Read today's quests out loud" />
       </View>
       <Text style={styles.intro}>{intro}</Text>
+      {visible.length === 0 ? (
+        <EmptyState
+          art="🗺️"
+          title="Free day, hero!"
+          body="Ask a grown-up for a quest, or go explore the islands."
+          action={{ label: 'Go on an adventure', icon: '⛵', onPress: () => router.push('/adventure') }}
+        />
+      ) : null}
       {event ? (
         <Notice tone="ok">
           {`🎉 ${event.name}${event.message ? `: ${event.message}` : ''}`}

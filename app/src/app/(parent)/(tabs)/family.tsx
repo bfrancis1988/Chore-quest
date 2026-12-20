@@ -19,6 +19,7 @@ import { useFid, useHeroes, useKids } from '@/lib/hooks';
 import type { Member } from '@/lib/models';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, space } from '@/theme/theme';
+import { EmptyState } from '@/components/EmptyState';
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -107,7 +108,9 @@ export default function Family() {
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {info ? <Notice tone="ok">{info}</Notice> : null}
       <SectionTitle>Kids</SectionTitle>
-      {kids.data.length === 0 ? <Body>No kids yet.</Body> : null}
+      {kids.data.length === 0 ? (
+        <EmptyState art="🛡️" title="Every legend needs a hero" body="Add your first kid just below. Each kid picks a hero to play." />
+      ) : null}
       {kids.data.map((k) => (
         <KidCard
           key={k.id}

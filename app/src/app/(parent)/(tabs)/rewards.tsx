@@ -17,6 +17,7 @@ import { pinForCallable } from '@/lib/policy';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
 import { isPurchasesAvailable } from '@/lib/purchases';
+import { EmptyState } from '@/components/EmptyState';
 
 const KIND_LABEL: Record<RewardKind, string> = {
   treat: 'Treat',
@@ -102,7 +103,9 @@ export default function Rewards() {
       </Card>
 
       <SectionTitle>Requests ({requests.length})</SectionTitle>
-      {requests.length === 0 ? <Body>No requests right now.</Body> : null}
+      {requests.length === 0 ? (
+        <EmptyState art="🎁" title="No reward requests yet" body="When a kid spends stars on a reward, it shows up here for you to say yes." />
+      ) : null}
       {requests.map((r) => {
         const reward = rewardById.get(r.rewardId);
         return (
@@ -144,7 +147,9 @@ export default function Rewards() {
             <Text style={styles.title}>{heroes.data.find((h) => h.id === k.id)?.stars ?? 0} ⭐</Text>
           </View>
         ))}
-        {kids.data.length === 0 ? <Body>No kids yet.</Body> : null}
+        {kids.data.length === 0 ? (
+          <EmptyState art="⭐" title="Stars start with kids" action={{ label: 'Add your kids', icon: '🛡️', onPress: () => router.push('/family') }} />
+        ) : null}
       </Card>
 
       <SectionTitle>

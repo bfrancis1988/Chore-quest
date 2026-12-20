@@ -14,6 +14,7 @@ import { useChores, useFid, useKids } from '@/lib/hooks';
 import type { Chore } from '@/lib/models';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
+import { EmptyState } from '@/components/EmptyState';
 
 /** Chores: list, pause/resume, delete, and add (starter packs or custom). */
 export default function Chores() {
@@ -55,7 +56,14 @@ export default function Chores() {
         <ParentPhoneOnly what="add or change chores" />
       )}
       {error ? <Notice tone="warn">{error}</Notice> : null}
-      {sorted.length === 0 ? <Notice>No chores yet. Add a starter pack to begin.</Notice> : null}
+      {sorted.length === 0 ? (
+        <EmptyState
+          art="📜"
+          title="Your quest board is ready"
+          body="Add a few chores or goals and your kids' heroes can start leveling up."
+          action={{ label: 'Add your first quests', icon: '➕', onPress: () => router.push('/chore-new') }}
+        />
+      ) : null}
       <SectionTitle>Quests ({sorted.filter((c) => c.active).length} active)</SectionTitle>
       {sorted.map((c) => (
         <Card key={c.id} style={!c.active ? styles.paused : undefined}>
