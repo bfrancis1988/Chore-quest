@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "doctor": "expo-doctor",
-    "eas-build-post-install": "cd .. && npm run -w @chore-legends/engine build"
+    "eas-build-post-install": "cd .. && node tools/build/ensure-tsc.mjs && npm run -w @chore-legends/engine build"
   },
   "dependencies": {
     "@chore-legends/engine": "*",
