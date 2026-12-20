@@ -8,6 +8,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } 
 import { BigButton } from '@/components/BigButton';
 import { EventCards, MysteryGoals, eventSpeech } from '@/components/EventCards';
 import { IconCard } from '@/components/IconCard';
+import { GrownUpApprove } from '@/components/GrownUpApprove';
 import { KidScreen } from '@/components/KidScreen';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Notice, Title } from '@/components/ui';
@@ -215,6 +216,13 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
     }
   };
 
+  const pendingIds = mine.flatMap((c) => {
+    const period = chorePeriod(c, now, tz);
+    if (!period) return [];
+    const id = completionId(c.id, kid.id, period);
+    return byId.get(id)?.status === 'pending' ? [id] : [];
+  });
+
   const event = useActiveEvent();
   const loops = useLoopStatus(kid.id);
   const goalBars = useGoalBars(kid.id);
@@ -238,6 +246,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
       {visible.map((c) => (
         <QuestCard key={c.id} chore={c} state={stateOf(c)} chest={chestOf(c)} onDone={() => done(c)} />
       ))}
+      <GrownUpApprove pendingIds={pendingIds} kidName={kid.nickname} />
       <StarChest kid={kid} hero={hero} />
     </>
   );

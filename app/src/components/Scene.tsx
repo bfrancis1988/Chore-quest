@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { SEA_CHART_IMAGE } from '@/lib/mapArt';
 import { colors, space } from '@/theme/theme';
 
 /** Cartoon backdrop: sky, sun, green hills and a little castle. Purely decorative. */
@@ -41,7 +42,12 @@ export function Scene({ children, variant = 'parent', scroll = true, contentStyl
   const bg = variant === 'kid' ? colors.sky : colors.page;
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: bg }]} edges={edges}>
-      {variant === 'kid' ? <Backdrop /> : null}
+      {variant === 'kid' ? (
+        <Backdrop />
+      ) : (
+        // The world map, faint, behind parent screens (Brad, Dec 20: "a little bit of background").
+        <Image source={SEA_CHART_IMAGE} resizeMode="cover" style={styles.chart} accessible={false} importantForAccessibility="no-hide-descendants" />
+      )}
       {scroll ? (
         <ScrollView contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled">
           {children}
@@ -55,6 +61,7 @@ export function Scene({ children, variant = 'parent', scroll = true, contentStyl
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  chart: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%', opacity: 0.14 },
   fill: { flex: 1 },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2 },
 });

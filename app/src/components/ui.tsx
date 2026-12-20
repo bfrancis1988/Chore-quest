@@ -230,6 +230,7 @@ export function LockButton() {
       style={({ pressed }) => [styles.lock, shadow, { opacity: pressed ? 0.8 : 1 }]}
     >
       <Text style={styles.lockIcon}>🔒</Text>
+      <Text style={styles.lockText}>Grown-ups</Text>
     </Pressable>
   );
 }
@@ -318,16 +319,19 @@ const styles = StyleSheet.create({
   link: { minHeight: 44, justifyContent: 'center' },
   linkText: { fontSize: font.body, color: colors.royal, fontFamily: fonts.bold, textDecorationLine: 'underline' },
   lock: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    minHeight: 48,
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
     backgroundColor: colors.parchment,
     borderWidth: 3,
     borderColor: colors.parchmentEdge,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lockIcon: { fontFamily: fonts.body, fontSize: 24 },
+  lockIcon: { fontFamily: fonts.body, fontSize: 20 },
+  lockText: { fontFamily: fonts.display, fontSize: font.body, color: colors.royalDark },
   fog: {
     backgroundColor: 'rgba(201, 211, 220, 0.88)',
     borderRadius: radius.lg,
