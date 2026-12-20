@@ -6,13 +6,13 @@ import { HeroAvatar } from '@/components/HeroAvatar';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Scene } from '@/components/Scene';
 import { Body, LockButton, Title } from '@/components/ui';
-import { useHeroes, useKids } from '@/lib/hooks';
+import { useHeroes, usePlayers } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, radius, shadow, space } from '@/theme/theme';
 
 /** "Who's playing?" Tap your hero's face. */
 export default function PickHero() {
-  const kids = useKids();
+  const kids = usePlayers();
   const heroes = useHeroes();
 
   useEffect(() => {

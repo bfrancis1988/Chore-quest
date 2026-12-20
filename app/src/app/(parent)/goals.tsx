@@ -21,7 +21,7 @@ import { api } from '@/lib/api';
 import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
 import { goalPin, useFamilyGoals, type FamilyGoalRow } from '@/lib/familyGoals';
-import { useChores, useKids, useToday } from '@/lib/hooks';
+import { useChores, usePlayers, useToday } from '@/lib/hooks';
 import type { Chore, Member } from '@/lib/models';
 import { colors, font, fonts, space } from '@/theme/theme';
 import { EmptyState } from '@/components/EmptyState';
@@ -315,7 +315,7 @@ function GoalCard({
 /** Family goals: the parent's own long-term goals, tracked by the game. */
 export default function FamilyGoals() {
   const { goals, loading, error, refresh } = useFamilyGoals();
-  const kids = useKids();
+  const kids = usePlayers();
   const chores = useChores();
   const { dayId } = useToday();
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);

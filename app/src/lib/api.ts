@@ -51,6 +51,14 @@ export interface AddKidOutput extends RefreshHint {
   readonly mid: string;
 }
 
+export interface MakeGrownUpHeroInput {
+  readonly heroClass: PlayableHeroClass;
+  readonly gender: Gender;
+}
+export interface MakeGrownUpHeroOutput {
+  readonly memberId: string;
+}
+
 export interface CreatePairingCodeOutput {
   readonly code: string;
   /** Epoch ms or ISO string. */
@@ -211,6 +219,7 @@ function callable<I, O>(name: string): (input: I) => Promise<O> {
 export const api = {
   createFamily: callable<CreateFamilyInput, CreateFamilyOutput>('createFamily'),
   addKid: callable<AddKidInput, AddKidOutput>('addKid'),
+  makeGrownUpHero: callable<MakeGrownUpHeroInput, MakeGrownUpHeroOutput>('makeGrownUpHero'),
   createPairingCode: callable<Record<string, never>, CreatePairingCodeOutput>('createPairingCode'),
   redeemPairingCode: callable<RedeemPairingCodeInput, RedeemPairingCodeOutput>('redeemPairingCode'),
   verifyPin: callable<VerifyPinInput, VerifyPinOutput>('verifyPin'),

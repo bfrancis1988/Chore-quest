@@ -57,6 +57,8 @@ export interface Family {
 export interface Member {
   readonly id: string;
   readonly role: MemberRole;
+  /** Plays the game: every kid, and a grown-up once they made a hero ("Be a hero too"). */
+  readonly player: boolean;
   readonly nickname: string;
   readonly heroClass: HeroClass;
   readonly gender: Gender;
@@ -258,9 +260,11 @@ export function parseFamily(id: string, d: DocData): Family {
 }
 
 export function parseMember(id: string, d: DocData): Member {
+  const role = oneOf(d.role, ['parent', 'kid'] as const, 'kid');
   return {
     id,
-    role: oneOf(d.role, ['parent', 'kid'] as const, 'kid'),
+    role,
+    player: role === 'kid' || d.player === true,
     nickname: str(d.nickname, 'Hero'),
     heroClass: oneOf(d.heroClass, HERO_CLASS_VALUES, 'knight'),
     gender: oneOf(d.gender, ['boy', 'girl'] as const, 'boy'),

@@ -79,6 +79,17 @@ export function parseAddKid(data: unknown): AddKidInput {
   };
 }
 
+export interface MakeGrownUpHeroInput {
+  readonly heroClass: PlayableHeroClass;
+  readonly gender: Gender;
+}
+
+/** makeGrownUpHero { heroClass, gender } (a grown-up picks a hero for themselves). */
+export function parseMakeGrownUpHero(data: unknown): MakeGrownUpHeroInput {
+  const o = asObject(data);
+  return { heroClass: reqEnum(o, 'heroClass', PLAYABLE_CLASSES), gender: reqEnum(o, 'gender', GENDERS) };
+}
+
 export interface UpdateKidInput {
   readonly memberId: string;
   readonly nickname?: string;

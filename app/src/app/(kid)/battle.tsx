@@ -30,7 +30,7 @@ import { useBattleStore, type ActiveBattle } from '@/lib/battleStore';
 import { recordError } from '@/lib/crash';
 import { kidFriendlyError } from '@/lib/errors';
 import { TIER_COLOR } from '@/lib/heroArt';
-import { useKids } from '@/lib/hooks';
+import { usePlayers } from '@/lib/hooks';
 import { ISLAND_IMAGES } from '@/lib/mapArt';
 import { monsterPortrait } from '@/lib/monsterPortrait';
 import { playSfx, releaseBattleSounds, warmBattleSounds } from '@/lib/sound';
@@ -61,7 +61,7 @@ type FinishState = { status: 'idle' } | { status: 'sending' } | { status: 'done'
 const STAGE_HEIGHT = 420;
 
 function Battle({ active }: { active: ActiveBattle }) {
-  const kids = useKids();
+  const kids = usePlayers();
   const kid = kids.data.find((k) => k.id === active.memberId) ?? null;
   const reduceMotion = useReducedMotion();
   const timing = battleTiming(reduceMotion);

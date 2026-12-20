@@ -12,7 +12,7 @@ import { applyChoreApproval, masteryId, parseMastery, type WalletDelta } from '.
 import { countGoals, readGoalsTx, writeGoalTx } from '../logic/goals';
 import { countLoopActivity, readLoopsTx, writeLoopsTx } from '../logic/loops';
 import { raidPlan, type RaidPlan } from '../logic/raid';
-import { asData, parseChore, parseCompletion, type CompletionStatus } from '../model';
+import { asData, parseChore, parseCompletion, type CompletionStatus, parsePlayer } from '../model';
 import { requireParentOrPin } from '../pinStore';
 import {
   familyTimeZone,
@@ -203,7 +203,11 @@ export const decideCompletions = onCall({ region: REGION }, async (req) => {
   return { results };
 });
 
-/** Approves a new pending completion at once when its chore has autoApprove. */
+/**
+ * Approves a new pending completion at once when its chore has autoApprove, or when a grown-up
+ * finished their own goal (Brad, Dec 20: grown-ups' goals are a plain Done, no approval). The rules
+ * only let a grown-up create a completion for themselves, so a kid can't mark a grown-up's goal.
+ */
 export const autoApproveCompletion = onDocumentCreated({ document: 'families/{fid}/completions/{completionId}', region: REGION }, async (event) => {
   const snap = event.data;
   if (!snap) return;
@@ -212,8 +216,14 @@ export const autoApproveCompletion = onDocumentCreated({ document: 'families/{fi
   if (c.status !== 'pending') return;
   const choreSnap = await subDoc(fid, 'chores', c.choreId).get();
   const chore = choreSnap.exists ? parseChore(asData(choreSnap.data())) : null;
-  if (!chore?.autoApprove) return;
+  if (!chore) return;
+  let grownUpOwn = false;
+  if (!chore.autoApprove) {
+    const memberSnap = await subDoc(fid, 'members', c.memberId).get();
+    grownUpOwn = memberSnap.exists && parsePlayer(asData(memberSnap.data()))?.grownUp === true;
+    if (!grownUpOwn) return;
+  }
   const result = await decideCompletion(await contextFor(fid, 'auto'), completionId, 'approve');
-  logger.info('auto-approve', { fid, completionId, outcome: result.outcome });
+  logger.info('auto-approve', { fid, completionId, outcome: result.outcome, grownUpOwn });
   await touchFamily(fid);
 });

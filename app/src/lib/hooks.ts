@@ -145,6 +145,24 @@ export function useKids(): Live<Member[]> {
   return { ...members, data: kids };
 }
 
+/** Everyone who plays: kids first (as useKids), then grown-ups who made a hero. */
+export function usePlayers(): Live<Member[]> {
+  const members = useMembers();
+  const players = useMemo(
+    () =>
+      members.data
+        .filter((m) => m.player)
+        .sort(
+          (a, b) =>
+            Number(a.role === 'parent') - Number(b.role === 'parent') ||
+            (a.createdAt ?? 0) - (b.createdAt ?? 0) ||
+            a.nickname.localeCompare(b.nickname),
+        ),
+    [members.data],
+  );
+  return { ...members, data: players };
+}
+
 export function useHeroes(): Live<Hero[]> {
   const fid = useFid();
   return useQuerySnapshot(fid ? () => heroesCol(fid) : null, `heroes:${fid ?? ''}`);
@@ -224,7 +242,7 @@ export function useAppConfig(): AppConfig {
 export function useLoopStatus(mid: string | null): LoopStatus | null {
   const fid = useFid();
   const config = useAppConfig();
-  const kids = useKids();
+  const kids = usePlayers();
   const chores = useChores();
   const tz = useTimeZone();
   const { now } = useToday();

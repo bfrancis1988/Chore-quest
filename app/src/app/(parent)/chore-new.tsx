@@ -11,7 +11,7 @@ import { weekdayShort } from '@/lib/completion';
 import { recordError } from '@/lib/crash';
 import { addChore, updateChore } from '@/lib/data';
 import { friendlyError } from '@/lib/errors';
-import { useChores, useFamily, useFid, useKids } from '@/lib/hooks';
+import { useChores, useFamily, useFid, usePlayers } from '@/lib/hooks';
 import { colors, fonts, radius, space } from '@/theme/theme';
 
 // Goal ideas for kids (Brad, Dec 20: kids don't move around as much; not just chores). Tapping one
@@ -62,7 +62,7 @@ export default function ChoreNew() {
   const params = useLocalSearchParams<{ id?: string }>();
   const editId = typeof params.id === 'string' ? params.id : null;
   const fid = useFid();
-  const kids = useKids();
+  const kids = usePlayers();
   const chores = useChores();
   const family = useFamily();
   const editing = useMemo(() => chores.data.find((c) => c.id === editId) ?? null, [chores.data, editId]);

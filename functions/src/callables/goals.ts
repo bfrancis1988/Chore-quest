@@ -17,7 +17,7 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseAdjustFamilyGoal, parseGoalRef, parsePinOnly, parseSaveFamilyGoal, parseSetGoalGiven } from '../inputs';
 import { writeGoalTx } from '../logic/goals';
-import { asData, parseChore, parseMember } from '../model';
+import { asData, parseChore, parsePlayer } from '../model';
 import { requireParentOrPin } from '../pinStore';
 import { familyTimeZone, loadFamily, subCol, subDoc, touchFamily } from '../store';
 
@@ -37,7 +37,7 @@ export const saveFamilyGoal = onCall({ region: REGION }, async (req) => {
   await db().runTransaction(async (tx) => {
     const memberSnaps = await tx.getAll(...s.memberIds.map((m) => subDoc(fid, 'members', m)));
     for (const snap of memberSnaps) {
-      if (!snap.exists || parseMember(asData(snap.data())).role !== 'kid') {
+      if (!snap.exists || !parsePlayer(asData(snap.data()))) {
         throw new HttpsError('invalid-argument', 'pick kids from this family', { reason: 'bad-kid' });
       }
     }

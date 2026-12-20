@@ -129,8 +129,14 @@ export function parseFamily(data: Data): FamilyDoc {
 // families/{fid}/members/{mid}
 // ---------------------------------------------------------------------------
 
+/**
+ * A member who plays: a kid, or a grown-up who made a hero ("Be a hero too", Dec 20, 2026).
+ * Grown-up players use the same shape so every game rule (battles, map, gear, raid) works unchanged;
+ * `grownUp` marks them, and their own goals are approved as soon as they finish them.
+ */
 export interface KidMember {
   readonly role: 'kid';
+  readonly grownUp: boolean;
   readonly nickname: string;
   readonly heroClass: PlayableHeroClass;
   readonly gender: Gender;
@@ -157,12 +163,40 @@ export function parseMember(data: Data): MemberDoc {
   const restDays = Array.isArray(data['restDays']) ? data['restDays'].filter(isWeekday) : [];
   return {
     role: 'kid',
+    grownUp: false,
     nickname: str(data['nickname']),
     heroClass: isPlayableClass(heroClass) ? heroClass : 'knight',
     gender: data['gender'] === 'girl' ? 'girl' : 'boy',
     ageBand: ageBandOf(data['ageBand']),
     weeklyTarget: typeof target === 'number' && Number.isInteger(target) && target > 0 ? target : null,
     restDays,
+  };
+}
+
+/** Grown-up players' weekly Family Raid target (kids have 10, 15 or 20 by age). */
+export const GROWN_UP_RAID_TARGET = 10;
+/**
+ * Grown-ups play with the oldest kid band's pacing (sail thresholds and the like); their raid target
+ * comes from weeklyTarget (GROWN_UP_RAID_TARGET by default).
+ */
+export const GROWN_UP_AGE_BAND: AgeBand = '10-12';
+
+/** The playing view of a member: kids always, grown-ups once they made a hero; otherwise null. */
+export function parsePlayer(data: Data): KidMember | null {
+  const m = parseMember(data);
+  if (m.role === 'kid') return m;
+  if (data['player'] !== true) return null;
+  const heroClass = data['heroClass'];
+  const target = data['weeklyTarget'];
+  return {
+    role: 'kid',
+    grownUp: true,
+    nickname: m.nickname,
+    heroClass: isPlayableClass(heroClass) ? heroClass : 'knight',
+    gender: data['gender'] === 'girl' ? 'girl' : 'boy',
+    ageBand: GROWN_UP_AGE_BAND,
+    weeklyTarget: typeof target === 'number' && Number.isInteger(target) && target > 0 ? target : GROWN_UP_RAID_TARGET,
+    restDays: Array.isArray(data['restDays']) ? data['restDays'].filter(isWeekday) : [],
   };
 }
 

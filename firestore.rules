@@ -106,7 +106,8 @@ service cloud.firestore {
     function validCompletionRefs(fid, d) {
       let chore = get(/databases/$(database)/documents/families/$(fid)/chores/$(d.choreId)).data;
       let member = get(/databases/$(database)/documents/families/$(fid)/members/$(d.memberId)).data;
-      return member.role == 'kid'
+      // Kids, or a grown-up with a hero finishing their own goal (never someone else's).
+      return (member.role == 'kid' || (member.role == 'parent' && member.get('player', false) == true && request.auth.uid == d.memberId))
         && chore.active == true
         && d.memberId in chore.assignees
         && ((chore.schedule.type == 'daily' && isDayId(d.period))

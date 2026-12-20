@@ -13,12 +13,12 @@ import {
   parseAppConfig,
   parseFamily,
   parseHero,
-  parseMember,
   parseRaid,
   starterHero,
   type AppConfig,
   type FamilyDoc,
   type HeroDoc,
+  parsePlayer,
   type KidMember,
 } from './model';
 
@@ -135,17 +135,19 @@ export function starterLedgerId(memberId: string): string {
 export async function readKidTx(tx: Transaction, fid: string, memberId: string): Promise<KidMember> {
   const snap = await tx.get(subDoc(fid, 'members', memberId));
   if (!snap.exists) throw new HttpsError('not-found', 'kid not found', { reason: 'no-member' });
-  const m = parseMember(asData(snap.data()));
-  if (m.role !== 'kid') throw new HttpsError('failed-precondition', 'member is not a kid', { reason: 'not-a-kid' });
+  // Kids, and grown-ups who made a hero, play the same game.
+  const m = parsePlayer(asData(snap.data()));
+  if (!m) throw new HttpsError('failed-precondition', 'member is not a player', { reason: 'not-a-kid' });
   return m;
 }
 
 export async function readKidsTx(tx: Transaction, fid: string): Promise<RaidKid[]> {
-  const snap = await tx.get(subCol(fid, 'members').where('role', '==', 'kid'));
+  // Every player: kids and grown-ups with a hero (they join the Family Raid too). Families are small.
+  const snap = await tx.get(subCol(fid, 'members'));
   const kids: RaidKid[] = [];
   for (const d of snap.docs) {
-    const m = parseMember(asData(d.data()));
-    if (m.role === 'kid') kids.push({ memberId: d.id, member: m });
+    const m = parsePlayer(asData(d.data()));
+    if (m) kids.push({ memberId: d.id, member: m });
   }
   return kids;
 }

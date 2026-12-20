@@ -10,7 +10,7 @@ import { scheduleLabel } from '@/lib/completion';
 import { recordError } from '@/lib/crash';
 import { deleteChore, setChoreActive } from '@/lib/data';
 import { friendlyError } from '@/lib/errors';
-import { useChores, useFid, useKids } from '@/lib/hooks';
+import { useChores, useFid, usePlayers } from '@/lib/hooks';
 import type { Chore } from '@/lib/models';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
@@ -21,7 +21,7 @@ export default function Chores() {
   const fid = useFid();
   const role = useSession((s) => s.role);
   const chores = useChores();
-  const kids = useKids();
+  const kids = usePlayers();
   const [error, setError] = useState<string | null>(null);
   const canEdit = role === 'parent';
 

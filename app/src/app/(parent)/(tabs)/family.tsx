@@ -15,11 +15,12 @@ import { recordError } from '@/lib/crash';
 import { updateKidProfile } from '@/lib/data';
 import { friendlyError } from '@/lib/errors';
 import { CLASS_LABEL } from '@/lib/heroArt';
-import { useFid, useHeroes, useKids } from '@/lib/hooks';
+import { useFid, useHeroes, useKids, useMembers } from '@/lib/hooks';
 import type { Member } from '@/lib/models';
 import { useSession } from '@/lib/session';
 import { colors, font, fonts, space } from '@/theme/theme';
 import { EmptyState } from '@/components/EmptyState';
+import { GrownUpHeroCard } from '@/components/GrownUpHeroCard';
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -80,6 +81,8 @@ function KidCard({ kid, level, canEdit, onError }: { kid: Member; level: number;
 export default function Family() {
   const role = useSession((s) => s.role);
   const emailVerified = useSession((s) => s.emailVerified);
+  const uid = useSession((s) => s.uid);
+  const members = useMembers();
   const kids = useKids();
   const heroes = useHeroes();
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +123,7 @@ export default function Family() {
           onError={setError}
         />
       ))}
+      {canEdit ? <GrownUpHeroCard me={members.data.find((m) => m.id === uid) ?? null} /> : null}
       {canEdit ? (
         <>
           <AddKidForm />

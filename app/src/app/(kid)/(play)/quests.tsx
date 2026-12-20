@@ -34,7 +34,20 @@ const STATE_TEXT: Record<Exclude<QuestState, 'todo'>, string> = {
   rejected: '🌱 Not quite yet. Give it another go!',
 };
 
-function QuestCard({ chore, state, chest, onDone }: { chore: Chore; state: QuestState; chest: ItemDrop | null; onDone: () => Promise<void> }) {
+function QuestCard({
+  chore,
+  state,
+  chest,
+  grownUp = false,
+  onDone,
+}: {
+  chore: Chore;
+  state: QuestState;
+  chest: ItemDrop | null;
+  /** A grown-up's own goal: a plain Done, approved at once. */
+  grownUp?: boolean;
+  onDone: () => Promise<void>;
+}) {
   const [busy, setBusy] = useState(false);
   const scale = useSharedValue(1);
   const bounce = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -73,7 +86,7 @@ function QuestCard({ chore, state, chest, onDone }: { chore: Chore; state: Quest
         {state === 'rejected' ? <Text style={styles.state}>{STATE_TEXT.rejected}</Text> : null}
         {state === 'todo' || state === 'rejected' ? (
           <BigButton
-            label={state === 'rejected' ? 'I did it now!' : 'I did it!'}
+            label={grownUp ? 'Done!' : state === 'rejected' ? 'I did it now!' : 'I did it!'}
             icon="🙌"
             tone="leaf"
             size="kid"
@@ -83,7 +96,7 @@ function QuestCard({ chore, state, chest, onDone }: { chore: Chore; state: Quest
             onPress={press}
           />
         ) : (
-          <Text style={styles.state}>{STATE_TEXT[state]}</Text>
+          <Text style={styles.state}>{grownUp && state === 'pending' ? '⏳ Counting it…' : STATE_TEXT[state]}</Text>
         )}
         {state === 'approved' && chest ? (
           <View style={styles.chest} accessible accessibilityLabel={`Treasure chest! You found a ${gearName(chest.slot, chest.tier)}`}>
@@ -216,7 +229,8 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
       await submitCompletion(fid, c.id, kid.id, period);
       // Brad, Dec 20: every kid quest needs a grown-up, so the PIN pad comes up right away.
       // Auto-approve chores are approved by the server already, so they skip it.
-      if (!c.autoApprove) setAskIds([completionId(c.id, kid.id, period)]);
+      if (!c.autoApprove && kid.role !== 'parent') setAskIds([completionId(c.id, kid.id, period)]);
+      // A grown-up's own goal is approved by the server right away (no PIN).
     } catch (e: unknown) {
       recordError(e, 'kid.submitCompletion');
       setError(kidFriendlyError(e));
@@ -260,7 +274,7 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
       <MysteryGoals bars={goalBars} />
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {visible.map((c) => (
-        <QuestCard key={c.id} chore={c} state={stateOf(c)} chest={chestOf(c)} onDone={() => done(c)} />
+        <QuestCard key={c.id} chore={c} state={stateOf(c)} chest={chestOf(c)} grownUp={kid.role === 'parent'} onDone={() => done(c)} />
       ))}
       {cheer ? <Notice tone="ok">{cheer}</Notice> : null}
       <GrownUpApprove pendingIds={pendingIds} kidName={kid.nickname} />

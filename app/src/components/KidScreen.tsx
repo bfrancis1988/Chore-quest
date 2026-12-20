@@ -3,14 +3,14 @@ import type { ReactNode } from 'react';
 import { KidHeader } from '@/components/KidHeader';
 import { Scene } from '@/components/Scene';
 import { Body } from '@/components/ui';
-import { useHero, useKids } from '@/lib/hooks';
+import { useHero, usePlayers } from '@/lib/hooks';
 import type { Hero, Member } from '@/lib/models';
 import { useSession } from '@/lib/session';
 
 /** Kid screen shell: sky backdrop + header; children get the selected kid and hero. */
 export function KidScreen({ children }: { children: (kid: Member, hero: Hero | null) => ReactNode }) {
   const selectedKidId = useSession((s) => s.selectedKidId);
-  const kids = useKids();
+  const kids = usePlayers();
   const kid = kids.data.find((k) => k.id === selectedKidId) ?? null;
   const hero = useHero(selectedKidId);
   return (

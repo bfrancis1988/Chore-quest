@@ -15,7 +15,7 @@ const PARENT_STEPS: readonly TourStep[] = [
   { tab: 1, art: '📜', title: 'Chores', body: "Your kids' quests live here. Edit the starter chores or add your own: chores, or goals like playing outside or reading." },
   { tab: 0, art: '✅', title: 'Today', body: 'When a kid finishes, you approve it here. Or right on their screen: the PIN pops up when they tap I did it!' },
   { tab: 2, art: '⭐', title: 'Rewards', body: 'Quests earn stars. You choose what stars buy: a treat, screen time, an outing.' },
-  { tab: 3, art: '👨‍👩‍👧', title: 'Family', body: "Add kids here, and pair a kid's own phone or tablet." },
+  { tab: 3, art: '👨‍👩‍👧', title: 'Family', body: "Add kids here and pair a kid's own phone or tablet. You can make a hero for yourself here too." },
   { art: '🛡️', title: 'Hand it over', body: 'Tap Kid mode at the top to let a kid play. To come back, they tap Grown-ups and you enter your PIN.' },
 ];
 

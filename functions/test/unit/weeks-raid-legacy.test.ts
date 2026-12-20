@@ -24,6 +24,7 @@ describe('week ids', () => {
 
 const kid = (over: Partial<KidMember> = {}): KidMember => ({
   role: 'kid',
+  grownUp: false,
   nickname: 'Mia',
   heroClass: 'mage',
   gender: 'girl',
@@ -143,5 +144,21 @@ describe('raid plan from config/app', () => {
     expect(raidPlan(config, Date.parse('2026-12-25T00:00:00Z'))).toEqual({ maxChapter: 3, eventBossId: CHAPTERS[4]!.raidBossId });
     expect(raidPlan(config, Date.parse('2027-01-05T00:00:00Z'))).toEqual({ maxChapter: 3, eventBossId: null });
     expect(parseAppConfig({ event: { id: 'oops' } }).event).toBeNull();
+  });
+});
+
+describe('grown-up players', () => {
+  it('a grown-up becomes a player only after making a hero', async () => {
+    const { parsePlayer, GROWN_UP_RAID_TARGET } = await import('../../src/model');
+    expect(parsePlayer({ role: 'parent', nickname: 'Dad' })).toBeNull();
+    const p = parsePlayer({ role: 'parent', nickname: 'Dad', player: true, heroClass: 'ranger', gender: 'boy' });
+    expect(p).toMatchObject({ role: 'kid', grownUp: true, nickname: 'Dad', heroClass: 'ranger', gender: 'boy', ageBand: '10-12' });
+    expect(p?.weeklyTarget).toBe(GROWN_UP_RAID_TARGET);
+    expect(kidTarget(p!)).toBe(GROWN_UP_RAID_TARGET);
+  });
+
+  it('kids stay kids', async () => {
+    const { parsePlayer } = await import('../../src/model');
+    expect(parsePlayer({ role: 'kid', nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '5-6' })).toMatchObject({ grownUp: false, ageBand: '5-6' });
   });
 });

@@ -7,14 +7,14 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Card, Fog, Title } from '@/components/ui';
 import { isRaidUnlocked } from '@/lib/freeTier';
-import { useCurrentRaid, useKids, usePremium } from '@/lib/hooks';
+import { useCurrentRaid, usePlayers, usePremium } from '@/lib/hooks';
 import { monsterPortrait } from '@/lib/monsterPortrait';
 import { colors, font, fonts, space } from '@/theme/theme';
 
 function RaidPage() {
   const premium = usePremium();
   const raid = useCurrentRaid();
-  const kids = useKids();
+  const kids = usePlayers();
 
   if (!isRaidUnlocked(premium)) {
     return (

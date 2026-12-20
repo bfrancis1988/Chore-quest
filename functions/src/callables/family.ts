@@ -12,6 +12,7 @@ import {
   PAIRING_CODE_LENGTH,
   confirmMatches,
   parseAddKid,
+  parseMakeGrownUpHero,
   parseCreateFamily,
   parseDeleteFamily,
   parseRedeemPairingCode,
@@ -21,7 +22,7 @@ import {
 } from '../inputs';
 import { legacyHero, parseLegacyKids } from '../logic/legacy';
 import { raidPlan } from '../logic/raid';
-import { asData, avatarFor, heroFields, millis, parseFamily, parseMember, starterHero, str } from '../model';
+import { GROWN_UP_RAID_TARGET, asData, avatarFor, heroFields, millis, parseFamily, parseMember, starterHero, str } from '../model';
 import { checkFamilyPin, lockedError, pinDocFields, requirePin } from '../pinStore';
 import {
   familyRef,
@@ -102,6 +103,42 @@ export const addKid = onCall({ region: REGION }, async (req) => {
     writeHero(tx, caller.fid, memberId, { hero, isNew: true }, hero);
   });
   await syncRaidNow(caller.fid);
+  await touchFamily(caller.fid);
+  return { memberId, hero: heroFields(hero) };
+});
+
+/**
+ * makeGrownUpHero { heroClass, gender } -> { memberId, hero } ("Be a hero too", Dec 20, 2026).
+ * The calling grown-up gets a hero of their own: same game, same gear, own goals they finish with
+ * Done. Running it again only changes the look; their hero and progress stay.
+ */
+export const makeGrownUpHero = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const input = parseMakeGrownUpHero(req.data);
+  const memberId = caller.uid;
+  const hero = starterHero();
+  let created = false;
+  await db().runTransaction(async (tx) => {
+    const ref = subDoc(caller.fid, 'members', memberId);
+    const snap = await tx.get(ref);
+    if (!snap.exists || parseMember(asData(snap.data())).role !== 'parent') {
+      throw new HttpsError('failed-precondition', 'only a grown-up in this family can do this', { reason: 'not-a-parent' });
+    }
+    const heroRef = subDoc(caller.fid, 'heroes', memberId);
+    const heroSnap = await tx.get(heroRef);
+    tx.update(ref, {
+      player: true,
+      heroClass: input.heroClass,
+      gender: input.gender,
+      avatar: avatarFor(input.heroClass, input.gender),
+      ...(snap.get('weeklyTarget') === undefined ? { weeklyTarget: GROWN_UP_RAID_TARGET, restDays: [] } : {}),
+    });
+    if (!heroSnap.exists) {
+      writeHero(tx, caller.fid, memberId, { hero, isNew: true }, hero);
+      created = true;
+    }
+  });
+  if (created) await syncRaidNow(caller.fid);
   await touchFamily(caller.fid);
   return { memberId, hero: heroFields(hero) };
 });
