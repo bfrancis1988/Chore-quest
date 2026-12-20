@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
+import { ApprovePinSheet } from '@/components/ApprovePinSheet';
 import { BigButton } from '@/components/BigButton';
 import { EventCards, MysteryGoals, eventSpeech } from '@/components/EventCards';
 import { IconCard } from '@/components/IconCard';
@@ -42,7 +43,7 @@ function QuestCard({ chore, state, chest, onDone }: { chore: Chore; state: Quest
     try {
       await onDone();
       scale.value = withSequence(withSpring(1.08), withSpring(1));
-      readAloud('Great job! A grown-up will check it soon.');
+      readAloud('Great job! Show a grown-up.');
     } catch {
       // The board shows a gentle message.
     } finally {
@@ -166,6 +167,8 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
   const { now } = useToday();
   const chores = useChores();
   const [error, setError] = useState<string | null>(null);
+  const [askIds, setAskIds] = useState<string[] | null>(null);
+  const [cheer, setCheer] = useState<string | null>(null);
 
   const mine = useMemo(
     () =>
@@ -209,6 +212,9 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
     setError(null);
     try {
       await submitCompletion(fid, c.id, kid.id, period);
+      // Brad, Dec 20: every kid quest needs a grown-up, so the PIN pad comes up right away.
+      // Auto-approve chores are approved by the server already, so they skip it.
+      if (!c.autoApprove) setAskIds([completionId(c.id, kid.id, period)]);
     } catch (e: unknown) {
       recordError(e, 'kid.submitCompletion');
       setError(kidFriendlyError(e));
@@ -246,7 +252,16 @@ function QuestBoard({ kid, hero }: { kid: Member; hero: Hero | null }) {
       {visible.map((c) => (
         <QuestCard key={c.id} chore={c} state={stateOf(c)} chest={chestOf(c)} onDone={() => done(c)} />
       ))}
+      {cheer ? <Notice tone="ok">{cheer}</Notice> : null}
       <GrownUpApprove pendingIds={pendingIds} kidName={kid.nickname} />
+      <ApprovePinSheet
+        ids={askIds}
+        onClose={() => setAskIds(null)}
+        onApproved={() => {
+          setAskIds(null);
+          setCheer(`Approved! Great job, ${kid.nickname}!`);
+        }}
+      />
       <StarChest kid={kid} hero={hero} />
     </>
   );
