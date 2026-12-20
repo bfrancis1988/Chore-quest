@@ -28,8 +28,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // Over-the-air updates (expo-updates): JS-only fixes ship with `eas update --channel production`
   // without store review. Builds only accept updates made for the same app version (runtimeVersion).
   // Needs EAS_PROJECT_ID (set by `eas init`); without it updates stay off.
-  updates: process.env.EAS_PROJECT_ID
-    ? { url: `https://u.expo.dev/${process.env.EAS_PROJECT_ID}`, checkAutomatically: 'ON_LOAD', fallbackToCacheTimeout: 0 }
+  updates: (process.env.EAS_PROJECT_ID ?? '2ec12b55-6248-42da-9642-e398310a9293')
+    ? { url: `https://u.expo.dev/${(process.env.EAS_PROJECT_ID ?? '2ec12b55-6248-42da-9642-e398310a9293')}`, checkAutomatically: 'ON_LOAD', fallbackToCacheTimeout: 0 }
     : { enabled: false },
   ios: {
     bundleIdentifier: APP_ID,
@@ -95,6 +95,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     typedRoutes: false,
   },
   extra: {
-    eas: process.env.EAS_PROJECT_ID ? { projectId: process.env.EAS_PROJECT_ID } : undefined,
+    eas: (process.env.EAS_PROJECT_ID ?? '2ec12b55-6248-42da-9642-e398310a9293') ? { projectId: (process.env.EAS_PROJECT_ID ?? '2ec12b55-6248-42da-9642-e398310a9293') } : undefined,
   },
 });
