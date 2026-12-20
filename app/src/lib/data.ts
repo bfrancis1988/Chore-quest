@@ -98,6 +98,8 @@ export async function addReward(fid: string, r: RewardInput): Promise<void> {
     starCost: Math.max(1, Math.round(r.starCost)),
     kind: r.kind,
     active: true,
+    // Firestore rules require createdAt == request.time on create (was missing: permission-denied).
+    createdAt: serverTimestamp(),
   };
   if (r.kind === 'screenTime' && r.minutes !== undefined) data.minutes = Math.round(r.minutes);
   if (r.kind === 'allowance' && r.cents !== undefined) data.cents = Math.round(r.cents);

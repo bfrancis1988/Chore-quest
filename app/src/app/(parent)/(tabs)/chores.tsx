@@ -60,7 +60,9 @@ export default function Chores() {
       {sorted.map((c) => (
         <Card key={c.id} style={!c.active ? styles.paused : undefined}>
           <View style={styles.row}>
-            <Text style={styles.icon}>{c.icon}</Text>
+            <View style={styles.medal}>
+              <Text style={styles.icon}>{c.icon}</Text>
+            </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{c.title}</Text>
               <Text style={styles.meta}>
@@ -110,7 +112,17 @@ export default function Chores() {
 const styles = StyleSheet.create({
   paused: { opacity: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { fontFamily: fonts.body, fontSize: 34 },
+  medal: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.royalLight,
+    borderWidth: 3,
+    borderColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  icon: { fontFamily: fonts.body, fontSize: 32 },
   title: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
   meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
   actions: { flexDirection: 'row', gap: space.sm, justifyContent: 'flex-end' },

@@ -47,11 +47,18 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, shadow, style]}>{children}</View>;
 }
 
+/** Section heading with a small gold flourish underneath (Storybook look). */
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <Text accessibilityRole="header" style={styles.section}>
-      {children}
-    </Text>
+    <View style={styles.sectionWrap}>
+      <Text accessibilityRole="header" style={styles.section}>
+        {children}
+      </Text>
+      <View style={styles.flourish} accessible={false}>
+        <View style={styles.flourishLine} />
+        <View style={styles.flourishGem} />
+      </View>
+    </View>
   );
 }
 
@@ -253,7 +260,11 @@ const styles = StyleSheet.create({
   kidTitle: { fontFamily: fonts.display, fontSize: font.title, color: colors.white, textAlign: 'center' },
   subtitle: { fontSize: font.large, color: colors.inkSoft, fontFamily: fonts.body },
   body: { fontFamily: fonts.body, fontSize: font.body, color: colors.ink, lineHeight: 24 },
-  section: { fontSize: font.large, fontFamily: fonts.displaySemi, color: colors.royalDark, marginTop: space.sm },
+  sectionWrap: { marginTop: space.sm, gap: 4 },
+  section: { fontSize: font.large + 2, fontFamily: fonts.display, color: colors.royalDark },
+  flourish: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  flourishLine: { width: 56, height: 4, borderRadius: 2, backgroundColor: colors.gold },
+  flourishGem: { width: 10, height: 10, borderRadius: 2, backgroundColor: colors.berry, transform: [{ rotate: '45deg' }] },
   card: {
     backgroundColor: colors.white,
     borderRadius: radius.lg,

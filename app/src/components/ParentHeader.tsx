@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { ISLAND_IMAGES } from '@/lib/mapArt';
 
 import { useFamily } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
@@ -10,7 +12,8 @@ export function ParentHeader({ title }: { title: string }) {
   const role = useSession((s) => s.role);
   const family = useFamily();
   return (
-    <View style={styles.band}>
+    <ImageBackground source={ISLAND_IMAGES['hearthhaven']} resizeMode="cover" style={styles.band} imageStyle={styles.art} accessibilityIgnoresInvertColors>
+      <View style={styles.wash} pointerEvents="none" />
       <View style={{ flex: 1 }}>
         {family.data ? <Text style={styles.family}>{family.data.name}</Text> : null}
         <Text accessibilityRole="header" style={styles.title}>
@@ -29,7 +32,7 @@ export function ParentHeader({ title }: { title: string }) {
       >
         <Text style={styles.kidBtnText}>{role === 'device' ? 'Lock' : 'Kid mode'}</Text>
       </Pressable>
-    </View>
+    </ImageBackground>
   );
 }
 
@@ -54,11 +57,23 @@ const styles = StyleSheet.create({
     marginHorizontal: -space.lg,
     marginTop: -space.lg,
     paddingHorizontal: space.lg,
-    paddingTop: space.lg,
+    paddingTop: space.xl,
     paddingBottom: space.md,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+    overflow: 'hidden',
   },
+  art: { opacity: 0.95 },
+  wash: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(26, 49, 120, 0.6)' },
   family: { fontFamily: fonts.bold, fontSize: font.small, color: colors.royalLight },
-  title: { fontFamily: fonts.display, fontSize: font.title + 4, color: colors.white },
+  title: {
+    fontFamily: fonts.display,
+    fontSize: font.title + 4,
+    color: colors.white,
+    textShadowColor: colors.royalDark,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
+  },
   kidBtn: {
     minHeight: 44,
     justifyContent: 'center',
