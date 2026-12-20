@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { readAloud } from '@/lib/speech';
+import { READ_ALOUD_ON, readAloud } from '@/lib/speech';
 import { colors, fonts, shadow, touch } from '@/theme/theme';
 
 export interface ReadAloudButtonProps {
@@ -13,6 +13,8 @@ export interface ReadAloudButtonProps {
 
 /** Speaker button for pre-readers. */
 export function ReadAloudButton({ text, accessibilityLabel, size = touch.kid }: ReadAloudButtonProps) {
+  // Hidden while the read-aloud voice is off (see READ_ALOUD_ON).
+  if (!READ_ALOUD_ON) return null;
   return (
     <Pressable
       accessibilityRole="button"
