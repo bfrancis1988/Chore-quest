@@ -4,13 +4,13 @@ import { useState } from 'react';
 
 import { BigButton } from '@/components/BigButton';
 import { Scene } from '@/components/Scene';
-import { Body, Card, Field, Notice, TextLink, Title } from '@/components/ui';
+import { StoryHeader } from '@/components/StoryHeader';
+import { Body, Card, Field, Notice, TextLink } from '@/components/ui';
 import { api } from '@/lib/api';
 import { refreshClaims, signOut } from '@/lib/auth';
 import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
 import { isValidPin } from '@/lib/policy';
-import { space } from '@/theme/theme';
 
 function deviceTimeZone(): string {
   try {
@@ -55,9 +55,8 @@ export default function CreateFamily() {
   };
 
   return (
-    <Scene contentStyle={{ paddingTop: space.xxl * 2 }}>
-      <Title>Create your family</Title>
-      <Body>About 5 minutes to set up. After that, about 1 minute a day.</Body>
+    <Scene>
+      <StoryHeader title="Create your family" subtitle="About 5 minutes to set up. After that, about 1 minute a day." />
       {error ? <Notice tone="warn">{error}</Notice> : null}
       <Card>
         <Field label="Family name" value={familyName} onChangeText={setFamilyName} placeholder="The Rivera Family" maxLength={40} />

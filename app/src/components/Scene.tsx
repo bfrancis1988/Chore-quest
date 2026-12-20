@@ -38,7 +38,7 @@ export interface SceneProps {
 }
 
 export function Scene({ children, variant = 'parent', scroll = true, contentStyle, edges = ['top'] }: SceneProps) {
-  const bg = variant === 'kid' ? colors.sky : colors.parchment;
+  const bg = variant === 'kid' ? colors.sky : colors.page;
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: bg }]} edges={edges}>
       {variant === 'kid' ? <Backdrop /> : null}

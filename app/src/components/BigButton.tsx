@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { font, fonts, radius, shadow, space, tones, touch, type ButtonTone } from '@/theme/theme';
@@ -10,6 +11,8 @@ export interface BigButtonProps {
   readonly accessibilityLabel?: string;
   readonly accessibilityHint?: string;
   readonly icon?: string;
+  /** A drawn icon (for example the Google logo); shown in place of `icon`. */
+  readonly iconNode?: ReactNode;
   readonly tone?: ButtonTone;
   /** 'kid' = extra large for small hands. */
   readonly size?: 'parent' | 'kid';
@@ -24,6 +27,7 @@ export function BigButton({
   accessibilityLabel,
   accessibilityHint,
   icon,
+  iconNode,
   tone = 'gold',
   size = 'parent',
   disabled = false,
@@ -60,7 +64,8 @@ export function BigButton({
     >
       <View style={styles.row}>
         {busy ? <ActivityIndicator color={t.text} /> : null}
-        {!busy && icon ? <Text style={[styles.icon, { fontFamily: fonts.body, fontSize: kid ? 30 : 22 }]}>{icon}</Text> : null}
+        {!busy && iconNode ? iconNode : null}
+        {!busy && !iconNode && icon ? <Text style={[styles.icon, { fontFamily: fonts.body, fontSize: kid ? 30 : 22 }]}>{icon}</Text> : null}
         <Text style={[styles.label, { color: t.text, fontFamily: fonts.body, fontSize: kid ? font.title : font.large }]} numberOfLines={2}>
           {label}
         </Text>

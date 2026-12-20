@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: colors.parchmentDeep,
+    borderColor: colors.parchmentEdge,
     padding: space.lg,
     gap: space.md,
   },

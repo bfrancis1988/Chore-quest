@@ -5,7 +5,8 @@ import { AddKidForm } from '@/components/AddKidForm';
 import { BigButton } from '@/components/BigButton';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { Scene } from '@/components/Scene';
-import { Body, Card, Title } from '@/components/ui';
+import { StoryHeader } from '@/components/StoryHeader';
+import { Card } from '@/components/ui';
 import { useKids } from '@/lib/hooks';
 import { colors, font, fonts, space } from '@/theme/theme';
 
@@ -13,9 +14,8 @@ import { colors, font, fonts, space } from '@/theme/theme';
 export default function AddKids() {
   const kids = useKids();
   return (
-    <Scene contentStyle={{ paddingTop: space.xxl * 2 }}>
-      <Title>Add your kids</Title>
-      <Body>Add as many as you like. You can add more later under Family.</Body>
+    <Scene>
+      <StoryHeader title="Add your kids" subtitle="Add as many as you like. You can add more later under Family." />
       {kids.data.length > 0 ? (
         <Card>
           {kids.data.map((k) => (

@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { BigButton } from '@/components/BigButton';
+import { GoogleLogo } from '@/components/GoogleLogo';
 import { Scene } from '@/components/Scene';
-import { Body, Card, Field, Notice, SectionTitle, TextLink, Title } from '@/components/ui';
+import { StoryHeader } from '@/components/StoryHeader';
+import { Card, Field, Notice, SectionTitle, TextLink } from '@/components/ui';
 import {
   createAccountWithEmail,
   refreshClaims,
@@ -17,7 +19,6 @@ import {
 } from '@/lib/auth';
 import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
-import { space } from '@/theme/theme';
 
 type Busy = 'google' | 'apple' | 'email' | null;
 
@@ -59,15 +60,14 @@ export default function SignIn() {
   const emailValid = /.+@.+\..+/.test(email.trim());
 
   return (
-    <Scene contentStyle={{ paddingTop: space.xxl * 2 }}>
-      <Title>Parent sign-in</Title>
-      <Body>Your account keeps your family safe. Kids never need an email.</Body>
+    <Scene>
+      <StoryHeader title="Parent sign-in" subtitle="Your account keeps your family safe. Kids never need an email." />
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {info ? <Notice tone="ok">{info}</Notice> : null}
 
       <BigButton
         label="Continue with Google"
-        icon="🟦"
+        iconNode={<GoogleLogo size={26} />}
         tone="parchment"
         busy={busy === 'google'}
         disabled={busy !== null}
