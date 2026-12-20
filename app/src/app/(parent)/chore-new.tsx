@@ -14,6 +14,44 @@ import { friendlyError } from '@/lib/errors';
 import { useChores, useFamily, useFid, useKids } from '@/lib/hooks';
 import { colors, fonts, radius, space } from '@/theme/theme';
 
+// Goal ideas for kids (Brad, Dec 20: kids don't move around as much; not just chores). Tapping one
+// fills in the name, icon and size. They are ordinary quests: still approved by a grown-up.
+const GOAL_IDEAS: readonly { group: string; items: readonly { title: string; icon: string; difficulty: Difficulty }[] }[] = [
+  {
+    group: 'Move',
+    items: [
+      { title: 'Play outside 30 minutes', icon: '🌳', difficulty: 2 },
+      { title: 'Ride my bike', icon: '🚲', difficulty: 2 },
+      { title: '20 jumping jacks', icon: '🤸', difficulty: 1 },
+      { title: 'Dance party', icon: '💃', difficulty: 1 },
+    ],
+  },
+  {
+    group: 'Learn',
+    items: [
+      { title: 'Read a book', icon: '📚', difficulty: 2 },
+      { title: 'Practice spelling words', icon: '✏️', difficulty: 2 },
+      { title: 'Practice my instrument', icon: '🎹', difficulty: 3 },
+    ],
+  },
+  {
+    group: 'Family time',
+    items: [
+      { title: 'Help cook dinner', icon: '🍳', difficulty: 3 },
+      { title: 'Family walk', icon: '👟', difficulty: 2 },
+      { title: 'Play a board game together', icon: '🎲', difficulty: 1 },
+    ],
+  },
+  {
+    group: 'Me time',
+    items: [
+      { title: 'Draw a picture', icon: '🎨', difficulty: 1 },
+      { title: 'Build something', icon: '🧱', difficulty: 2 },
+      { title: 'Quiet reading time', icon: '🛋️', difficulty: 1 },
+    ],
+  },
+];
+
 const ICONS = ['🛏️', '🧸', '🐶', '🪥', '🧺', '🍽️', '🪴', '🧦', '🧹', '📚', '🍴', '🗑️', '👕', '🧽', '🚗', '🍳', '🎹', '🏃', '🐱', '⭐'];
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 const SCHEDULE_TYPES: readonly ChoreSchedule['type'][] = ['daily', 'weekly', 'once'];
@@ -98,7 +136,33 @@ export default function ChoreNew() {
       ) : (
         <>
           <Card>
-            <Field label="Chore name" value={title} onChangeText={setTitle} maxLength={40} placeholder="Feed the fish" />
+            {!editing ? (
+              <>
+                <SectionTitle>Goal ideas</SectionTitle>
+                <Body>Not just chores: tap an idea to fill it in, then change anything you like.</Body>
+                {GOAL_IDEAS.map((g) => (
+                  <View key={g.group} style={{ gap: 6 }}>
+                    <Body style={{ fontFamily: fonts.heavy }}>{g.group}</Body>
+                    <ChipRow>
+                      {g.items.map((it) => (
+                        <Chip
+                          key={it.title}
+                          label={it.title}
+                          icon={it.icon}
+                          selected={title === it.title}
+                          onPress={() => {
+                            setTitle(it.title);
+                            setIcon(it.icon);
+                            setDifficulty(it.difficulty);
+                          }}
+                        />
+                      ))}
+                    </ChipRow>
+                  </View>
+                ))}
+              </>
+            ) : null}
+            <Field label="Quest name" value={title} onChangeText={setTitle} maxLength={40} placeholder="Feed the fish" />
             <SectionTitle>Icon</SectionTitle>
             <View style={styles.icons}>
               {ICONS.map((i) => (

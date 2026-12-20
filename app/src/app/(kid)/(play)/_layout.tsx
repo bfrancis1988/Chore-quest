@@ -2,7 +2,12 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Text, View } from 'react-native';
 
+import { HeroAvatar } from '@/components/HeroAvatar';
+import { Tour, type TourStep } from '@/components/Tour';
+import { useKids } from '@/lib/hooks';
+import type { Member } from '@/lib/models';
 import { useSession } from '@/lib/session';
+import { kidTourKey } from '@/lib/tour';
 import { colors, fonts } from '@/theme/theme';
 
 /** Storybook tab icon: the open tab sits on a royal tile with a gold edge. */
@@ -25,11 +30,29 @@ function BigTabIcon({ icon, focused }: { icon: string; focused: boolean }) {
   );
 }
 
+// Tab order below: Quests 0, Hero 1, Adventure 2, Raid 3, Pet 4. No voice (off, Dec 20), so a
+// grown-up can read these out to kids who can't read yet.
+function kidSteps(kid: Member): readonly TourStep[] {
+  const hero = <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} size={96} accessibilityLabel={`${kid.nickname}'s hero`} />;
+  return [
+    { art: hero, title: `Hi, ${kid.nickname}!`, body: "I'm your hero. Every quest you do at home makes me stronger." },
+    { tab: 0, art: '📜', title: 'Your quests', body: 'Here are your quests for today. When you finish one, tap I did it! and show a grown-up.' },
+    { tab: 2, art: '🗺️', title: 'Adventure', body: 'Quests give you Courage. Use it to sail to new islands and battle silly monsters!' },
+    { tab: 1, art: '🛡️', title: 'Your hero', body: 'Win gear from battles and treasure chests. Put it on here to get stronger.' },
+    { tab: 3, art: '🐉', title: 'Family Raid', body: 'Team up with your family. Every quest hits the big boss of the week!' },
+    { art: '🔒', title: 'Need a grown-up?', body: 'Tap Grown-ups at the top of the screen.' },
+  ];
+}
+
 /** Kid tabs with big icons: Quests, Hero, Adventure, Raid, Pet. */
 export default function PlayLayout() {
   const selectedKidId = useSession((s) => s.selectedKidId);
+  const kids = useKids();
   if (!selectedKidId) return <Redirect href="/pick-hero" />;
+  const kid = kids.data.find((k) => k.id === selectedKidId) ?? null;
   return (
+    <>
+    {kid ? <Tour key={kid.id} tourKey={kidTourKey(kid.id)} steps={kidSteps(kid)} /> : null}
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -67,5 +90,6 @@ export default function PlayLayout() {
         options={{ title: 'Pet', tabBarAccessibilityLabel: 'My pet', tabBarIcon: ({ focused }) => <BigTabIcon icon="🥚" focused={focused} /> }}
       />
     </Tabs>
+    </>
   );
 }

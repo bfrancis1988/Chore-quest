@@ -16,6 +16,7 @@ import { isValidPin } from '@/lib/policy';
 import { isPurchasesAvailable, restorePurchases } from '@/lib/purchases';
 import { useSession } from '@/lib/session';
 import { playSfx, useSoundSettings } from '@/lib/sound';
+import { useTours } from '@/lib/tour';
 
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL;
 
@@ -87,6 +88,20 @@ export default function Settings() {
       ) : null}
 
       <SupportAdButton />
+
+      <Card>
+        <SectionTitle>App tour</SectionTitle>
+        <Body>See the quick tour of the grown-up screens again. Each kid's tour shows again too.</Body>
+        <BigButton
+          label="Show the tour again"
+          icon="🧭"
+          tone="royal"
+          onPress={() => {
+            useTours.getState().resetAll();
+            router.replace('/today');
+          }}
+        />
+      </Card>
 
       <Card>
         <SectionTitle>Sound</SectionTitle>
