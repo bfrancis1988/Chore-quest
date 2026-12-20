@@ -9,7 +9,7 @@ import { Card, Fog, Title } from '@/components/ui';
 import { isRaidUnlocked } from '@/lib/freeTier';
 import { useCurrentRaid, useKids, usePremium } from '@/lib/hooks';
 import { monsterPortrait } from '@/lib/monsterPortrait';
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 function RaidPage() {
   const premium = usePremium();
@@ -106,9 +106,9 @@ const styles = StyleSheet.create({
   locked: { alignItems: 'center', minHeight: 240, justifyContent: 'center' },
   center: { alignItems: 'center', gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  boss: { fontSize: 96 },
+  boss: { fontFamily: fonts.body, fontSize: 96 },
   portrait: { width: 180, height: 180, borderRadius: 90, borderWidth: 4, borderColor: colors.gold },
-  name: { fontSize: font.title, fontWeight: '900', color: colors.ink },
-  kid: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  note: { fontSize: font.large, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+  name: { fontSize: font.title, fontFamily: fonts.black, color: colors.ink },
+  kid: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  note: { fontSize: font.large, fontFamily: fonts.bold, color: colors.ink, textAlign: 'center' },
 });

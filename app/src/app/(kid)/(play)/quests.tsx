@@ -20,7 +20,7 @@ import { useGoalBars } from '@/lib/familyGoals';
 import { useActiveEvent, useChores, useCompletionsForPeriods, useFid, useLoopStatus, useRedemptions, useRewards, useTimeZone, useToday } from '@/lib/hooks';
 import type { Chore, Completion, Hero, Member } from '@/lib/models';
 import { readAloud } from '@/lib/speech';
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 type QuestState = 'todo' | 'pending' | 'approved' | 'rejected';
 
@@ -251,6 +251,6 @@ export default function Quests() {
 const styles = StyleSheet.create({
   chest: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.md },
-  intro: { fontSize: font.large, fontWeight: '800', color: colors.ink, textAlign: 'center' },
-  state: { fontSize: font.large, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  intro: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink, textAlign: 'center' },
+  state: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink, textAlign: 'center' },
 });

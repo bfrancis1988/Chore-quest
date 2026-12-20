@@ -1,12 +1,28 @@
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useSession } from '@/lib/session';
-import { colors } from '@/theme/theme';
+import { colors, fonts } from '@/theme/theme';
 
+/** Storybook tab icon: the open tab sits on a royal tile with a gold edge. */
 function BigTabIcon({ icon, focused }: { icon: string; focused: boolean }) {
-  return <Text style={{ fontSize: focused ? 36 : 30, opacity: focused ? 1 : 0.75 }}>{icon}</Text>;
+  return (
+    <View
+      style={{
+        width: 52,
+        height: 42,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? colors.royal : 'transparent',
+        borderBottomWidth: focused ? 3 : 0,
+        borderBottomColor: colors.gold,
+      }}
+    >
+      <Text style={{ fontFamily: fonts.body, fontSize: focused ? 28 : 26, opacity: focused ? 1 : 0.75 }}>{icon}</Text>
+    </View>
+  );
 }
 
 /** Kid tabs with big icons: Quests, Hero, Adventure, Raid, Pet. */
@@ -26,7 +42,7 @@ export default function PlayLayout() {
           minHeight: 84,
           paddingTop: 6,
         },
-        tabBarLabelStyle: { fontSize: 14, fontWeight: '800' },
+        tabBarLabelStyle: { fontSize: 13, fontFamily: fonts.heavy },
         sceneStyle: { backgroundColor: colors.sky },
       }}
     >

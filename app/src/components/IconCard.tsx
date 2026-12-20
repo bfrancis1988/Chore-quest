@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, font, radius, shadow, space, touch } from '@/theme/theme';
+import { colors, font, fonts, radius, shadow, space, touch } from '@/theme/theme';
 
 export interface IconCardProps {
   readonly icon: string;
@@ -93,10 +93,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconDone: { borderColor: colors.leaf, backgroundColor: colors.leafLight },
-  icon: { fontSize: 40 },
+  icon: { fontFamily: fonts.body, fontSize: 40 },
   text: { flex: 1 },
-  title: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  subtitle: { fontSize: font.body, color: colors.inkSoft, marginTop: 2 },
+  title: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  subtitle: { fontFamily: fonts.body, fontSize: font.body, color: colors.inkSoft, marginTop: 2 },
   corner: { alignSelf: 'flex-start' },
   children: { marginTop: space.md },
 });

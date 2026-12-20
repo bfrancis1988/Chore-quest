@@ -16,7 +16,7 @@ import { friendlyError } from '@/lib/errors';
 import { useChores, useCompletionsForPeriods, useKids, usePendingCompletions, useTimeZone, useToday } from '@/lib/hooks';
 import { pinForCallable } from '@/lib/policy';
 import { useSession } from '@/lib/session';
-import { colors, font, radius, space, touch } from '@/theme/theme';
+import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
 
 /** Today: pending approvals (Approve all in one tap) and a short daily summary. */
 export default function Today() {
@@ -146,9 +146,9 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { fontSize: 32 },
-  title: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  meta: { fontSize: font.small, color: colors.inkSoft },
+  icon: { fontFamily: fonts.body, fontSize: 32 },
+  title: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
   small: {
     minHeight: touch.parent,
     paddingHorizontal: space.md,
@@ -158,5 +158,5 @@ const styles = StyleSheet.create({
   },
   no: { backgroundColor: colors.white, borderColor: colors.parchmentEdge },
   yes: { backgroundColor: colors.leaf, borderColor: colors.leafDark },
-  smallText: { fontSize: font.body, fontWeight: '800', color: colors.ink },
+  smallText: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.ink },
 });

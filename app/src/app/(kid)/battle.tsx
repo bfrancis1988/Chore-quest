@@ -35,7 +35,7 @@ import { ISLAND_IMAGES } from '@/lib/mapArt';
 import { monsterPortrait } from '@/lib/monsterPortrait';
 import { playSfx, releaseBattleSounds, warmBattleSounds } from '@/lib/sound';
 import { readAloud } from '@/lib/speech';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 const ACTION_UI: Record<BattleAction, { label: string; icon: string; tone: 'gold' | 'royal' | 'leaf' }> = {
   strike: { label: 'Strike', icon: '⚔️', tone: 'gold' },
@@ -428,9 +428,9 @@ const styles = StyleSheet.create({
   },
   monsterPlate: { left: 10, top: 10 },
   heroPlate: { right: 10, bottom: 12 },
-  plateName: { fontSize: font.large, fontWeight: '900', color: colors.ink },
+  plateName: { fontSize: font.large, fontFamily: fonts.black, color: colors.ink },
   center: { alignItems: 'center' },
   actions: { gap: space.md },
-  reward: { fontSize: font.title, fontWeight: '900', color: colors.royalDark },
-  note: { fontSize: font.large, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+  reward: { fontSize: font.title, fontFamily: fonts.black, color: colors.royalDark },
+  note: { fontSize: font.large, fontFamily: fonts.bold, color: colors.ink, textAlign: 'center' },
 });

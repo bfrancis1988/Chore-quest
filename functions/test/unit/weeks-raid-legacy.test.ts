@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FOUNDERS_CREST, legacyHero, parseLegacyKids } from '../../src/logic/legacy';
 import { kidTarget, newRaid, raidBossFor, syncRaidCaps, type RaidKid } from '../../src/logic/raid';
 import { addWeeks, mondayOfWeek, weekIdForPeriod, weekIdsBetween } from '../../src/logic/weeks';
-import { parseAppConfig, parseHero, parseMember, premiumActive, type KidMember } from '../../src/model';
+import { hasPassContent, parseAppConfig, parseHero, parseMember, premiumActive, type KidMember } from '../../src/model';
 
 describe('week ids', () => {
   it('maps periods to ISO weeks', () => {
@@ -110,8 +110,22 @@ describe('document parsers', () => {
   it('premium and config', () => {
     expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 5)).toBe(true);
     expect(premiumActive({ active: true, plan: 'annual', expiresAtMs: 10, lastEventId: null, lastEventAtMs: null }, 11)).toBe(false);
+    // While the Family Pass is off, every family gets Pass content; once it is on, only payers do.
+    const none = { active: false, plan: null, expiresAtMs: null, lastEventId: null, lastEventAtMs: null } as const;
+    expect(hasPassContent({ familyPass: false }, none, 5)).toBe(true);
+    expect(hasPassContent({ familyPass: true }, none, 5)).toBe(false);
+    expect(hasPassContent({ familyPass: true }, { ...none, active: true, plan: 'annual', expiresAtMs: 10 }, 5)).toBe(true);
     expect(premiumActive({ active: true, plan: 'lifetime', expiresAtMs: null, lastEventId: null, lastEventAtMs: null }, 11)).toBe(true);
-    expect(parseAppConfig({})).toEqual({ adsEnabled: false, minVersion: null, currentChapter: CHAPTERS.length, event: null, eventLoops: { daily: false, weekly: false } });
+    expect(parseAppConfig({})).toEqual({
+      adsEnabled: false,
+      minVersion: null,
+      currentChapter: CHAPTERS.length,
+      event: null,
+      eventLoops: { daily: false, weekly: false },
+      familyPass: false,
+    });
+    expect(parseAppConfig({ familyPass: true }).familyPass).toBe(true);
+    expect(parseAppConfig({ familyPass: 'yes' }).familyPass).toBe(false);
     expect(parseAppConfig({ eventLoops: { daily: true, weekly: true } }).eventLoops).toEqual({ daily: true, weekly: true });
     expect(parseAppConfig({ adsEnabled: 'true', currentChapter: 9 })).toMatchObject({ adsEnabled: false, currentChapter: CHAPTERS.length });
   });

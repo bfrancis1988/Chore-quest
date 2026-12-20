@@ -29,7 +29,7 @@ import { useAppConfig, useMap, usePremium, useToday } from '@/lib/hooks';
 import { ISLAND_IMAGES, SEA_CHART_IMAGE, SHIP_IMAGE } from '@/lib/mapArt';
 import { monsterPortrait } from '@/lib/monsterPortrait';
 import type { Hero, Member } from '@/lib/models';
-import { colors, font, radius, shadow, space } from '@/theme/theme';
+import { colors, font, fonts, radius, shadow, space } from '@/theme/theme';
 
 const ISLANDS = trunkIslands(STORY);
 const SEA_OF = new Map(STORY.seas.map((s) => [s.id, s] as const));
@@ -59,7 +59,7 @@ function StopFace({ island, stop, size }: { island: StoryIsland; stop: StoryStop
     const ring = stop.kind === 'level' ? colors.parchmentEdge : colors.gold;
     return <Image source={portrait} style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: ring }} accessibilityIgnoresInvertColors />;
   }
-  return <Text style={{ fontSize: Math.round(size * 0.72) }}>{stopIcon(island, stop)}</Text>;
+  return <Text style={{ fontFamily: fonts.body, fontSize: Math.round(size * 0.72) }}>{stopIcon(island, stop)}</Text>;
 }
 
 function stopLabel(stop: StoryStop, index: number, stops: readonly StoryStop[]): string {
@@ -407,16 +407,16 @@ export default function Adventure() {
 
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, flexWrap: 'wrap' },
-  seaLabel: { fontSize: font.small, fontWeight: '900', color: colors.royalDark, textAlign: 'center', marginBottom: space.xs },
+  seaLabel: { fontSize: font.small, fontFamily: fonts.black, color: colors.royalDark, textAlign: 'center', marginBottom: space.xs },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  cardText: { flex: 1, fontSize: font.large, color: colors.ink, fontWeight: '600' },
+  cardText: { flex: 1, fontSize: font.large, color: colors.ink, fontFamily: fonts.body },
   ship: { width: 96, height: 120 },
   chart: { width: '100%', aspectRatio: 2 / 3, borderRadius: radius.xl, borderWidth: 4, borderColor: colors.parchmentEdge },
   trailImage: { borderRadius: radius.xl - 4 },
   center: { alignItems: 'center', gap: space.md },
   stretch: { alignSelf: 'stretch' },
-  note: { fontSize: font.body, color: colors.inkSoft, textAlign: 'center', fontWeight: '600' },
-  sailTitle: { fontSize: font.large, fontWeight: '900', color: colors.royalDark, textAlign: 'center' },
+  note: { fontSize: font.body, color: colors.inkSoft, textAlign: 'center', fontFamily: fonts.body },
+  sailTitle: { fontSize: font.large, fontFamily: fonts.black, color: colors.royalDark, textAlign: 'center' },
   trail: { borderRadius: radius.xl, borderWidth: 4, padding: space.lg, overflow: 'hidden' },
   stopWrap: { width: '100%' },
   path: { height: 22, borderLeftWidth: 4, borderStyle: 'dashed', alignSelf: 'center' },
@@ -436,13 +436,13 @@ const styles = StyleSheet.create({
   stopBoss: { borderWidth: 4 },
   stopOpen: { borderColor: colors.royal },
   stopLocked: { opacity: 0.55, backgroundColor: colors.fog, borderColor: colors.fogDark },
-  stopIcon: { fontSize: 36 },
+  stopIcon: { fontFamily: fonts.body, fontSize: 36 },
   stopText: { flex: 1 },
-  stopKind: { fontSize: font.small, fontWeight: '900', color: colors.royalDark },
-  stopName: { fontSize: font.body, fontWeight: '800', color: colors.ink },
-  badge: { fontSize: font.small, fontWeight: '800' },
+  stopKind: { fontSize: font.small, fontFamily: fonts.black, color: colors.royalDark },
+  stopName: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.ink },
+  badge: { fontSize: font.small, fontFamily: fonts.heavy },
   sea: { borderRadius: radius.lg, borderWidth: 3, padding: space.md, gap: space.sm },
-  seaName: { fontSize: font.large, fontWeight: '900', color: colors.ink },
+  seaName: { fontSize: font.large, fontFamily: fonts.black, color: colors.ink },
   seaIslands: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   islandChip: {
     flexGrow: 1,
@@ -457,6 +457,6 @@ const styles = StyleSheet.create({
     padding: space.sm,
   },
   islandChipOn: { borderColor: colors.royal },
-  islandChipIcon: { fontSize: 26 },
-  islandChipName: { fontSize: font.small, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  islandChipIcon: { fontFamily: fonts.body, fontSize: 26 },
+  islandChipName: { fontSize: font.small, fontFamily: fonts.heavy, color: colors.ink, textAlign: 'center' },
 });

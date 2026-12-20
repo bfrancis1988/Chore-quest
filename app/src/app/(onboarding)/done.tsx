@@ -5,7 +5,7 @@ import { BigButton } from '@/components/BigButton';
 import { Scene } from '@/components/Scene';
 import { Body, Card, Title } from '@/components/ui';
 import { useSession } from '@/lib/session';
-import { font, space } from '@/theme/theme';
+import { font, fonts, space } from '@/theme/theme';
 
 /** Step 4: done. Explain the 1-minute daily loop and how kids play. */
 export default function Done() {
@@ -34,5 +34,5 @@ export default function Done() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: font.giant, textAlign: 'center' },
+  big: { fontFamily: fonts.body, fontSize: font.giant, textAlign: 'center' },
 });

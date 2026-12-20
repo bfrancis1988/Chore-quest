@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { BattleTiming } from '@/lib/battleFx';
-import { colors } from '@/theme/theme';
+import { colors, fonts } from '@/theme/theme';
 
 export type FighterEnding = 'none' | 'defeated' | 'fled';
 
@@ -154,7 +154,7 @@ export function Fighter(props: FighterProps) {
       </View>
     );
   } else {
-    art = <Text style={{ fontSize: size * 0.6 }}>{emoji ?? '👾'}</Text>;
+    art = <Text style={{ fontFamily: fonts.body, fontSize: size * 0.6 }}>{emoji ?? '👾'}</Text>;
   }
 
   return (

@@ -1,29 +1,34 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { TextLink, Title } from '@/components/ui';
 import { useFamily } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
-import { colors, font, space } from '@/theme/theme';
+import { colors, fonts, font, radius, space } from '@/theme/theme';
 
 /** Title row for parent tabs, with "Kid mode" and, on shared devices, "Lock". */
 export function ParentHeader({ title }: { title: string }) {
   const role = useSession((s) => s.role);
   const family = useFamily();
   return (
-    <View style={styles.row}>
+    <View style={styles.band}>
       <View style={{ flex: 1 }}>
-        <Title>{title}</Title>
         {family.data ? <Text style={styles.family}>{family.data.name}</Text> : null}
+        <Text accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
       </View>
-      <TextLink
-        label={role === 'device' ? 'Lock' : 'Kid mode'}
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel={role === 'device' ? 'Lock parent mode and go back to kid mode' : 'Switch to kid mode'}
+        hitSlop={8}
         onPress={() => {
           useSession.getState().enterKidMode();
           router.replace('/pick-hero');
         }}
-      />
+        style={({ pressed }) => [styles.kidBtn, { opacity: pressed ? 0.85 : 1 }]}
+      >
+        <Text style={styles.kidBtnText}>{role === 'device' ? 'Lock' : 'Kid mode'}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -38,8 +43,32 @@ export function ParentPhoneOnly({ what }: { what: string }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  family: { fontSize: font.body, color: colors.inkSoft, fontWeight: '600' },
+  // Royal band across the top of every parent tab (Storybook look); bleeds past Scene's padding.
+  band: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    backgroundColor: colors.royal,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.gold,
+    marginHorizontal: -space.lg,
+    marginTop: -space.lg,
+    paddingHorizontal: space.lg,
+    paddingTop: space.lg,
+    paddingBottom: space.md,
+  },
+  family: { fontFamily: fonts.bold, fontSize: font.small, color: colors.royalLight },
+  title: { fontFamily: fonts.display, fontSize: font.title + 4, color: colors.white },
+  kidBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
+    backgroundColor: colors.gold,
+    borderRadius: radius.md,
+    borderBottomWidth: 3,
+    borderBottomColor: colors.goldDark,
+    paddingHorizontal: space.md,
+  },
+  kidBtnText: { fontFamily: fonts.display, fontSize: font.body, color: colors.ink },
   notice: { backgroundColor: colors.royalLight, borderRadius: 12, padding: space.md },
-  noticeText: { fontSize: font.body, color: colors.ink },
+  noticeText: { fontFamily: fonts.body, fontSize: font.body, color: colors.ink },
 });

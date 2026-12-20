@@ -11,7 +11,7 @@ import { api } from '@/lib/api';
 import { deleteOwnAccount, signOut } from '@/lib/auth';
 import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
-import { useAppConfig, useFamily, usePremium } from '@/lib/hooks';
+import { useAppConfig, useFamily, useFamilyPassOn, usePremium } from '@/lib/hooks';
 import { isValidPin } from '@/lib/policy';
 import { isPurchasesAvailable, restorePurchases } from '@/lib/purchases';
 import { useSession } from '@/lib/session';
@@ -26,6 +26,7 @@ export default function Settings() {
   const role = useSession((s) => s.role);
   const family = useFamily();
   const premium = usePremium();
+  const passOn = useFamilyPassOn();
   const { adsEnabled } = useAppConfig();
   const [oldPin, setOldPin] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -64,24 +65,26 @@ export default function Settings() {
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {info ? <Notice tone="ok">{info}</Notice> : null}
 
-      <Card>
-        <SectionTitle>Family Pass</SectionTitle>
-        <Body>{premiumText}</Body>
-        {!premium && isPurchasesAvailable() ? (
-          <BigButton label="See Family Pass" icon="👑" tone="gold" onPress={() => router.push('/paywall')} />
-        ) : null}
-        {isPurchasesAvailable() && fid ? (
-          <TextLink
-            label="Restore purchases"
-            onPress={() =>
-              run('restore', async () => {
-                const ok = await restorePurchases(fid);
-                setInfo(ok ? 'Family Pass restored. It can take a minute to show here.' : 'No Family Pass found for this store account.');
-              })
-            }
-          />
-        ) : null}
-      </Card>
+      {passOn ? (
+        <Card>
+          <SectionTitle>Family Pass</SectionTitle>
+          <Body>{premiumText}</Body>
+          {!premium && isPurchasesAvailable() ? (
+            <BigButton label="See Family Pass" icon="👑" tone="gold" onPress={() => router.push('/paywall')} />
+          ) : null}
+          {isPurchasesAvailable() && fid ? (
+            <TextLink
+              label="Restore purchases"
+              onPress={() =>
+                run('restore', async () => {
+                  const ok = await restorePurchases(fid);
+                  setInfo(ok ? 'Family Pass restored. It can take a minute to show here.' : 'No Family Pass found for this store account.');
+                })
+              }
+            />
+          ) : null}
+        </Card>
+      ) : null}
 
       <SupportAdButton />
 

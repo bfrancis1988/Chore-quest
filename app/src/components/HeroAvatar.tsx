@@ -2,7 +2,7 @@ import type { Gender, HeroClass } from '@chore-legends/engine';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { heroFace, heroImage } from '@/lib/heroArt';
-import { colors } from '@/theme/theme';
+import { colors, fonts } from '@/theme/theme';
 
 export interface HeroAvatarProps {
   readonly heroClass: HeroClass;
@@ -32,7 +32,7 @@ export function HeroAvatar({ heroClass, gender, level = 1, size = 120, accessibi
       {image ? (
         <Image source={image} style={{ width: size, height: size }} resizeMode="cover" />
       ) : (
-        <Text style={{ fontSize: size * 0.55 }}>{heroFace(heroClass, gender)}</Text>
+        <Text style={{ fontFamily: fonts.body, fontSize: size * 0.55 }}>{heroFace(heroClass, gender)}</Text>
       )}
     </View>
   );

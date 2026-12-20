@@ -157,6 +157,8 @@ export interface AppConfig {
   readonly event: LiveEvent | null;
   /** Daily and weekly event loops; both off unless switched on. */
   readonly eventLoops: LoopSwitches;
+  /** Family Pass on sale? Off (default) = every family gets everything; ads pay. */
+  readonly familyPass: boolean;
 }
 
 export type DocData = Readonly<Record<string, unknown>>;
@@ -378,6 +380,7 @@ export function parseAppConfig(d: DocData | undefined): AppConfig {
     currentChapter: num(o.currentChapter, 1),
     event: parseLiveEvent(o.event),
     eventLoops: parseLoopSwitches(o.eventLoops),
+    familyPass: o.familyPass === true,
   };
 }
 

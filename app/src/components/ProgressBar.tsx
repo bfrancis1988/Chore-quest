@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 export interface ProgressBarProps {
   readonly value: number;
@@ -42,7 +42,7 @@ export function ProgressBar({
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: font.body, fontWeight: '700', color: colors.ink, marginBottom: space.xs },
+  label: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink, marginBottom: space.xs },
   track: {
     backgroundColor: colors.white,
     borderWidth: 2,
@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   fill: { height: '100%' },
-  caption: { fontSize: font.small, color: colors.inkSoft, marginTop: 2, fontWeight: '600' },
+  caption: { fontSize: font.small, color: colors.inkSoft, marginTop: 2, fontFamily: fonts.body },
 });

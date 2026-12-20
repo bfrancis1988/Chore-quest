@@ -1,10 +1,10 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { Text } from 'react-native';
 
-import { colors } from '@/theme/theme';
+import { colors, fonts } from '@/theme/theme';
 
 function TabIcon({ icon, focused }: { icon: string; focused: boolean }) {
-  return <Text style={{ fontSize: focused ? 26 : 22, opacity: focused ? 1 : 0.7 }}>{icon}</Text>;
+  return <Text style={{ fontFamily: fonts.body, fontSize: focused ? 26 : 22, opacity: focused ? 1 : 0.7 }}>{icon}</Text>;
 }
 
 /** Parent tabs: Today, Chores, Rewards, Family, Settings. */
@@ -15,8 +15,8 @@ export default function ParentTabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.royal,
         tabBarInactiveTintColor: colors.inkSoft,
-        tabBarStyle: { backgroundColor: colors.parchment, borderTopColor: colors.parchmentEdge, minHeight: 64 },
-        tabBarLabelStyle: { fontSize: 13, fontWeight: '700' },
+        tabBarStyle: { backgroundColor: colors.white, borderTopColor: colors.parchmentDeep, minHeight: 64 },
+        tabBarLabelStyle: { fontSize: 13, fontFamily: fonts.bold },
         sceneStyle: { backgroundColor: colors.parchment },
       }}
     >

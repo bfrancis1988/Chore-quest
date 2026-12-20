@@ -10,7 +10,7 @@ import { parseFinishBattle, parseStartBattle } from '../inputs';
 import { applyXpGold, heroSnapshot, settleBattle, startBattleFor, type BattleSettlement, grantLoot } from '../logic/economy';
 import { countLoopActivity, readLoopsTx, writeLoopsTx } from '../logic/loops';
 import { mapBattleCheck, seaGate, settleMapWin } from '../logic/map';
-import { asData, parseBattle, premiumActive } from '../model';
+import { asData, parseBattle, hasPassContent } from '../model';
 import {
   familyTimeZone,
   ledgerData,
@@ -36,7 +36,7 @@ export const startBattle = onCall({ region: REGION }, async (req) => {
   const input = parseStartBattle(req.data);
   const [family, config] = await Promise.all([loadFamily(caller.fid), loadAppConfig()]);
   const now = Date.now();
-  const premium = premiumActive(family.premium, now);
+  const premium = hasPassContent(config, family.premium, now);
   let monster: MonsterDef | undefined;
   if (input.stop) {
     // The stop decides the monster; access is checked again in the transaction below.

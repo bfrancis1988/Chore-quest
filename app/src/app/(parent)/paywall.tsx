@@ -10,7 +10,7 @@ import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
 import { useFid, useParentModeActive, usePremium } from '@/lib/hooks';
 import { buyPackage, getDefaultOffering, isPurchasesAvailable, restorePurchases } from '@/lib/purchases';
-import { colors, font, radius, space, touch } from '@/theme/theme';
+import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
 
 const PERKS = [
   '🗺️ Seas 2 to 5 of the island adventure',
@@ -174,6 +174,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   planOn: { borderColor: colors.royal, backgroundColor: colors.royalLight },
-  planTitle: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  planNote: { fontSize: font.body, color: colors.inkSoft },
+  planTitle: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  planNote: { fontFamily: fonts.body, fontSize: font.body, color: colors.inkSoft },
 });

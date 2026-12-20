@@ -11,7 +11,7 @@ import { refreshClaims, signInDevice } from '@/lib/auth';
 import { recordError } from '@/lib/crash';
 import { errorCode, friendlyError } from '@/lib/errors';
 import { isValidPairingCode, normalizePairingCode } from '@/lib/policy';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 /**
  * "Join my family": this device signs in anonymously and pairs with the 6-character code
@@ -74,7 +74,7 @@ export default function Join() {
 const styles = StyleSheet.create({
   code: {
     fontSize: font.giant,
-    fontWeight: '900',
+    fontFamily: fonts.black,
     letterSpacing: 8,
     textAlign: 'center',
     color: colors.royalDark,

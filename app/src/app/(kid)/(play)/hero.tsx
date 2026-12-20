@@ -14,7 +14,7 @@ import { CLASS_LABEL, SLOT_LABEL, TIER_COLOR } from '@/lib/heroArt';
 import { useLoopStatus } from '@/lib/hooks';
 import type { Hero, Member } from '@/lib/models';
 import { classPower, gearBonusLabel, petLine, pieceLine, statRows } from '@/lib/stats';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
   const loops = useLoopStatus(kid.id);
@@ -129,8 +129,8 @@ export default function HeroScreen() {
 const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space.md },
   stretch: { alignSelf: 'stretch' },
-  level: { fontSize: font.title, fontWeight: '900', color: colors.royal },
-  gold: { fontSize: font.large, fontWeight: '900', color: colors.goldDark },
+  level: { fontSize: font.title, fontFamily: fonts.black, color: colors.royal },
+  gold: { fontSize: font.large, fontFamily: fonts.black, color: colors.goldDark },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.md },
   statTile: {
@@ -140,11 +140,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.parchmentDeep,
   },
-  statIcon: { fontSize: 28 },
-  statValue: { fontSize: font.title, fontWeight: '900', color: colors.ink },
-  statLabel: { fontSize: font.small, fontWeight: '800', color: colors.inkSoft },
-  fromGear: { fontSize: font.small, fontWeight: '800', color: colors.leafDark },
-  power: { marginTop: space.md, fontSize: font.body, fontWeight: '800', color: colors.royalDark, textAlign: 'center' },
+  statIcon: { fontFamily: fonts.body, fontSize: 28 },
+  statValue: { fontSize: font.title, fontFamily: fonts.black, color: colors.ink },
+  statLabel: { fontSize: font.small, fontFamily: fonts.heavy, color: colors.inkSoft },
+  fromGear: { fontSize: font.small, fontFamily: fonts.heavy, color: colors.leafDark },
+  power: { marginTop: space.md, fontSize: font.body, fontFamily: fonts.heavy, color: colors.royalDark, textAlign: 'center' },
   gearTile: {
     width: 158,
     alignItems: 'center',
@@ -155,16 +155,16 @@ const styles = StyleSheet.create({
     borderColor: colors.parchmentEdge,
     backgroundColor: colors.parchment,
   },
-  gearSlot: { fontSize: font.small, fontWeight: '900', color: colors.inkSoft, textTransform: 'uppercase' },
-  gearName: { fontSize: font.body, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  tier: { fontSize: font.small, fontWeight: '900' },
-  spares: { fontSize: font.small, fontWeight: '900', color: colors.royalDark },
+  gearSlot: { fontSize: font.small, fontFamily: fonts.black, color: colors.inkSoft, textTransform: 'uppercase' },
+  gearName: { fontSize: font.body, fontFamily: fonts.black, color: colors.ink, textAlign: 'center' },
+  tier: { fontSize: font.small, fontFamily: fonts.black },
+  spares: { fontSize: font.small, fontFamily: fonts.black, color: colors.royalDark },
   pressed: { opacity: 0.8 },
-  bonus: { fontSize: font.small, fontWeight: '800', color: colors.leafDark },
-  note: { fontSize: font.body, fontWeight: '700', color: colors.inkSoft, textAlign: 'center' },
+  bonus: { fontSize: font.small, fontFamily: fonts.heavy, color: colors.leafDark },
+  note: { fontSize: font.body, fontFamily: fonts.bold, color: colors.inkSoft, textAlign: 'center' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  petEmoji: { fontSize: 56 },
+  petEmoji: { fontFamily: fonts.body, fontSize: 56 },
   petText: { flex: 1, gap: space.xs },
-  petName: { fontSize: font.large, fontWeight: '900', color: colors.ink },
-  title: { fontSize: font.large, fontWeight: '800', color: colors.ink },
+  petName: { fontSize: font.large, fontFamily: fonts.black, color: colors.ink },
+  title: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
 });

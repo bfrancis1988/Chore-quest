@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { font, radius, shadow, space, tones, touch, type ButtonTone } from '@/theme/theme';
+import { font, fonts, radius, shadow, space, tones, touch, type ButtonTone } from '@/theme/theme';
 
 export interface BigButtonProps {
   readonly label: string;
@@ -60,8 +60,8 @@ export function BigButton({
     >
       <View style={styles.row}>
         {busy ? <ActivityIndicator color={t.text} /> : null}
-        {!busy && icon ? <Text style={[styles.icon, { fontSize: kid ? 30 : 22 }]}>{icon}</Text> : null}
-        <Text style={[styles.label, { color: t.text, fontSize: kid ? font.title : font.large }]} numberOfLines={2}>
+        {!busy && icon ? <Text style={[styles.icon, { fontFamily: fonts.body, fontSize: kid ? 30 : 22 }]}>{icon}</Text> : null}
+        <Text style={[styles.label, { color: t.text, fontFamily: fonts.body, fontSize: kid ? font.title : font.large }]} numberOfLines={2}>
           {label}
         </Text>
       </View>
@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm },
   icon: { textAlign: 'center' },
-  label: { fontWeight: '800', textAlign: 'center' },
+  label: { fontFamily: fonts.display, textAlign: 'center' },
 });

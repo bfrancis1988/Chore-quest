@@ -12,7 +12,7 @@ import { recordError } from '@/lib/crash';
 import { addChore, updateChore } from '@/lib/data';
 import { friendlyError } from '@/lib/errors';
 import { useChores, useFamily, useFid, useKids } from '@/lib/hooks';
-import { colors, radius, space } from '@/theme/theme';
+import { colors, fonts, radius, space } from '@/theme/theme';
 
 const ICONS = ['🛏️', '🧸', '🐶', '🪥', '🧺', '🍽️', '🪴', '🧦', '🧹', '📚', '🍴', '🗑️', '👕', '🧽', '🚗', '🍳', '🎹', '🏃', '🐱', '⭐'];
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
@@ -110,7 +110,7 @@ export default function ChoreNew() {
                   onPress={() => setIcon(i)}
                   style={[styles.iconBtn, icon === i && styles.iconOn]}
                 >
-                  <Text style={{ fontSize: 26 }}>{i}</Text>
+                  <Text style={{ fontFamily: fonts.body, fontSize: 26 }}>{i}</Text>
                 </Pressable>
               ))}
             </View>

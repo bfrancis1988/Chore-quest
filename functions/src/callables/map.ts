@@ -8,14 +8,14 @@ import { REGION, db } from '../admin';
 import { requireFamily } from '../claims';
 import { parseMapAction } from '../inputs';
 import { seaGate } from '../logic/map';
-import { premiumActive } from '../model';
+import { hasPassContent } from '../model';
 import { loadAppConfig, loadFamily, readKidTx, readMapTx, touchFamily, writeMap } from '../store';
 
 export const mapAction = onCall({ region: REGION }, async (req) => {
   const caller = requireFamily(req);
   const input = parseMapAction(req.data);
   const [family, config] = await Promise.all([loadFamily(caller.fid), loadAppConfig()]);
-  const premium = premiumActive(family.premium, Date.now());
+  const premium = hasPassContent(config, family.premium, Date.now());
   const result = await db().runTransaction(async (tx) => {
     const kid = await readKidTx(tx, caller.fid, input.memberId);
     const map = await readMapTx(tx, caller.fid, input.memberId);

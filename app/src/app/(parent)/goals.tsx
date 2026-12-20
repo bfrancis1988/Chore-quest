@@ -23,7 +23,7 @@ import { friendlyError } from '@/lib/errors';
 import { goalPin, useFamilyGoals, type FamilyGoalRow } from '@/lib/familyGoals';
 import { useChores, useKids, useToday } from '@/lib/hooks';
 import type { Chore, Member } from '@/lib/models';
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 const COUNTS: readonly { readonly id: GoalCounts; readonly label: string }[] = [
   { id: 'chores', label: 'Chores done' },
@@ -375,7 +375,7 @@ export default function FamilyGoals() {
 }
 
 const styles = StyleSheet.create({
-  goalTitle: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  meta: { fontSize: font.small, color: colors.inkSoft, fontWeight: '600', marginVertical: space.xs },
+  goalTitle: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  meta: { fontSize: font.small, color: colors.inkSoft, fontFamily: fonts.body, marginVertical: space.xs },
   actions: { flexDirection: 'row', gap: space.lg, marginTop: space.xs },
 });

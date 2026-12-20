@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, font, radius, shadow, space } from '@/theme/theme';
+import { colors, font, fonts, radius, shadow, space } from '@/theme/theme';
 
 export interface PinPadProps {
   readonly title: string;
@@ -75,7 +75,7 @@ export function PinPad({ title, onComplete, error, busy = false, length = 4 }: P
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: space.lg },
-  title: { fontSize: font.title, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  title: { fontSize: font.title, fontFamily: fonts.heavy, color: colors.ink, textAlign: 'center' },
   dots: { flexDirection: 'row', gap: space.lg },
   dot: {
     width: 22,
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   dotFilled: { backgroundColor: colors.royal },
   status: { minHeight: 28, justifyContent: 'center' },
-  error: { color: colors.berry, fontSize: font.body, fontWeight: '700', textAlign: 'center' },
+  error: { color: colors.berry, fontSize: font.body, fontFamily: fonts.bold, textAlign: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', width: 300, justifyContent: 'center', gap: space.md },
   key: {
     width: 84,
@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   keyPressed: { backgroundColor: colors.goldLight },
-  keyText: { fontSize: font.title, fontWeight: '800', color: colors.ink },
-  keyTextSmall: { fontSize: font.body },
+  keyText: { fontSize: font.title, fontFamily: fonts.heavy, color: colors.ink },
+  keyTextSmall: { fontFamily: fonts.body, fontSize: font.body },
 });

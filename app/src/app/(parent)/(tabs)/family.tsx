@@ -18,7 +18,7 @@ import { CLASS_LABEL } from '@/lib/heroArt';
 import { useFid, useHeroes, useKids } from '@/lib/hooks';
 import type { Member } from '@/lib/models';
 import { useSession } from '@/lib/session';
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -144,7 +144,7 @@ export default function Family() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  name: { fontSize: font.title, fontWeight: '900', color: colors.ink },
-  meta: { fontSize: font.small, color: colors.inkSoft },
-  label: { fontSize: font.body, fontWeight: '700', color: colors.ink },
+  name: { fontSize: font.title, fontFamily: fonts.black, color: colors.ink },
+  meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
+  label: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
 });

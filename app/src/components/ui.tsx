@@ -15,11 +15,21 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, font, radius, shadow, space, touch } from '@/theme/theme';
+import { colors, font, fonts, radius, shadow, space, touch } from '@/theme/theme';
 
+/** Screen title. Kid screens get the Storybook ribbon: a berry banner with white lettering. */
 export function Title({ children, kid = false }: { children: ReactNode; kid?: boolean }) {
+  if (kid) {
+    return (
+      <View style={styles.ribbon}>
+        <Text accessibilityRole="header" style={styles.kidTitle}>
+          {children}
+        </Text>
+      </View>
+    );
+  }
   return (
-    <Text accessibilityRole="header" style={[styles.title, kid && styles.kidTitle]}>
+    <Text accessibilityRole="header" style={styles.title}>
       {children}
     </Text>
   );
@@ -229,11 +239,21 @@ export function Fog({ label }: { label: string }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  title: { fontSize: font.title, fontWeight: '900', color: colors.ink },
-  kidTitle: { fontSize: font.hero, color: colors.royalDark, textAlign: 'center' },
-  subtitle: { fontSize: font.large, color: colors.inkSoft, fontWeight: '600' },
-  body: { fontSize: font.body, color: colors.ink, lineHeight: 24 },
-  section: { fontSize: font.large, fontWeight: '800', color: colors.royalDark, marginTop: space.sm },
+  title: { fontSize: font.title + 2, fontFamily: fonts.display, color: colors.ink },
+  ribbon: {
+    alignSelf: 'center',
+    backgroundColor: colors.berry,
+    borderRadius: radius.sm,
+    borderBottomWidth: 4,
+    borderBottomColor: colors.berryDark,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.xs,
+    minWidth: '60%',
+  },
+  kidTitle: { fontFamily: fonts.display, fontSize: font.title, color: colors.white, textAlign: 'center' },
+  subtitle: { fontSize: font.large, color: colors.inkSoft, fontFamily: fonts.body },
+  body: { fontFamily: fonts.body, fontSize: font.body, color: colors.ink, lineHeight: 24 },
+  section: { fontSize: font.large, fontFamily: fonts.displaySemi, color: colors.royalDark, marginTop: space.sm },
   card: {
     backgroundColor: colors.white,
     borderRadius: radius.lg,
@@ -243,14 +263,14 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   field: { gap: space.xs },
-  fieldLabel: { fontSize: font.body, fontWeight: '700', color: colors.ink },
+  fieldLabel: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
   input: {
     minHeight: touch.parent,
     borderWidth: 2,
     borderColor: colors.parchmentEdge,
     borderRadius: radius.md,
     paddingHorizontal: space.md,
-    fontSize: font.large,
+    fontFamily: fonts.body, fontSize: font.large,
     color: colors.ink,
     backgroundColor: colors.white,
   },
@@ -266,7 +286,7 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: colors.royal, borderColor: colors.royalDark },
   chipDisabled: { opacity: 0.4 },
-  chipText: { fontSize: font.body, color: colors.ink, fontWeight: '700' },
+  chipText: { fontSize: font.body, color: colors.ink, fontFamily: fonts.bold },
   chipTextOn: { color: colors.white },
   stepper: { gap: space.xs },
   stepperRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
@@ -280,12 +300,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepText: { fontSize: font.title, fontWeight: '900', color: colors.ink },
-  stepValue: { fontSize: font.title, fontWeight: '900', color: colors.ink, minWidth: 40, textAlign: 'center' },
+  stepText: { fontSize: font.title, fontFamily: fonts.black, color: colors.ink },
+  stepValue: { fontSize: font.title, fontFamily: fonts.black, color: colors.ink, minWidth: 40, textAlign: 'center' },
   toggle: { flexDirection: 'row', alignItems: 'center', minHeight: touch.parent, gap: space.md },
   notice: { borderRadius: radius.md, padding: space.md },
   link: { minHeight: 44, justifyContent: 'center' },
-  linkText: { fontSize: font.body, color: colors.royal, fontWeight: '700', textDecorationLine: 'underline' },
+  linkText: { fontSize: font.body, color: colors.royal, fontFamily: fonts.bold, textDecorationLine: 'underline' },
   lock: {
     width: 52,
     height: 52,
@@ -296,7 +316,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lockIcon: { fontSize: 24 },
+  lockIcon: { fontFamily: fonts.body, fontSize: 24 },
   fog: {
     backgroundColor: 'rgba(201, 211, 220, 0.88)',
     borderRadius: radius.lg,
@@ -304,6 +324,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: space.md,
   },
-  fogIcon: { fontSize: 34 },
-  fogText: { fontSize: font.body, fontWeight: '800', color: colors.ink, textAlign: 'center' },
+  fogIcon: { fontFamily: fonts.body, fontSize: 34 },
+  fogText: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.ink, textAlign: 'center' },
 });

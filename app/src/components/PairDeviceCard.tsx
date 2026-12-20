@@ -7,7 +7,7 @@ import { Body, Card, Notice, SectionTitle } from '@/components/ui';
 import { api, pairingExpiry } from '@/lib/api';
 import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 /** Pair a kid device: large 6-character code plus a QR that opens chorelegends://join?code=... */
 export function PairDeviceCard() {
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space.md },
   code: {
     fontSize: font.giant,
-    fontWeight: '900',
+    fontFamily: fonts.black,
     letterSpacing: 8,
     color: colors.royalDark,
     backgroundColor: colors.parchment,

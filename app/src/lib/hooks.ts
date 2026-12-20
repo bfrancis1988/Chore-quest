@@ -110,9 +110,16 @@ export function useFamily(): Live<Family | null> {
   return useDocSnapshot(fid ? () => familyRef(fid) : null, `family:${fid ?? ''}`, null);
 }
 
+/** True when the family gets Pass content: always while the Family Pass is off (config/app.familyPass). */
 export function usePremium(): boolean {
   const { data } = useFamily();
-  return isPremiumActive(data?.premium, Date.now());
+  const config = useAppConfig();
+  return !config.familyPass || isPremiumActive(data?.premium, Date.now());
+}
+
+/** Is the Family Pass on sale? Hides the Pass page and its buttons while it is off. */
+export function useFamilyPassOn(): boolean {
+  return useAppConfig().familyPass;
 }
 
 export function useTimeZone(): string {

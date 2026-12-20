@@ -17,7 +17,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { burstVector, type BattleTiming, type MoveFx } from '@/lib/battleFx';
-import { colors, font } from '@/theme/theme';
+import { colors, font, fonts } from '@/theme/theme';
 
 // ---------- particle burst ----------
 
@@ -61,7 +61,7 @@ export function DamagePop({ value, crit, tone, timing }: { value: number; crit: 
   }));
   return (
     <Animated.View pointerEvents="none" style={[styles.popWrap, style]}>
-      <Text style={[styles.pop, { color: tone === 'hit' ? colors.gold : '#FF5A5A', fontSize: crit ? font.title * 1.5 : font.title * 1.15 }]}>
+      <Text style={[styles.pop, { color: tone === 'hit' ? colors.gold : '#FF5A5A', fontFamily: fonts.body, fontSize: crit ? font.title * 1.5 : font.title * 1.15 }]}>
         -{value}
       </Text>
       {crit ? <Text style={styles.crit}>CRIT!</Text> : null}
@@ -141,17 +141,17 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 0 },
   },
-  glyph: { position: 'absolute', fontSize: 22 },
+  glyph: { position: 'absolute', fontFamily: fonts.body, fontSize: 22 },
   popWrap: { position: 'absolute', top: -6, left: 0, right: 0, alignItems: 'center' },
   pop: {
-    fontWeight: '900',
+    fontFamily: fonts.black,
     textShadowColor: 'rgba(0,0,0,0.55)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
   },
   crit: {
     fontSize: font.large,
-    fontWeight: '900',
+    fontFamily: fonts.black,
     color: colors.white,
     backgroundColor: colors.berry,
     paddingHorizontal: 10,
@@ -170,8 +170,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 20,
   },
-  bannerTitle: { color: colors.goldLight, fontWeight: '900', fontSize: font.large, letterSpacing: 1 },
-  bannerName: { color: colors.white, fontWeight: '900', fontSize: font.title },
+  bannerTitle: { color: colors.goldLight, fontFamily: fonts.black, fontSize: font.large, letterSpacing: 1 },
+  bannerName: { color: colors.white, fontFamily: fonts.black, fontSize: font.title },
   lootWrap: { width: 170, height: 170, alignItems: 'center', justifyContent: 'center' },
   rays: { position: 'absolute', width: 170, height: 170, borderRadius: 85, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
   ray: { position: 'absolute', width: 6, height: 170, borderRadius: 3, opacity: 0.45 },

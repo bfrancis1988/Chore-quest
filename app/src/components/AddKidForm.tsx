@@ -9,7 +9,7 @@ import { api } from '@/lib/api';
 import { recordError } from '@/lib/crash';
 import { friendlyError } from '@/lib/errors';
 import { CLASS_LABEL } from '@/lib/heroArt';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 const AGE_BANDS: readonly AgeBand[] = ['5-6', '7-9', '10-12'];
 const GENDERS: readonly Gender[] = ['boy', 'girl'];
@@ -83,7 +83,7 @@ export function AddKidForm({ onAdded }: { onAdded?: (mid: string) => void }) {
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: font.body, fontWeight: '700', color: colors.ink },
+  label: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
   // Five classes: wrap onto two rows on narrow phones.
   heroes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   hero: {
@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   heroOn: { borderColor: colors.royal, backgroundColor: colors.royalLight },
-  heroLabel: { fontSize: font.body, fontWeight: '700', color: colors.ink },
+  heroLabel: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
 });

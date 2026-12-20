@@ -9,7 +9,7 @@ import { recordError } from '@/lib/crash';
 import { addChores, type ChoreInput } from '@/lib/data';
 import { friendlyError } from '@/lib/errors';
 import type { Member } from '@/lib/models';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 const BANDS: readonly AgeBand[] = ['5-6', '7-9', '10-12'];
 const PRESELECT = 4;
@@ -136,8 +136,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   rowOn: { backgroundColor: colors.leafLight },
-  icon: { fontSize: 28 },
-  title: { fontSize: font.body, fontWeight: '700', color: colors.ink },
-  meta: { fontSize: font.small, color: colors.inkSoft },
-  check: { fontSize: 22 },
+  icon: { fontFamily: fonts.body, fontSize: 28 },
+  title: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
+  meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
+  check: { fontFamily: fonts.body, fontSize: 22 },
 });

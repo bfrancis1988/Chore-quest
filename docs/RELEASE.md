@@ -116,3 +116,18 @@ Family goals show up for parents with the next app build.
 Privacy policy: done Dec 14, 2026. The live Google Site has a "Family goals" paragraph under
 "1. What we collect" (goal text seen only by grown-ups; kids can be shown a progress bar with no
 words; deleted with the family's data), and its effective date is now December 14, 2026.
+
+## No Family Pass for now (Dec 20, 2026)
+
+Brad's call: no Family Pass at launch; ads pay the way. `config/app.familyPass` decides it. Missing or
+false (the default) = every family gets everything: all seas that are out, the Family Raid, unlimited
+rewards, and no Family Pass card in Settings. Set it to `true` only once the Pass is on sale in both stores
+(section 4). The server checks it in `startBattle` and `mapAction`, so deploy functions with the app update.
+
+## Storybook look (Dec 20, 2026)
+
+Brad picked the Storybook style: Fredoka for titles and buttons, Nunito for everything else (both from
+`@expo-google-fonts`, loaded in `app/_layout.tsx`), berry ribbon titles on kid screens, the painted island
+behind the kid header, a royal band on parent screens. Styles set `fontFamily` from `theme.fonts`, never
+`fontWeight`: Android drops a custom font when both are set. Mockups: "Chore Legends screen revamp: style
+options" (option A).

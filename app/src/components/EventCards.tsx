@@ -5,7 +5,7 @@ import type { GoalBar, LoopBonus, LoopCard, LoopStatus } from '@chore-legends/en
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ProgressBar } from '@/components/ProgressBar';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 export function bonusText(b: LoopBonus): string {
   const parts = [`${b.gold} Gold`];
@@ -153,16 +153,16 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   kind: {
     color: colors.white,
-    fontWeight: '800',
+    fontFamily: fonts.heavy,
     fontSize: 12,
     paddingHorizontal: space.sm,
     paddingVertical: 2,
     borderRadius: radius.sm,
     overflow: 'hidden',
   },
-  name: { flex: 1, fontSize: font.large, fontWeight: '800', color: colors.ink },
-  check: { fontSize: font.large },
-  goal: { fontSize: font.body, color: colors.ink, fontWeight: '600' },
+  name: { flex: 1, fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  check: { fontFamily: fonts.body, fontSize: font.large },
+  goal: { fontSize: font.body, color: colors.ink, fontFamily: fonts.body },
   season: {
     backgroundColor: colors.goldLight,
     borderRadius: radius.md,
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: space.xs,
   },
-  seasonTitle: { fontSize: font.body, fontWeight: '800', color: colors.ink },
+  seasonTitle: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.ink },
   boxes: { flex: 1, flexDirection: 'row', gap: space.xs },
   box: {
     width: 30,
@@ -185,8 +185,8 @@ const styles = StyleSheet.create({
   },
   boxNow: { borderColor: colors.royal, borderWidth: 3 },
   boxDone: { backgroundColor: colors.gold, borderColor: colors.goldDark },
-  boxText: { fontWeight: '800', color: colors.ink },
-  badges: { fontSize: font.body, fontWeight: '800', color: colors.ink },
-  seasonCaption: { fontSize: font.small, color: colors.inkSoft, fontWeight: '600' },
-  shelf: { fontSize: font.large },
+  boxText: { fontFamily: fonts.heavy, color: colors.ink },
+  badges: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.ink },
+  seasonCaption: { fontSize: font.small, color: colors.inkSoft, fontFamily: fonts.body },
+  shelf: { fontFamily: fonts.body, fontSize: font.large },
 });

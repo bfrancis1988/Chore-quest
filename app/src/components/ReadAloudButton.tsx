@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { readAloud } from '@/lib/speech';
-import { colors, shadow, touch } from '@/theme/theme';
+import { colors, fonts, shadow, touch } from '@/theme/theme';
 
 export interface ReadAloudButtonProps {
   /** What to say. */
@@ -25,7 +25,7 @@ export function ReadAloudButton({ text, accessibilityLabel, size = touch.kid }: 
         { width: size, height: size, borderRadius: size / 2, opacity: pressed ? 0.8 : 1 },
       ]}
     >
-      <Text style={{ fontSize: size * 0.45 }}>🔊</Text>
+      <Text style={{ fontFamily: fonts.body, fontSize: size * 0.45 }}>🔊</Text>
     </Pressable>
   );
 }

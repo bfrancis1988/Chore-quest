@@ -5,7 +5,7 @@ import { BigButton } from '@/components/BigButton';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Scene } from '@/components/Scene';
 import { Body, Title } from '@/components/ui';
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 export default function Welcome() {
   return (
@@ -44,7 +44,7 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   content: { paddingTop: space.xxl * 2, gap: space.xl },
   crest: { alignSelf: 'center' },
-  crestIcon: { fontSize: font.giant * 1.6 },
+  crestIcon: { fontFamily: fonts.body, fontSize: font.giant * 1.6 },
   tagline: {
     flexDirection: 'row',
     alignItems: 'center',

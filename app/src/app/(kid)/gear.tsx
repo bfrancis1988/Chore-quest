@@ -27,7 +27,7 @@ import { SLOT_LABEL, TIER_COLOR } from '@/lib/heroArt';
 import type { Hero, Member } from '@/lib/models';
 import { readAloud } from '@/lib/speech';
 import { gearBonusLabel, pieceLine } from '@/lib/stats';
-import { colors, font, radius, space } from '@/theme/theme';
+import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 function GearPage({ kid, hero, slot }: { kid: Member; hero: Hero | null; slot: GearSlot }) {
   const [busy, setBusy] = useState<string | null>(null);
@@ -212,13 +212,13 @@ export default function GearScreen() {
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  wallet: { fontSize: font.large, fontWeight: '900', color: colors.goldDark },
+  wallet: { fontSize: font.large, fontFamily: fonts.black, color: colors.goldDark },
   center: { alignItems: 'center', gap: space.sm },
-  name: { fontSize: font.large, fontWeight: '900', color: colors.ink, textAlign: 'center' },
-  tier: { fontSize: font.body, fontWeight: '900' },
-  bonus: { fontSize: font.body, fontWeight: '800', color: colors.leafDark },
-  best: { fontSize: font.large, fontWeight: '900', color: colors.goldDark },
-  note: { fontSize: font.body, fontWeight: '700', color: colors.inkSoft, textAlign: 'center' },
+  name: { fontSize: font.large, fontFamily: fonts.black, color: colors.ink, textAlign: 'center' },
+  tier: { fontSize: font.body, fontFamily: fonts.black },
+  bonus: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.leafDark },
+  best: { fontSize: font.large, fontFamily: fonts.black, color: colors.goldDark },
+  note: { fontSize: font.body, fontFamily: fonts.bold, color: colors.inkSoft, textAlign: 'center' },
   spare: { gap: space.md, borderRadius: radius.lg },
   spareHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   spareText: { flex: 1 },

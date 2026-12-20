@@ -13,7 +13,7 @@ import { friendlyError } from '@/lib/errors';
 import { useChores, useFid, useKids } from '@/lib/hooks';
 import type { Chore } from '@/lib/models';
 import { useSession } from '@/lib/session';
-import { colors, font, radius, space, touch } from '@/theme/theme';
+import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
 
 /** Chores: list, pause/resume, delete, and add (starter packs or custom). */
 export default function Chores() {
@@ -110,9 +110,9 @@ export default function Chores() {
 const styles = StyleSheet.create({
   paused: { opacity: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { fontSize: 34 },
-  title: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  meta: { fontSize: font.small, color: colors.inkSoft },
+  icon: { fontFamily: fonts.body, fontSize: 34 },
+  title: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
   actions: { flexDirection: 'row', gap: space.sm, justifyContent: 'flex-end' },
   action: {
     minHeight: touch.parent - 4,
@@ -123,5 +123,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.parchment,
     justifyContent: 'center',
   },
-  actionText: { fontSize: font.body, fontWeight: '700', color: colors.ink },
+  actionText: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
 });

@@ -373,6 +373,16 @@ export interface AppConfig {
   readonly event: LiveEvent | null;
   /** Daily and weekly event loops (events.json); both off unless switched on. */
   readonly eventLoops: LoopSwitches;
+  /**
+   * Family Pass on sale? Off (the default) = no Pass yet, so every family gets everything
+   * (all seas, the Family Raid, unlimited rewards) and ads pay the way. Brad's call, Dec 20, 2026.
+   */
+  readonly familyPass: boolean;
+}
+
+/** Does this family get Pass content? Everyone does while the Pass is off. */
+export function hasPassContent(config: Pick<AppConfig, 'familyPass'>, p: Premium, nowMs: number): boolean {
+  return !config.familyPass || premiumActive(p, nowMs);
 }
 
 export function parseAppConfig(data: Data): AppConfig {
@@ -384,6 +394,7 @@ export function parseAppConfig(data: Data): AppConfig {
     currentChapter: typeof c === 'number' && Number.isInteger(c) ? Math.min(max, Math.max(1, c)) : max,
     event: parseLiveEvent(data['event']),
     eventLoops: parseLoopSwitches(data['eventLoops']),
+    familyPass: data['familyPass'] === true,
   };
 }
 

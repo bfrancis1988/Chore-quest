@@ -15,7 +15,7 @@ import { useFid, useHeroes, useKids, usePremium, useRedemptions, useRewards } fr
 import { REWARD_KINDS, type RewardKind } from '@/lib/models';
 import { pinForCallable } from '@/lib/policy';
 import { useSession } from '@/lib/session';
-import { colors, font, radius, space, touch } from '@/theme/theme';
+import { colors, font, fonts, radius, space, touch } from '@/theme/theme';
 import { isPurchasesAvailable } from '@/lib/purchases';
 
 const KIND_LABEL: Record<RewardKind, string> = {
@@ -229,9 +229,9 @@ export default function Rewards() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { fontSize: 30 },
-  title: { fontSize: font.large, fontWeight: '800', color: colors.ink },
-  meta: { fontSize: font.small, color: colors.inkSoft },
+  icon: { fontFamily: fonts.body, fontSize: 30 },
+  title: { fontSize: font.large, fontFamily: fonts.heavy, color: colors.ink },
+  meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
   small: {
     minHeight: touch.parent,
     paddingHorizontal: space.md,
@@ -241,5 +241,5 @@ const styles = StyleSheet.create({
   },
   no: { backgroundColor: colors.white, borderColor: colors.parchmentEdge },
   yes: { backgroundColor: colors.leaf, borderColor: colors.leafDark },
-  smallText: { fontSize: font.body, fontWeight: '800', color: colors.ink },
+  smallText: { fontSize: font.body, fontFamily: fonts.heavy, color: colors.ink },
 });

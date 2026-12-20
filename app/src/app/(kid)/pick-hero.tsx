@@ -8,7 +8,7 @@ import { Scene } from '@/components/Scene';
 import { Body, LockButton, Title } from '@/components/ui';
 import { useHeroes, useKids } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
-import { colors, font, radius, shadow, space } from '@/theme/theme';
+import { colors, font, fonts, radius, shadow, space } from '@/theme/theme';
 
 /** "Who's playing?" Tap your hero's face. */
 export default function PickHero() {
@@ -68,5 +68,5 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: colors.gold,
   },
-  name: { fontSize: font.title, fontWeight: '900', color: colors.royalDark },
+  name: { fontSize: font.title, fontFamily: fonts.black, color: colors.royalDark },
 });

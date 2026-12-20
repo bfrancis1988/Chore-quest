@@ -8,7 +8,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { ReadAloudButton } from '@/components/ReadAloudButton';
 import { Card, Title } from '@/components/ui';
 import type { Hero } from '@/lib/models';
-import { colors, font, space } from '@/theme/theme';
+import { colors, font, fonts, space } from '@/theme/theme';
 
 function nextStage(stage: PetStage): PetStage | null {
   return stage === 0 ? 1 : stage === 1 ? 2 : stage === 2 ? 3 : null;
@@ -67,8 +67,8 @@ export default function Pet() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'stretch', gap: space.md },
-  pet: { fontSize: 120, textAlign: 'center' },
-  name: { fontSize: font.hero, fontWeight: '900', color: colors.royalDark, textAlign: 'center' },
-  note: { fontSize: font.large, fontWeight: '700', color: colors.ink, textAlign: 'center' },
-  small: { fontSize: font.body, color: colors.inkSoft, textAlign: 'center' },
+  pet: { fontFamily: fonts.body, fontSize: 120, textAlign: 'center' },
+  name: { fontSize: font.hero, fontFamily: fonts.black, color: colors.royalDark, textAlign: 'center' },
+  note: { fontSize: font.large, fontFamily: fonts.bold, color: colors.ink, textAlign: 'center' },
+  small: { fontFamily: fonts.body, fontSize: font.body, color: colors.inkSoft, textAlign: 'center' },
 });

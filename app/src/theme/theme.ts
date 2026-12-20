@@ -1,10 +1,13 @@
-// Chore Legends look: bright cartoon fantasy. Parchment, royal blue, gold, leaf green,
-// sky and hills. Big rounded touch targets for kids (min 64pt in kid mode).
+// Chore Legends look ("Storybook", picked by Brad Dec 20, 2026): warm parchment, gold frames,
+// royal blue, berry ribbons and the painted island art up front. Fredoka for titles and buttons,
+// Nunito for everything else. Big rounded touch targets for kids (min 64pt in kid mode).
 
 export const colors = {
   parchment: '#FFF4D6',
   parchmentDeep: '#F3DFA8',
   parchmentEdge: '#C9A25E',
+  /** Page ground behind parchment cards. */
+  page: '#F6E7C1',
   royal: '#2747A8',
   royalDark: '#1A3178',
   royalLight: '#DCE5FF',
@@ -22,9 +25,23 @@ export const colors = {
   inkSoft: '#6B5434',
   white: '#FFFFFF',
   berry: '#C2416B',
+  berryDark: '#8E2A4C',
   fog: '#C9D3DC',
   fogDark: '#8C99A6',
   shadow: 'rgba(59, 42, 20, 0.18)',
+} as const;
+
+/**
+ * Font families, loaded in app/_layout.tsx. Custom families carry their own weight, so styles set
+ * fontFamily and never fontWeight (Android falls back to the system font when both are set).
+ */
+export const fonts = {
+  display: 'Fredoka_700Bold',
+  displaySemi: 'Fredoka_600SemiBold',
+  body: 'Nunito_600SemiBold',
+  bold: 'Nunito_700Bold',
+  heavy: 'Nunito_800ExtraBold',
+  black: 'Nunito_900Black',
 } as const;
 
 export const radius = {
@@ -74,5 +91,5 @@ export const tones: Record<ButtonTone, { bg: string; edge: string; text: string 
   royal: { bg: colors.royal, edge: colors.royalDark, text: colors.white },
   leaf: { bg: colors.leaf, edge: colors.leafDark, text: colors.white },
   parchment: { bg: colors.parchment, edge: colors.parchmentEdge, text: colors.ink },
-  berry: { bg: colors.berry, edge: '#8E2A4C', text: colors.white },
+  berry: { bg: colors.berry, edge: colors.berryDark, text: colors.white },
 };
