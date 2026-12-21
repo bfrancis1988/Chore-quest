@@ -1,5 +1,6 @@
 import { GEAR_SLOTS, PET_STAGE_NAMES, gearName, levelForXp, petEmoji } from '@chore-legends/engine';
 
+import { BigButton } from '@/components/BigButton';
 import { GearIcon } from '@/components/GearIcon';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -69,6 +70,7 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
 
       <Title kid>My Gear</Title>
       <Text style={styles.note}>Tap a slot to level it up, combine 3 spares into a better one, or shop.</Text>
+      <BigButton label="Gear Shop" icon="🏪" tone="gold" accessibilityHint="See every piece of gear and what it costs" onPress={() => router.push('/shop')} />
       <View style={styles.grid}>
         {GEAR_SLOTS.map((slot) => {
           const piece = hero.gear[slot];

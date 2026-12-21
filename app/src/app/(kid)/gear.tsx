@@ -192,6 +192,12 @@ function GearPage({ kid, hero, slot }: { kid: Member; hero: Hero | null; slot: G
           </Text>
         )}
       </Card>
+      <BigButton
+        label="See all gear in the shop"
+        icon="🏪"
+        tone="royal"
+        onPress={() => router.push({ pathname: '/shop', params: { slot } })}
+      />
     </>
   );
 }
