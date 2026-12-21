@@ -244,6 +244,8 @@ export const api = {
   makeGrownUpHero: callable<MakeGrownUpHeroInput, MakeGrownUpHeroOutput>('makeGrownUpHero'),
   updateKid: callable<UpdateKidInput, OkOutput>('updateKid'),
   removeKid: callable<RemoveKidInput, OkOutput>('removeKid'),
+  /** Same input as removeKid: the other grown-up's member id and their typed nickname. */
+  removeGrownUp: callable<RemoveKidInput, OkOutput>('removeGrownUp'),
   createGrownUpInvite: callable<Record<string, never>, CreatePairingCodeOutput>('createGrownUpInvite'),
   redeemGrownUpInvite: callable<RedeemGrownUpInviteInput, RedeemPairingCodeOutput>('redeemGrownUpInvite'),
   createPairingCode: callable<Record<string, never>, CreatePairingCodeOutput>('createPairingCode'),

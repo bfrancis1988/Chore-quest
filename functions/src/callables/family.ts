@@ -1,5 +1,5 @@
 // Family setup and membership: createFamily, addKid, updateKid, createPairingCode, redeemPairingCode,
-// verifyPin, setPin, claimLegacy, deleteFamily, removeKid, createGrownUpInvite, redeemGrownUpInvite.
+// verifyPin, setPin, claimLegacy, deleteFamily, removeKid, createGrownUpInvite, redeemGrownUpInvite, removeGrownUp.
 import { isoWeekId, raidTarget } from '@chore-legends/engine';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
@@ -317,6 +317,35 @@ export const deleteFamily = onCall({ region: REGION }, async (req) => {
   return { deleted: true, refreshToken: true };
 });
 
+/** Delete everything that is only this member's and take them off chores and family goals. */
+async function deleteMemberData(fid: string, mid: string): Promise<void> {
+  const memberRef = subDoc(fid, 'members', mid);
+  const writer = db().bulkWriter();
+  for (const sub of ['completions', 'redemptions', 'battles', 'ledger'] as const) {
+    const docs = await subCol(fid, sub).where('memberId', '==', mid).get();
+    for (const d of docs.docs) void writer.delete(d.ref);
+  }
+  for (const ref of await subCol(fid, 'mastery').listDocuments()) {
+    if (ref.id.endsWith(`_${mid}`)) void writer.delete(ref);
+  }
+  const chores = await subCol(fid, 'chores').where('assignees', 'array-contains', mid).get();
+  for (const d of chores.docs) void writer.update(d.ref, { assignees: FieldValue.arrayRemove(mid) });
+  const goals = await subCol(fid, 'familyGoals').where('memberIds', 'array-contains', mid).get();
+  for (const d of goals.docs) {
+    const others = (d.get('memberIds') as unknown[] | undefined ?? []).filter((x) => x !== mid);
+    if (others.length > 0) {
+      void writer.update(d.ref, { memberIds: FieldValue.arrayRemove(mid) });
+    } else {
+      // A goal that was only for this member goes too.
+      void writer.delete(d.ref);
+      void writer.delete(subDoc(fid, 'goalBars', d.id));
+    }
+  }
+  for (const sub of ['heroes', 'maps', 'eventProgress'] as const) void writer.delete(subDoc(fid, sub, mid));
+  void writer.delete(memberRef);
+  await writer.close();
+}
+
 /**
  * removeKid { memberId, confirm } -> { ok } (Dec 21, 2026). A grown-up removes a kid and everything
  * that is only theirs: profile, hero, map, event progress, mastery, quests done, reward requests,
@@ -336,31 +365,7 @@ export const removeKid = onCall({ region: REGION }, async (req) => {
     throw new HttpsError('failed-precondition', "type the kid's name to confirm", { reason: 'confirm-mismatch' });
   }
 
-  const mid = input.memberId;
-  const writer = db().bulkWriter();
-  for (const sub of ['completions', 'redemptions', 'battles', 'ledger'] as const) {
-    const docs = await subCol(fid, sub).where('memberId', '==', mid).get();
-    for (const d of docs.docs) void writer.delete(d.ref);
-  }
-  for (const ref of await subCol(fid, 'mastery').listDocuments()) {
-    if (ref.id.endsWith(`_${mid}`)) void writer.delete(ref);
-  }
-  const chores = await subCol(fid, 'chores').where('assignees', 'array-contains', mid).get();
-  for (const d of chores.docs) void writer.update(d.ref, { assignees: FieldValue.arrayRemove(mid) });
-  const goals = await subCol(fid, 'familyGoals').where('memberIds', 'array-contains', mid).get();
-  for (const d of goals.docs) {
-    const others = (d.get('memberIds') as unknown[] | undefined ?? []).filter((x) => x !== mid);
-    if (others.length > 0) {
-      void writer.update(d.ref, { memberIds: FieldValue.arrayRemove(mid) });
-    } else {
-      // A goal that was only for this kid goes too.
-      void writer.delete(d.ref);
-      void writer.delete(subDoc(fid, 'goalBars', d.id));
-    }
-  }
-  for (const sub of ['heroes', 'maps', 'eventProgress'] as const) void writer.delete(subDoc(fid, sub, mid));
-  void writer.delete(memberRef);
-  await writer.close();
+  await deleteMemberData(fid, input.memberId);
 
   await syncRaidNow(fid);
   await touchFamily(fid);
@@ -430,4 +435,42 @@ export const redeemGrownUpInvite = onCall({ region: REGION }, async (req) => {
   await adminAuth().setCustomUserClaims(caller.uid, { fid: result.fid, role: 'parent', mid: caller.uid });
   await touchFamily(result.fid);
   return { ...result, refreshToken: true };
+});
+
+/**
+ * removeGrownUp { memberId, confirm } -> { ok } (Dec 21, 2026). A grown-up takes another grown-up out of
+ * the family: their parent access ends (claims cleared, sign-ins revoked; a token already issued lasts up to an hour) and their hero, if
+ * they made one, is deleted like a removed kid's. Nobody can remove themselves, so a family always
+ * keeps at least one grown-up. The grown-up types the other's nickname to confirm.
+ */
+export const removeGrownUp = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const input = parseRemoveKid(req.data);
+  const fid = caller.fid;
+  if (input.memberId === caller.uid) {
+    throw new HttpsError('failed-precondition', 'you cannot remove yourself', { reason: 'self' });
+  }
+  const snap = await subDoc(fid, 'members', input.memberId).get();
+  if (!snap.exists) throw new HttpsError('not-found', 'grown-up not found', { reason: 'no-member' });
+  const m = parseMember(asData(snap.data()));
+  if (m.role !== 'parent') throw new HttpsError('failed-precondition', 'member is not a grown-up', { reason: 'not-a-parent' });
+  if (!confirmMatches(input.confirm, m.nickname)) {
+    throw new HttpsError('failed-precondition', "type the grown-up's name to confirm", { reason: 'confirm-mismatch' });
+  }
+
+  await familyRef(fid).update({ parentUids: FieldValue.arrayRemove(input.memberId) });
+  await deleteMemberData(fid, input.memberId);
+  try {
+    const user = await adminAuth().getUser(input.memberId);
+    const claims = parseClaims(user.customClaims ?? {});
+    if (claims?.fid === fid) {
+      await adminAuth().setCustomUserClaims(input.memberId, null);
+      await adminAuth().revokeRefreshTokens(input.memberId);
+    }
+  } catch (err) {
+    if (!(typeof err === 'object' && err !== null && 'code' in err && err.code === 'auth/user-not-found')) throw err;
+  }
+  await syncRaidNow(fid);
+  await touchFamily(fid);
+  return { ok: true };
 });

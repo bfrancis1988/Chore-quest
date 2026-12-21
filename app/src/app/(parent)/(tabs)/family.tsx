@@ -23,6 +23,7 @@ import { colors, font, fonts, space } from '@/theme/theme';
 import { EmptyState } from '@/components/EmptyState';
 import { GrownUpHeroCard } from '@/components/GrownUpHeroCard';
 import { InviteGrownUpCard } from '@/components/InviteGrownUpCard';
+import { GrownUpsCard } from '@/components/GrownUpsCard';
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -145,6 +146,7 @@ export default function Family() {
       {canEdit ? (
         <>
           <AddKidForm />
+          <GrownUpsCard members={members.data} myId={uid} />
           <InviteGrownUpCard />
           <PairDeviceCard />
           <Card>
