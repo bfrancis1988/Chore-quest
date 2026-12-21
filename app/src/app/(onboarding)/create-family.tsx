@@ -57,6 +57,13 @@ export default function CreateFamily() {
   return (
     <Scene>
       <StoryHeader title="Create your family" subtitle="About 5 minutes to set up. After that, about 1 minute a day." />
+      <BigButton
+        label="I have an invite code"
+        icon="👪"
+        tone="gold"
+        accessibilityHint="Join a family another grown-up already made"
+        onPress={() => router.push('/join-grown-up')}
+      />
       {error ? <Notice tone="warn">{error}</Notice> : null}
       <Card>
         <Field label="Family name" value={familyName} onChangeText={setFamilyName} placeholder="The Rivera Family" maxLength={40} />

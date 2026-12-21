@@ -22,6 +22,7 @@ import { useSession } from '@/lib/session';
 import { colors, font, fonts, space } from '@/theme/theme';
 import { EmptyState } from '@/components/EmptyState';
 import { GrownUpHeroCard } from '@/components/GrownUpHeroCard';
+import { InviteGrownUpCard } from '@/components/InviteGrownUpCard';
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
@@ -144,6 +145,7 @@ export default function Family() {
       {canEdit ? (
         <>
           <AddKidForm />
+          <InviteGrownUpCard />
           <PairDeviceCard />
           <Card>
             <SectionTitle>Played Chore Legends 1.x?</SectionTitle>

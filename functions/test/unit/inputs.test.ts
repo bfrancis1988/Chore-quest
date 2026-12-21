@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   confirmMatches,
   parseRemoveKid,
+  parseRedeemGrownUpInvite,
   parseAddKid,
   parseGearAction,
   parseCreateFamily,
@@ -160,5 +161,13 @@ describe('parseRemoveKid', () => {
     expect(parseRemoveKid({ memberId: 'kid1', confirm: 'Mia' })).toEqual({ memberId: 'kid1', confirm: 'Mia' });
     expect(() => parseRemoveKid({ memberId: 'kid1' })).toThrow();
     expect(() => parseRemoveKid({ confirm: 'Mia' })).toThrow();
+  });
+});
+
+describe('parseRedeemGrownUpInvite', () => {
+  it('normalizes the code and needs a nickname', () => {
+    expect(parseRedeemGrownUpInvite({ code: 'abc-234', nickname: 'Mom' })).toEqual({ code: 'ABC234', nickname: 'Mom' });
+    expect(() => parseRedeemGrownUpInvite({ code: 'ABC234' })).toThrow();
+    expect(() => parseRedeemGrownUpInvite({ code: 'nope', nickname: 'Mom' })).toThrow();
   });
 });

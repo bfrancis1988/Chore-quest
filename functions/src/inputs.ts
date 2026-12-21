@@ -140,6 +140,18 @@ export function parseRedeemPairingCode(data: unknown): CodeInput {
   return { code };
 }
 
+export interface GrownUpInviteInput {
+  readonly code: string;
+  readonly nickname: string;
+}
+
+/** redeemGrownUpInvite { code, nickname }: same code format as device pairing. */
+export function parseRedeemGrownUpInvite(data: unknown): GrownUpInviteInput {
+  const o = asObject(data);
+  const { code } = parseRedeemPairingCode({ code: o['code'] });
+  return { code, nickname: reqString(o, 'nickname', NICKNAME_OPTS) };
+}
+
 export interface PinInput {
   readonly pin: string;
 }

@@ -1,5 +1,5 @@
 // Family setup and membership: createFamily, addKid, updateKid, createPairingCode, redeemPairingCode,
-// verifyPin, setPin, claimLegacy, deleteFamily, removeKid.
+// verifyPin, setPin, claimLegacy, deleteFamily, removeKid, createGrownUpInvite, redeemGrownUpInvite.
 import { isoWeekId, raidTarget } from '@chore-legends/engine';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
@@ -15,6 +15,7 @@ import {
   parseMakeGrownUpHero,
   parseCreateFamily,
   parseDeleteFamily,
+  parseRedeemGrownUpInvite,
   parseRedeemPairingCode,
   parseRemoveKid,
   parseSetPin,
@@ -41,6 +42,8 @@ import {
 } from '../store';
 
 export const PAIRING_TTL_MS = 10 * 60 * 1000;
+/** A grown-up invite lasts a day: the other grown-up may need time to install the app and sign in. */
+export const GROWN_UP_INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 
 async function syncRaidNow(fid: string): Promise<void> {
   const [family, config] = await Promise.all([loadFamily(fid), loadAppConfig()]);
@@ -224,6 +227,8 @@ export const redeemPairingCode = onCall({ region: REGION }, async (req) => {
     const fid = str(d['fid']);
     const expiresAt = millis(d['expiresAt']) ?? 0;
     const usedBy = d['usedBy'];
+    // A grown-up invite never pairs a kid device (it would hand a tablet parent rights otherwise).
+    if (d['kind'] === 'grown-up') throw new HttpsError('not-found', 'pairing code not found', { reason: 'bad-code' });
     if (expiresAt <= Date.now()) throw new HttpsError('failed-precondition', 'pairing code expired', { reason: 'code-expired' });
     if (typeof usedBy === 'string' && usedBy !== caller.uid) throw new HttpsError('failed-precondition', 'pairing code already used', { reason: 'code-used' });
     const famSnap = await tx.get(familyRef(fid));
@@ -360,4 +365,69 @@ export const removeKid = onCall({ region: REGION }, async (req) => {
   await syncRaidNow(fid);
   await touchFamily(fid);
   return { ok: true };
+});
+
+/** createGrownUpInvite {} -> { code, expiresAt } : a one-time code that makes another grown-up a parent (Dec 21, 2026). */
+export const createGrownUpInvite = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  await loadFamily(caller.fid);
+  const expiresAt = Date.now() + GROWN_UP_INVITE_TTL_MS;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = newPairingCode();
+    try {
+      await db().collection('pairingCodes').doc(code).create({
+        fid: caller.fid,
+        kind: 'grown-up',
+        createdBy: caller.uid,
+        createdAt: FieldValue.serverTimestamp(),
+        expiresAt: Timestamp.fromMillis(expiresAt),
+        usedBy: null,
+      });
+      await touchFamily(caller.fid);
+      return { code, expiresAt };
+    } catch (err) {
+      if (!isAlreadyExists(err)) throw err;
+    }
+  }
+  throw new HttpsError('resource-exhausted', 'could not create an invite code, try again');
+});
+
+/**
+ * redeemGrownUpInvite { code, nickname } -> { fid, familyName, refreshToken: true }. The caller signed in
+ * with their own Google, Apple or email account and has no family yet; they join as a parent with the
+ * same rights as the grown-up who invited them. The family PIN stays the same.
+ */
+export const redeemGrownUpInvite = onCall({ region: REGION }, async (req) => {
+  const caller = requireSignedIn(req);
+  if (signInProvider(caller.token) === 'anonymous') {
+    throw new HttpsError('permission-denied', 'grown-ups sign in with Google, Apple or email first', { reason: 'parent-sign-in-required' });
+  }
+  const input = parseRedeemGrownUpInvite(req.data);
+  const user = await adminAuth().getUser(caller.uid);
+  const existing = parseClaims(user.customClaims ?? {});
+  if (existing) {
+    const snap = await familyRef(existing.fid).get();
+    if (snap.exists) throw new HttpsError('failed-precondition', 'you already belong to a family', { reason: 'already-in-family', fid: existing.fid });
+  }
+
+  const result = await db().runTransaction(async (tx) => {
+    const codeRef = db().collection('pairingCodes').doc(input.code);
+    const snap = await tx.get(codeRef);
+    if (!snap.exists) throw new HttpsError('not-found', 'invite code not found', { reason: 'bad-code' });
+    const d = asData(snap.data());
+    if (d['kind'] !== 'grown-up') throw new HttpsError('not-found', 'invite code not found', { reason: 'bad-code' });
+    const fid = str(d['fid']);
+    if ((millis(d['expiresAt']) ?? 0) <= Date.now()) throw new HttpsError('failed-precondition', 'invite code expired', { reason: 'code-expired' });
+    const usedBy = d['usedBy'];
+    if (typeof usedBy === 'string' && usedBy !== caller.uid) throw new HttpsError('failed-precondition', 'invite code already used', { reason: 'code-used' });
+    const famSnap = await tx.get(familyRef(fid));
+    if (!famSnap.exists) throw new HttpsError('not-found', 'family not found', { reason: 'no-family' });
+    tx.update(codeRef, { usedBy: caller.uid, usedAt: FieldValue.serverTimestamp() });
+    tx.update(familyRef(fid), { parentUids: FieldValue.arrayUnion(caller.uid) });
+    tx.set(subDoc(fid, 'members', caller.uid), { role: 'parent', nickname: input.nickname, createdAt: FieldValue.serverTimestamp() });
+    return { fid, familyName: parseFamily(asData(famSnap.data())).name };
+  });
+  await adminAuth().setCustomUserClaims(caller.uid, { fid: result.fid, role: 'parent', mid: caller.uid });
+  await touchFamily(result.fid);
+  return { ...result, refreshToken: true };
 });

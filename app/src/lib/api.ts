@@ -68,6 +68,11 @@ export interface RemoveKidInput {
   readonly confirm: string;
 }
 
+export interface RedeemGrownUpInviteInput {
+  readonly code: string;
+  readonly nickname: string;
+}
+
 export interface MakeGrownUpHeroInput {
   readonly heroClass: PlayableHeroClass;
   readonly gender: Gender;
@@ -239,6 +244,8 @@ export const api = {
   makeGrownUpHero: callable<MakeGrownUpHeroInput, MakeGrownUpHeroOutput>('makeGrownUpHero'),
   updateKid: callable<UpdateKidInput, OkOutput>('updateKid'),
   removeKid: callable<RemoveKidInput, OkOutput>('removeKid'),
+  createGrownUpInvite: callable<Record<string, never>, CreatePairingCodeOutput>('createGrownUpInvite'),
+  redeemGrownUpInvite: callable<RedeemGrownUpInviteInput, RedeemPairingCodeOutput>('redeemGrownUpInvite'),
   createPairingCode: callable<Record<string, never>, CreatePairingCodeOutput>('createPairingCode'),
   redeemPairingCode: callable<RedeemPairingCodeInput, RedeemPairingCodeOutput>('redeemPairingCode'),
   verifyPin: callable<VerifyPinInput, VerifyPinOutput>('verifyPin'),
