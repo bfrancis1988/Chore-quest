@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { PACKAGE_TYPE, type PurchasesOffering, type PurchasesPackage } from 'react-native-purchases';
+import { PACKAGE_TYPE, type PurchasesOffering, type PurchasesPackage } from '@/lib/purchases';
 
 import { BigButton } from '@/components/BigButton';
 import { Scene } from '@/components/Scene';
