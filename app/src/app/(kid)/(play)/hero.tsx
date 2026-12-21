@@ -28,7 +28,7 @@ function HeroPage({ kid, hero }: { kid: Member; hero: Hero | null }) {
   return (
     <>
       <Card style={styles.center}>
-        <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={hero.level} size={200} accessibilityLabel={heroName} />
+        <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} grownUp={kid.role === 'parent'} level={hero.level} size={200} accessibilityLabel={heroName} />
         <Title kid>{heroName}</Title>
         <Text style={styles.level}>Level {hero.level}</Text>
         <View style={styles.stretch}>

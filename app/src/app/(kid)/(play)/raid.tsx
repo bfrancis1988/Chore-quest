@@ -79,7 +79,7 @@ function RaidPage() {
         const cap = r.caps[k.id] ?? 0;
         return (
           <Card key={k.id} style={styles.row}>
-            <HeroAvatar heroClass={k.heroClass} gender={k.gender} size={56} accessibilityLabel={`${k.nickname}'s hero`} />
+            <HeroAvatar heroClass={k.heroClass} gender={k.gender} grownUp={k.role === 'parent'} size={56} accessibilityLabel={`${k.nickname}'s hero`} />
             <View style={{ flex: 1, gap: space.xs }}>
               <Text style={styles.kid}>{k.nickname}</Text>
               <ProgressBar

@@ -14,7 +14,7 @@ import { colors, font, fonts, radius, space } from '@/theme/theme';
 
 /**
  * "Be a hero too" (Brad, Dec 20, 2026): a grown-up makes a hero of their own and plays alongside the
- * kids, with their own goals finished by Done. Grown-up art is coming; until then they use the kid art.
+ * kids, with their own goals finished by Done. They have their own grown-up art (grownUpArt.ts).
  */
 export function GrownUpHeroCard({ me }: { me: Member | null }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +48,7 @@ export function GrownUpHeroCard({ me }: { me: Member | null }) {
       {error ? <Notice tone="warn">{error}</Notice> : null}
       {isHero && !open ? (
         <View style={styles.me}>
-          <HeroAvatar heroClass={me.heroClass} gender={me.gender} size={72} accessibilityLabel={`${me.nickname}'s hero`} />
+          <HeroAvatar heroClass={me.heroClass} gender={me.gender} grownUp size={72} accessibilityLabel={`${me.nickname}'s hero`} />
           <Body style={{ flex: 1 }}>Play next to your kids: tap Kid mode and pick your hero. Add goals for yourself under Chores, "Who?".</Body>
         </View>
       ) : null}
@@ -67,7 +67,7 @@ export function GrownUpHeroCard({ me }: { me: Member | null }) {
                 onPress={() => setHeroClass(c)}
                 style={[styles.hero, heroClass === c && styles.heroOn]}
               >
-                <HeroAvatar heroClass={c} gender={gender} size={64} accessibilityLabel={CLASS_LABEL[c]} />
+                <HeroAvatar heroClass={c} gender={gender} grownUp size={64} accessibilityLabel={CLASS_LABEL[c]} />
                 <Text style={styles.heroLabel}>{CLASS_LABEL[c]}</Text>
               </Pressable>
             ))}
@@ -77,7 +77,7 @@ export function GrownUpHeroCard({ me }: { me: Member | null }) {
               <Chip key={g} label={g === 'boy' ? 'Dad look' : 'Mom look'} selected={gender === g} onPress={() => setGender(g)} />
             ))}
           </ChipRow>
-          <Body style={styles.note}>Grown-up hero art is on the way. For now your hero uses the same pictures as the kids.</Body>
+          <Body style={styles.note}>Your hero's gear gets fancier at level 10 and level 20.</Body>
           <BigButton label={isHero ? 'Save my look' : 'Make my hero'} icon="🛡️" tone="leaf" busy={busy} disabled={busy} onPress={save} />
           <BigButton label="Cancel" tone="parchment" onPress={() => setOpen(false)} />
         </>

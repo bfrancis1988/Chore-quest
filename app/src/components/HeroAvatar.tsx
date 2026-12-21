@@ -10,14 +10,16 @@ export interface HeroAvatarProps {
   readonly level?: number;
   readonly size?: number;
   readonly accessibilityLabel?: string;
+  /** A parent who plays: shows the grown-up art. */
+  readonly grownUp?: boolean;
 }
 
 /**
  * Hero picture: the class portrait for the hero's level stage (assets/heroes, wired in heroArt.ts;
  * emoji face if a portrait is missing). Gear is never drawn on the hero: it lives on the stats page.
  */
-export function HeroAvatar({ heroClass, gender, level = 1, size = 120, accessibilityLabel }: HeroAvatarProps) {
-  const image = heroImage(heroClass, gender, level);
+export function HeroAvatar({ heroClass, gender, level = 1, size = 120, accessibilityLabel, grownUp = false }: HeroAvatarProps) {
+  const image = heroImage(heroClass, gender, level, grownUp);
   return (
     <View
       accessible

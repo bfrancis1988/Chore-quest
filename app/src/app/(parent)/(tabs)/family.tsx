@@ -44,7 +44,7 @@ function KidCard({ kid, level, canEdit, onError }: { kid: Member; level: number;
   return (
     <Card>
       <View style={styles.row}>
-        <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={level} size={64} accessibilityLabel={`${kid.nickname}'s hero`} />
+        <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} grownUp={kid.role === 'parent'} level={level} size={64} accessibilityLabel={`${kid.nickname}'s hero`} />
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{kid.nickname}</Text>
           <Text style={styles.meta}>

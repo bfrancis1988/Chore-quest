@@ -5,6 +5,8 @@
 import type { Gender, GearSlot, GearTier, HeroClass } from '@chore-legends/engine';
 import type { ImageSourcePropType } from 'react-native';
 
+import { GROWN_UP_IMAGES } from './grownUpArt';
+
 export type HeroArtKey = `${HeroClass}_${Gender}_${number}`;
 
 export const HERO_IMAGES: Partial<Record<HeroArtKey, ImageSourcePropType>> = {
@@ -47,8 +49,10 @@ export function heroArtStage(level: number): number {
   return 0;
 }
 
-export function heroImage(heroClass: HeroClass, gender: Gender, level: number): ImageSourcePropType | undefined {
-  return HERO_IMAGES[`${heroClass}_${gender}_${heroArtStage(level)}`];
+/** The portrait for a hero; grown-ups (parents who play) get the grown-up art, falling back to the kid art. */
+export function heroImage(heroClass: HeroClass, gender: Gender, level: number, grownUp = false): ImageSourcePropType | undefined {
+  const key: HeroArtKey = `${heroClass}_${gender}_${heroArtStage(level)}`;
+  return (grownUp ? GROWN_UP_IMAGES[key] : undefined) ?? HERO_IMAGES[key];
 }
 
 const FACE: Record<HeroClass, Record<Gender, string>> = {

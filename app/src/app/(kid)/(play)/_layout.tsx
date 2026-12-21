@@ -33,7 +33,7 @@ function BigTabIcon({ icon, focused }: { icon: string; focused: boolean }) {
 // Tab order below: Quests 0, Hero 1, Adventure 2, Raid 3, Pet 4. No voice (off, Dec 20), so a
 // grown-up can read these out to kids who can't read yet.
 function kidSteps(kid: Member): readonly TourStep[] {
-  const hero = <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} size={96} accessibilityLabel={`${kid.nickname}'s hero`} />;
+  const hero = <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} grownUp={kid.role === 'parent'} size={96} accessibilityLabel={`${kid.nickname}'s hero`} />;
   return [
     { art: hero, title: `Hi, ${kid.nickname}!`, body: "I'm your hero. Every quest you do at home makes me stronger." },
     kid.role === 'parent'

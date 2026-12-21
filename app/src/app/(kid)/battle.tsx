@@ -220,7 +220,7 @@ function Battle({ active }: { active: ActiveBattle }) {
   const heroMax = state.heroStats.maxHp;
   const sprite = monsterSprite(active.monster.id);
   const portrait = monsterPortrait(active.monster.id);
-  const hSprite = kid ? heroSprite(kid.heroClass, kid.gender, active.hero.level) : undefined;
+  const hSprite = kid ? heroSprite(kid.heroClass, kid.gender, active.hero.level, kid.role === 'parent') : undefined;
 
   const overlay = (target: Target) => (
     <>
@@ -275,7 +275,7 @@ function Battle({ active }: { active: ActiveBattle }) {
           side="hero"
           size={150}
           sprite={hSprite}
-          fallback={kid ? <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={active.hero.level} size={116} /> : undefined}
+          fallback={kid ? <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} grownUp={kid.role === 'parent'} level={active.hero.level} size={116} /> : undefined}
           emoji="🛡️"
           attackTick={ticks.heroAtk}
           hitTick={ticks.heroHit}

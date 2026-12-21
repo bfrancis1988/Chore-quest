@@ -4,7 +4,8 @@
 import { STORY, type Gender, type HeroClass } from '@chore-legends/engine';
 import type { ImageSourcePropType } from 'react-native';
 
-import { heroArtStage } from './heroArt';
+import { GROWN_UP_SPRITES } from './grownUpArt';
+import { heroArtStage, type HeroArtKey } from './heroArt';
 import { HERO_SPRITES } from './heroSprites';
 import { BOSS_SPRITES, MINI_BOSS_SPRITES, MONSTER_SPRITES } from './monsterArt';
 
@@ -29,6 +30,7 @@ export function islandOfMonster(id: string): string | null {
   return STORY.islands.find((i) => id.startsWith(`map-${i.id}-`))?.id ?? null;
 }
 
-export function heroSprite(heroClass: HeroClass, gender: Gender, level: number): ImageSourcePropType | undefined {
-  return HERO_SPRITES[`${heroClass}_${gender}_${heroArtStage(level)}`];
+export function heroSprite(heroClass: HeroClass, gender: Gender, level: number, grownUp = false): ImageSourcePropType | undefined {
+  const key: HeroArtKey = `${heroClass}_${gender}_${heroArtStage(level)}`;
+  return (grownUp ? GROWN_UP_SPRITES[key] : undefined) ?? HERO_SPRITES[key];
 }

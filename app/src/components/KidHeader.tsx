@@ -34,7 +34,7 @@ export function KidHeader({ kid, hero }: { kid: Member; hero: Hero | null }) {
           style={styles.who}
         >
           <View style={styles.ring}>
-            <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} level={level} size={60} accessibilityLabel={`${kid.nickname}'s hero`} />
+            <HeroAvatar heroClass={kid.heroClass} gender={kid.gender} grownUp={kid.role === 'parent'} level={level} size={60} accessibilityLabel={`${kid.nickname}'s hero`} />
           </View>
           <View style={styles.nameCol}>
             <Text style={styles.name} numberOfLines={1}>
