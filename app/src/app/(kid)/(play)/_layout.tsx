@@ -51,9 +51,14 @@ function kidSteps(kid: Member): readonly TourStep[] {
 /** Kid tabs with big icons: Quests, Hero, Adventure, Raid, Pet. */
 export default function PlayLayout() {
   const selectedKidId = useSession((s) => s.selectedKidId);
+  const grownUpPicked = useSession((s) => s.grownUpPicked);
   const kids = usePlayers();
   if (!selectedKidId) return <Redirect href="/pick-hero" />;
   const kid = kids.data.find((k) => k.id === selectedKidId) ?? null;
+  // A kid who was removed from the family goes back to the picker.
+  if (!kids.loading && !kid) return <Redirect href="/pick-hero" />;
+  // A grown-up's hero is only played after the PIN on the hero picker (Brad, Dec 21).
+  if (kid?.role === 'parent' && !grownUpPicked) return <Redirect href="/pick-hero" />;
   return (
     <>
     {kid ? <Tour key={kid.id} tourKey={kidTourKey(kid.id)} steps={kidSteps(kid)} tabCount={kid.role === 'parent' ? 6 : 5} /> : null}

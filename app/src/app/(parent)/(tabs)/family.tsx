@@ -1,9 +1,10 @@
 import { raidTarget, type Weekday } from '@chore-legends/engine';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AddKidForm } from '@/components/AddKidForm';
 import { BigButton } from '@/components/BigButton';
+import { EditKidPanel } from '@/components/EditKidPanel';
 import { HeroAvatar } from '@/components/HeroAvatar';
 import { PairDeviceCard } from '@/components/PairDeviceCard';
 import { ParentHeader, ParentPhoneOnly } from '@/components/ParentHeader';
@@ -24,8 +25,9 @@ import { GrownUpHeroCard } from '@/components/GrownUpHeroCard';
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
-function KidCard({ kid, level, canEdit, onError }: { kid: Member; level: number; canEdit: boolean; onError: (m: string) => void }) {
+function KidCard({ kid, level, canEdit, onError, onInfo }: { kid: Member; level: number; canEdit: boolean; onError: (m: string) => void; onInfo: (m: string) => void }) {
   const fid = useFid();
+  const [editing, setEditing] = useState(false);
   const target = kid.weeklyTarget > 0 ? kid.weeklyTarget : raidTarget(kid.ageBand);
 
   const patch = (p: Parameters<typeof updateKidProfile>[2]) => {
@@ -51,7 +53,21 @@ function KidCard({ kid, level, canEdit, onError }: { kid: Member; level: number;
             {CLASS_LABEL[kid.heroClass]} · age {kid.ageBand} · level {level}
           </Text>
         </View>
+        {canEdit && !editing ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${kid.nickname}`} onPress={() => setEditing(true)} style={styles.edit}>
+            <Text style={styles.editText}>✏️ Edit</Text>
+          </Pressable>
+        ) : null}
       </View>
+      {editing ? (
+        <EditKidPanel
+          kid={kid}
+          onDone={(m) => {
+            setEditing(false);
+            if (m) onInfo(m);
+          }}
+        />
+      ) : null}
       <Stepper
         label="Weekly chore target (Family Raid)"
         value={target}
@@ -121,6 +137,7 @@ export default function Family() {
           level={heroes.data.find((h) => h.id === k.id)?.level ?? 1}
           canEdit={canEdit}
           onError={setError}
+          onInfo={setInfo}
         />
       ))}
       {canEdit ? <GrownUpHeroCard me={members.data.find((m) => m.id === uid) ?? null} /> : null}
@@ -154,4 +171,6 @@ const styles = StyleSheet.create({
   name: { fontSize: font.title, fontFamily: fonts.black, color: colors.ink },
   meta: { fontFamily: fonts.body, fontSize: font.small, color: colors.inkSoft },
   label: { fontSize: font.body, fontFamily: fonts.bold, color: colors.ink },
+  edit: { paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: 12, borderWidth: 2, borderColor: colors.gold, backgroundColor: colors.parchment, minHeight: 44, justifyContent: 'center' },
+  editText: { fontFamily: fonts.heavy, fontSize: font.body, color: colors.royalDark },
 });

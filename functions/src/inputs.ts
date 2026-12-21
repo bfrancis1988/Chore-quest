@@ -289,6 +289,17 @@ export function parseDeleteFamily(data: unknown): DeleteFamilyInput {
   return { confirm: reqString(asObject(data), 'confirm', { min: 1, max: 100 }) };
 }
 
+export interface RemoveKidInput {
+  readonly memberId: string;
+  /** The kid's nickname, typed to confirm (case and surrounding spaces ignored). */
+  readonly confirm: string;
+}
+
+export function parseRemoveKid(data: unknown): RemoveKidInput {
+  const o = asObject(data);
+  return { memberId: reqString(o, 'memberId', ID_OPTS), confirm: reqString(o, 'confirm', { min: 1, max: 100 }) };
+}
+
 /** deleteFamily confirmation: the family name, ignoring case and surrounding spaces. */
 export function confirmMatches(confirm: string, familyName: string): boolean {
   return confirm.trim().toLocaleLowerCase('en-US') === familyName.trim().toLocaleLowerCase('en-US');

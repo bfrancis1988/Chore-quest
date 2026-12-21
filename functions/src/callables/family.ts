@@ -1,5 +1,5 @@
 // Family setup and membership: createFamily, addKid, updateKid, createPairingCode, redeemPairingCode,
-// verifyPin, setPin, claimLegacy, deleteFamily.
+// verifyPin, setPin, claimLegacy, deleteFamily, removeKid.
 import { isoWeekId, raidTarget } from '@chore-legends/engine';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/https';
@@ -16,6 +16,7 @@ import {
   parseCreateFamily,
   parseDeleteFamily,
   parseRedeemPairingCode,
+  parseRemoveKid,
   parseSetPin,
   parseUpdateKid,
   parseVerifyPin,
@@ -309,4 +310,54 @@ export const deleteFamily = onCall({ region: REGION }, async (req) => {
   }
   await deleteFamilyData(caller.fid);
   return { deleted: true, refreshToken: true };
+});
+
+/**
+ * removeKid { memberId, confirm } -> { ok } (Dec 21, 2026). A grown-up removes a kid and everything
+ * that is only theirs: profile, hero, map, event progress, mastery, quests done, reward requests,
+ * battles and ledger lines. Chores and family goals stay; the kid is just taken off them. Cannot be
+ * undone, so the grown-up types the kid's nickname to confirm. Parent phones only.
+ */
+export const removeKid = onCall({ region: REGION }, async (req) => {
+  const caller = requireParent(req);
+  const input = parseRemoveKid(req.data);
+  const fid = caller.fid;
+  const memberRef = subDoc(fid, 'members', input.memberId);
+  const snap = await memberRef.get();
+  if (!snap.exists) throw new HttpsError('not-found', 'kid not found', { reason: 'no-member' });
+  const m = parseMember(asData(snap.data()));
+  if (m.role !== 'kid') throw new HttpsError('failed-precondition', 'member is not a kid', { reason: 'not-a-kid' });
+  if (!confirmMatches(input.confirm, m.nickname)) {
+    throw new HttpsError('failed-precondition', "type the kid's name to confirm", { reason: 'confirm-mismatch' });
+  }
+
+  const mid = input.memberId;
+  const writer = db().bulkWriter();
+  for (const sub of ['completions', 'redemptions', 'battles', 'ledger'] as const) {
+    const docs = await subCol(fid, sub).where('memberId', '==', mid).get();
+    for (const d of docs.docs) void writer.delete(d.ref);
+  }
+  for (const ref of await subCol(fid, 'mastery').listDocuments()) {
+    if (ref.id.endsWith(`_${mid}`)) void writer.delete(ref);
+  }
+  const chores = await subCol(fid, 'chores').where('assignees', 'array-contains', mid).get();
+  for (const d of chores.docs) void writer.update(d.ref, { assignees: FieldValue.arrayRemove(mid) });
+  const goals = await subCol(fid, 'familyGoals').where('memberIds', 'array-contains', mid).get();
+  for (const d of goals.docs) {
+    const others = (d.get('memberIds') as unknown[] | undefined ?? []).filter((x) => x !== mid);
+    if (others.length > 0) {
+      void writer.update(d.ref, { memberIds: FieldValue.arrayRemove(mid) });
+    } else {
+      // A goal that was only for this kid goes too.
+      void writer.delete(d.ref);
+      void writer.delete(subDoc(fid, 'goalBars', d.id));
+    }
+  }
+  for (const sub of ['heroes', 'maps', 'eventProgress'] as const) void writer.delete(subDoc(fid, sub, mid));
+  void writer.delete(memberRef);
+  await writer.close();
+
+  await syncRaidNow(fid);
+  await touchFamily(fid);
+  return { ok: true };
 });

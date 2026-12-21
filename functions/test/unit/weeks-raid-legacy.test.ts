@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FOUNDERS_CREST, legacyHero, parseLegacyKids } from '../../src/logic/legacy';
 import { kidTarget, newRaid, raidBossFor, syncRaidCaps, type RaidKid } from '../../src/logic/raid';
 import { addWeeks, mondayOfWeek, weekIdForPeriod, weekIdsBetween } from '../../src/logic/weeks';
-import { hasPassContent, parseAppConfig, parseHero, parseMember, premiumActive, type KidMember } from '../../src/model';
+import { GROWN_UP_RAID_TARGET, hasPassContent, parseAppConfig, parseHero, parseMember, parsePlayer, premiumActive, type KidMember } from '../../src/model';
 
 describe('week ids', () => {
   it('maps periods to ISO weeks', () => {
@@ -148,8 +148,7 @@ describe('raid plan from config/app', () => {
 });
 
 describe('grown-up players', () => {
-  it('a grown-up becomes a player only after making a hero', async () => {
-    const { parsePlayer, GROWN_UP_RAID_TARGET } = await import('../../src/model');
+  it('a grown-up becomes a player only after making a hero', () => {
     expect(parsePlayer({ role: 'parent', nickname: 'Dad' })).toBeNull();
     const p = parsePlayer({ role: 'parent', nickname: 'Dad', player: true, heroClass: 'ranger', gender: 'boy' });
     expect(p).toMatchObject({ role: 'kid', grownUp: true, nickname: 'Dad', heroClass: 'ranger', gender: 'boy', ageBand: '10-12' });
@@ -157,8 +156,7 @@ describe('grown-up players', () => {
     expect(kidTarget(p!)).toBe(GROWN_UP_RAID_TARGET);
   });
 
-  it('kids stay kids', async () => {
-    const { parsePlayer } = await import('../../src/model');
+  it('kids stay kids', () => {
     expect(parsePlayer({ role: 'kid', nickname: 'Mia', heroClass: 'mage', gender: 'girl', ageBand: '5-6' })).toMatchObject({ grownUp: false, ageBand: '5-6' });
   });
 });

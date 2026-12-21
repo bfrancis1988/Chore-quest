@@ -2,6 +2,7 @@ import { HttpsError } from 'firebase-functions/https';
 import { describe, expect, it } from 'vitest';
 import {
   confirmMatches,
+  parseRemoveKid,
   parseAddKid,
   parseGearAction,
   parseCreateFamily,
@@ -151,5 +152,13 @@ describe('family goal inputs', () => {
     expect(() => parseSaveFamilyGoal({ ...good, endsOn: 'soon' })).toThrow();
     expect(() => parseAdjustFamilyGoal({ goalId: 'g1', delta: 0 })).toThrow();
     expect(parseAdjustFamilyGoal({ goalId: 'g1', delta: -3, pin: '1234' })).toEqual({ goalId: 'g1', delta: -3, pin: '1234' });
+  });
+});
+
+describe('parseRemoveKid', () => {
+  it('needs the kid id and the typed name', () => {
+    expect(parseRemoveKid({ memberId: 'kid1', confirm: 'Mia' })).toEqual({ memberId: 'kid1', confirm: 'Mia' });
+    expect(() => parseRemoveKid({ memberId: 'kid1' })).toThrow();
+    expect(() => parseRemoveKid({ confirm: 'Mia' })).toThrow();
   });
 });

@@ -29,6 +29,11 @@ export interface SessionState {
   readonly mode: AppMode;
   /** The kid currently playing in kid mode. */
   readonly selectedKidId: string | null;
+  /**
+   * The grown-up PIN was typed when a grown-up's hero was picked (Brad, Dec 21). Not persisted: after a
+   * restart a grown-up hero goes back to the picker, so a kid can't open the app as a parent.
+   */
+  readonly grownUpPicked: boolean;
   /** Epoch ms until which a shared device is unlocked for parent actions. */
   readonly parentUnlockedUntil: number | null;
   /** PIN typed on a shared device, held in memory for parent callables until the unlock ends. */
@@ -37,7 +42,8 @@ export interface SessionState {
 
   setSignedOut(): void;
   setUser(user: { uid: string; isAnonymous: boolean; emailVerified: boolean }, claims: Claims): void;
-  selectKid(mid: string | null): void;
+  /** grownUp: the PIN was checked for a grown-up's hero. */
+  selectKid(mid: string | null, grownUp?: boolean): void;
   enterKidMode(): void;
   /** After verifyPin succeeds. */
   unlockParent(pin: string, now: number): void;
@@ -70,11 +76,12 @@ export const useSession = create<SessionState>()(
       mid: null,
       mode: 'parent',
       selectedKidId: null,
+      grownUpPicked: false,
       parentUnlockedUntil: null,
       devicePin: null,
       lastSupportAdDay: null,
 
-      setSignedOut: () => set({ ...signedOutState, selectedKidId: null }),
+      setSignedOut: () => set({ ...signedOutState, selectedKidId: null, grownUpPicked: false }),
 
       setUser: (user, claims) => {
         const prev = get();
@@ -96,7 +103,7 @@ export const useSession = create<SessionState>()(
         });
       },
 
-      selectKid: (mid) => set({ selectedKidId: mid }),
+      selectKid: (mid, grownUp = false) => set({ selectedKidId: mid, grownUpPicked: grownUp }),
 
       enterKidMode: () => set({ mode: 'kid', parentUnlockedUntil: null, devicePin: null }),
 

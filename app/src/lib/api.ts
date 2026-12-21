@@ -51,6 +51,23 @@ export interface AddKidOutput extends RefreshHint {
   readonly mid: string;
 }
 
+export interface UpdateKidInput {
+  readonly memberId: string;
+  readonly nickname?: string;
+  readonly heroClass?: PlayableHeroClass;
+  readonly gender?: Gender;
+  readonly ageBand?: AgeBand;
+  /** null resets to the age-band default. */
+  readonly weeklyTarget?: number | null;
+  readonly restDays?: readonly number[];
+}
+
+export interface RemoveKidInput {
+  readonly memberId: string;
+  /** The kid's nickname, typed to confirm. */
+  readonly confirm: string;
+}
+
 export interface MakeGrownUpHeroInput {
   readonly heroClass: PlayableHeroClass;
   readonly gender: Gender;
@@ -220,6 +237,8 @@ export const api = {
   createFamily: callable<CreateFamilyInput, CreateFamilyOutput>('createFamily'),
   addKid: callable<AddKidInput, AddKidOutput>('addKid'),
   makeGrownUpHero: callable<MakeGrownUpHeroInput, MakeGrownUpHeroOutput>('makeGrownUpHero'),
+  updateKid: callable<UpdateKidInput, OkOutput>('updateKid'),
+  removeKid: callable<RemoveKidInput, OkOutput>('removeKid'),
   createPairingCode: callable<Record<string, never>, CreatePairingCodeOutput>('createPairingCode'),
   redeemPairingCode: callable<RedeemPairingCodeInput, RedeemPairingCodeOutput>('redeemPairingCode'),
   verifyPin: callable<VerifyPinInput, VerifyPinOutput>('verifyPin'),
