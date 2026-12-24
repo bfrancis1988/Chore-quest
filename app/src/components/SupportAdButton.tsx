@@ -9,9 +9,13 @@ import { canShowSupportAd } from '@/lib/policy';
 import { useSession } from '@/lib/session';
 
 /**
- * "Support Chore Legends": one parent-started rewarded video a day, Android only, only when
+ * "Bonus Courage": one parent-started rewarded video a day, Android only, only when
  * config/app.adsEnabled is true, only in parent mode (behind the PIN on shared devices).
  * Renders nothing on iOS. The reward (+1 Courage per kid) is granted by the server via AdMob SSV.
+ *
+ * Wording rule: say only what the grown-up does and what the heroes get. AdMob's rewarded policy bans
+ * asking people to watch "to support" the app (support.google.com/admob/answer/7313578). The note about
+ * why there are ads lives in its own card in Settings, never beside this button.
  */
 export function SupportAdButton() {
   const fid = useFid();
@@ -47,7 +51,7 @@ export function SupportAdButton() {
     setBusy(false);
     if (result === 'earned') {
       useSession.getState().setLastSupportAdDay(dayId);
-      setMessage('Thank you! Each hero gets +1 Courage soon.');
+      setMessage('Done! Each hero gets +1 Courage soon.');
     } else if (result === 'unavailable') {
       setMessage('No video right now. Try again later.');
     }
@@ -55,12 +59,15 @@ export function SupportAdButton() {
 
   return (
     <Card>
-      <SectionTitle>Support Chore Legends</SectionTitle>
-      <Body>Watch one short video (for grown-ups) to support the game. Each hero gets +1 Courage. Once a day.</Body>
+      <SectionTitle>Bonus Courage</SectionTitle>
+      <Body>
+        For grown-ups: watch one short video ad to the end and each hero gets +1 Courage. Once a day, and only if
+        you want to.
+      </Body>
       {message ? <Notice tone="ok">{message}</Notice> : null}
       <BigButton
-        label={watchedToday ? 'Thanks! Come back tomorrow' : 'Watch a video'}
-        icon="💛"
+        label={watchedToday ? 'Used today. Back tomorrow' : 'Watch a video ad'}
+        icon="⚡"
         tone="gold"
         busy={busy}
         disabled={busy || watchedToday}

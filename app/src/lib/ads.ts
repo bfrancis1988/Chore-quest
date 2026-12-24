@@ -1,5 +1,5 @@
 // Ads: built in, OFF by default (config/app.adsEnabled), Android only, never on iOS, never in
-// kid mode. The only placement is a parent-started rewarded "Support Chore Legends" video in
+// kid mode. The only placement is a parent-started rewarded "Bonus Courage" video in
 // parent Settings, at most once a day. Every request is child-directed (CHILD age treatment,
 // max rating G, non-personalized). The AD_ID permission is blocked in app.config.ts.
 

@@ -29,6 +29,7 @@ export default function Settings() {
   const premium = usePremium();
   const passOn = useFamilyPassOn();
   const { adsEnabled } = useAppConfig();
+  const adsOn = Platform.OS === 'android' && adsEnabled;
   const [oldPin, setOldPin] = useState('');
   const [newPin, setNewPin] = useState('');
   const [confirmName, setConfirmName] = useState('');
@@ -117,11 +118,11 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <SectionTitle>Ads</SectionTitle>
+        <SectionTitle>{adsOn ? 'Why there are ads' : 'Ads'}</SectionTitle>
         <Body>
-          Kids never see ads. {Platform.OS === 'android' && adsEnabled
-            ? 'Grown-ups can choose to watch one support video a day on Android.'
-            : 'Chore Legends shows no ads.'}{' '}
+          {adsOn
+            ? 'We are sorry about the ads. They help pay for running Chore Legends, so we can keep it free for now. Kids never see them, and you never have to watch one.'
+            : 'Kids never see ads. Chore Legends shows no ads.'}{' '}
           We do not use the advertising ID or tracking.
         </Body>
       </Card>

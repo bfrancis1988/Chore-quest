@@ -45,7 +45,7 @@ export interface SupportAdContext {
   readonly today: string;
 }
 
-/** The parent-started "Support Chore Legends" rewarded button: Android, ads on, parent mode, once a day. */
+/** The parent-started "Bonus Courage" rewarded button: Android, ads on, parent mode, once a day. */
 export function canShowSupportAd(ctx: SupportAdContext, now: number): boolean {
   if (!shouldInitializeAds(ctx.os, ctx.adsEnabled)) return false;
   if (!isParentModeActive(ctx.access, now)) return false;
